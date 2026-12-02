@@ -9,7 +9,7 @@ task in tasks.json carries its own `profile`.
 |---|---|---|
 | research | Deep research on a question | A sourced report that answers the question, with confidence levels |
 | ideas | Generating and stress-testing new ideas | A short list of ideas, each with its strongest objection and a cheap test |
-| client | Building an application for someone else | Working, tested software delivered as pull requests to the client's repo |
+| client | Building what a client's business needs, from scratch or on their existing system | A working app (new repo or pull requests) the client can run and maintain, matching criteria they signed |
 | startup | Nurturing a startup idea over time | A decision on the next experiment, backed by evidence, logged to the venture file |
 
 Common crossings:
