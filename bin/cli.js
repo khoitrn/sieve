@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Sieve CLI. init, validate, bridge, and check are all fully implemented.
+// Sieve CLI. Skills (init, validate, bridge, check, list, add, remove) and runs (drill ... recall).
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
@@ -62,6 +62,23 @@ switch (cmd) {
     run("scripts/remove.mjs", rest);
     break;
 
+  case "drill":
+  case "agent":
+  case "resume":
+  case "new-run":
+  case "approve":
+  case "recall":
+  case "where":
+    // Runs layer: drill -> frozen plan -> human approval -> agents -> recall.
+    // State lives in ~/.sieve, never inside the project repo.
+    run("scripts/runs.mjs", [cmd, ...rest]);
+    break;
+
+  case "runs":
+    // `sieve runs install` links the run agents into ~/.claude/agents.
+    run("scripts/runs.mjs", rest.length ? rest : ["install"]);
+    break;
+
   case "-h":
   case "--help":
   case undefined:
@@ -78,6 +95,16 @@ switch (cmd) {
   list                 Show skills currently installed (guardrails vs catalog)
   add <name> [--force]     Pull one more skill from the registry into this project
   remove <name> [--force]  Drop one installed skill (--force required for guardrails)
+
+Runs (multi-agent, state kept in ~/.sieve, never in your repo):
+  runs install         Link the run agents (interviewer, lead, builder, ...) into ~/.claude/agents
+  drill                Talk first: Claude Code in plan mode with the interviewer (grill-me)
+  approve <run-id>     A person approves the frozen plan; --check <run-id> to verify
+  agent <role>         Open a worker with the runs layer attached
+  recall [--all]       Where every run stands, with resume commands
+  resume <session-id>  Resume a Claude Code session with the runs layer attached
+  where                Current run folder for this repo
+  new-run              Create a run folder for this repo
 `);
     process.exit(0);
     break;

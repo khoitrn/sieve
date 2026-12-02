@@ -132,6 +132,22 @@ Everything from here on is reference material for anyone who wants more control 
 | `bridge [--detect]` | (Re)write pointer files for agents that don't read `AGENTS.md` natively |
 | `validate [path...]` | Validate `SKILL.md` files (default: everything in `skills/`) |
 
+### Runs (optional, Claude Code)
+
+Runs turn a conversation into a supervised multi-agent job. You talk the idea through first, a person approves the frozen plan, then worker agents execute it. Run state (plans, ledger, handoffs) lives in `~/.sieve`, never inside your repo, so the project stays clean to publish or clone.
+
+| Command | What it does |
+|---|---|
+| `runs install` | Link the run agents (interviewer, lead, builder, researcher, scanner, verifier) into `~/.claude/agents` |
+| `drill` | Start the conversation gate: Claude Code in plan mode with the interviewer, which uses `grill-me` |
+| `approve <run-id>` | A person approves the frozen plan in a real terminal; `--check <run-id>` verifies it |
+| `agent <role>` | Open a worker with the runs layer attached |
+| `recall [--all]` | Rebuild where every run stands from disk, with resume commands |
+| `resume <session-id>` | Resume a Claude Code session with the runs layer attached |
+| `where` / `new-run` | Show or create this repo's run folder |
+
+Approval is a hash of the plan recorded in an append-only ledger. A guard hook blocks agents from approving, touching the ledger, `git push`, or `rm -rf`, and editing a plan revokes its approval. Design: `docs/design/runs.md`.
+
 ## What is inside
 
 - `AGENTS.md`: the protocol. Fork, guardrails, skill selection, approval gate, continuity.

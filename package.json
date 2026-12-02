@@ -10,6 +10,7 @@
     "bin/",
     "scripts/",
     "skills/",
+    "harness/",
     "templates/",
     "AGENTS.md",
     "CLAUDE.md",
@@ -20,8 +21,8 @@
   "scripts": {
     "validate": "node scripts/validate-skill.mjs --all",
     "init": "node scripts/init.mjs",
-    "test": "node scripts/test-cli.mjs",
-    "prepublishOnly": "node scripts/test-cli.mjs"
+    "test": "node scripts/test-cli.mjs && node scripts/test-runs.mjs",
+    "prepublishOnly": "node scripts/test-cli.mjs && node scripts/test-runs.mjs"
   },
   "keywords": [
     "agent",
