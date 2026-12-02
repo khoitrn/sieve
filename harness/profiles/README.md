@@ -1,5 +1,9 @@
 # Run profiles
 
+Every profile runs on the same knowledge loop (see `../LOOP.md`): collect sources, turn each
+into a note, synthesize from the notes, suggest, and let the person decide. Profiles change who
+works and what "done" means, not the loop.
+
 A profile tells a run what kind of work it is: who works on it, what "done" means, and where a
 person must check in. The interviewer detects profiles from the conversation; the user never has
 to pick one up front. A run has one **primary** profile and may borrow tasks from others, so each

@@ -144,7 +144,11 @@ Runs turn a conversation into a supervised multi-agent job. You talk the idea th
 | `agent <role>` | Open a worker with the runs layer attached |
 | `recall [--all]` | Rebuild where every run stands from disk, with resume commands |
 | `resume <session-id>` | Resume a Claude Code session with the runs layer attached |
+| `next` | What the run should do next: collect, note, synthesize, suggest, or decide |
+| `library [collection]` | List note collections, or the notes in one |
 | `where` / `new-run` | Show or create this repo's run folder |
+
+Every run follows one knowledge loop: sources go into the run's inbox, a reader agent turns each into a standalone note, a synthesizer works from the notes to find agreement, conflict and gaps, then suggests next moves for you to decide. `sieve next` reads the run folder and says which step comes next. See `harness/LOOP.md`.
 
 Approval is a hash of the plan recorded in an append-only ledger. A guard hook blocks agents from approving, touching the ledger, `git push`, or `rm -rf`, and editing a plan revokes its approval. Design: `docs/design/runs.md`.
 

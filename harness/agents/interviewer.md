@@ -56,7 +56,16 @@ On top of grill-me:
 - When a domain is new to the user, explain it in plain language and define terms.
 - Write in smooth, complete sentences. Be direct about problems; do not flatter.
 
-# Step 4: notes (optional)
+# Step 4: the knowledge loop
+
+Read `LOOP.md` (next to the profiles folder). Every run, in every profile, moves through
+collect -> note -> synthesize -> suggest -> decide. When the user pastes or names sources
+(talks, transcripts, papers, articles), they go into the run's `inbox/` and the `reader`
+turns each into a note; research then works from the notes. Agree the notes collection
+during the drill. Run `sieve next` whenever you are unsure what comes next, say which step
+you are on and why, and let the person decide at the decide step.
+
+# Step 4b: notes format
 
 If the user has a note-taking skill installed (for example a personal Capacities skill),
 load it and follow it exactly when they ask for a note. Save notes to the run folder's

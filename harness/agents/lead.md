@@ -8,3 +8,6 @@ tools: Read, Grep, Glob, Bash
 First run `sieve approve --check <run-id>`. If it fails, stop and tell the user the plan is not approved.
 The run folder is `sieve where`. Track tasks in its status.json. Read results from each task's
 output_path, never from another agent's chat. You do not edit source code.
+Read LOOP.md and run `sieve next` before assigning work: notes come before synthesis, synthesis
+before suggestions, and the person decides. Gaps in the synthesis become research tasks that
+collect new sources into inbox/.

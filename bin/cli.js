@@ -70,6 +70,8 @@ switch (cmd) {
   case "recall":
   case "where":
   case "profiles":
+  case "library":
+  case "next":
     // Runs layer: drill -> frozen plan -> human approval -> agents -> recall.
     // State lives in ~/.sieve, never inside the project repo.
     run("scripts/runs.mjs", [cmd, ...rest]);
@@ -108,6 +110,8 @@ Runs (multi-agent, state kept in ~/.sieve, never in your repo):
   where                Current run folder for this repo
   new-run              Create a run folder for this repo
   profiles             Path to the run profile definitions
+  next                 What the run should do next (collect, note, synthesize, suggest, decide)
+  library [collection] List note collections, or the notes in one
 `);
     process.exit(0);
     break;

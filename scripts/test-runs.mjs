@@ -54,6 +54,19 @@ check("recall shows the run", rc.stdout.includes(runId));
 check("recall shows a resume command", rc.stdout.includes("sieve resume abc123"));
 check("project repo still clean after a full run", readdirSync(proj).sort().join(",") === ".git,main.py");
 
+const nx = (re) => re.test(cli(["next"]).stdout);
+check("next says collect on an empty run", nx(/step: collect/));
+writeFileSync(join(where, "inbox", "talk.txt"), "a talk transcript\n");
+check("next says note when a source is waiting", nx(/step: note/) && nx(/talk\.txt/));
+execSync(`mv "${join(where, "inbox", "talk.txt")}" "${join(where, "inbox", "done", "talk.txt")}"`);
+check("next says synthesize once sources are noted", nx(/step: synthesize/));
+writeFileSync(join(where, "synthesis.md"), "s\n");
+check("next says suggest after synthesis", nx(/step: suggest/));
+writeFileSync(join(where, "suggestions.md"), "x\n");
+check("next asks the person to decide", nx(/step: decide/));
+check("library lists collections", cli(["library"]).status === 0);
+check("project repo still clean after the loop", readdirSync(proj).sort().join(",") === ".git,main.py");
+
 const pr = cli(["profiles"]);
 check("profiles command exits 0", pr.status === 0);
 const profs = readdirSync(pr.stdout.trim()).sort().join(",");
