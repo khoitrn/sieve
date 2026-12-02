@@ -138,9 +138,13 @@ Runs turn a conversation into a supervised multi-agent job. You talk the idea th
 
 | Command | What it does |
 |---|---|
-| `runs install` | Link the run agents (interviewer, lead, builder, researcher, scanner, verifier) into `~/.claude/agents` |
+| `runs install` | Create `~/.sieve` (agents are passed per session, never linked globally) |
+| `install-guards` | (sudo, once) Root-own the guard and write Claude Code managed settings |
+| `doctor` | Run the guard bypass corpus and check ledger, sandbox settings and install |
 | `drill [profile]` | Start the conversation gate: Claude Code in plan mode with the interviewer, which uses `grill-me` and detects the profile (research, ideas, client, startup), mixing them when work crosses over |
-| `approve <run-id>` | A person approves the frozen plan in a real terminal; `--check <run-id>` verifies it |
+| `approve <run-id>` | A person approves the frozen plan; `--check <run-id>` verifies it against the whole chain |
+| `decide "<choice>"` / `promote <note> <collection>` | Person-only: record a decision, or move a reviewed note into the library |
+| `ledger [head]` | Verify the ledger chain, or print its head to keep somewhere safe |
 | `agent <role>` | Open a worker with the runs layer attached |
 | `recall [--all]` | Rebuild where every run stands from disk, with resume commands |
 | `resume <session-id>` | Resume a Claude Code session with the runs layer attached |
@@ -150,7 +154,7 @@ Runs turn a conversation into a supervised multi-agent job. You talk the idea th
 
 Every run follows one knowledge loop: sources go into the run's inbox, a reader agent turns each into a standalone note, a synthesizer works from the notes to find agreement, conflict and gaps, then suggests next moves for you to decide. `sieve next` reads the run folder and says which step comes next. See `harness/LOOP.md`.
 
-Approval is a hash of the plan recorded in an append-only ledger. A guard hook blocks agents from approving, touching the ledger, `git push`, or `rm -rf`, and editing a plan revokes its approval. Design: `docs/design/runs.md`.
+Approval covers a manifest of the plan, every agent definition and the sievekit version, recorded in a hash-chained ledger that is verified end to end. Every tool call passes a fail-closed guard with per-role allowlists, every role runs in the OS sandbox, agents that read untrusted content cannot also reach private data and the internet, and new notes stay quarantined until a person promotes them. Client work runs in its own home with web access off. Threat model, what is enforced and what is still open: `docs/design/runs-security.md`.
 
 ## What is inside
 

@@ -1,4 +1,11 @@
-<!-- Default note format. A user's own notes skill (for example capacities-notes) replaces this. -->
+---
+source: 
+source_file: 
+source_sha256: pending
+ingested_by_run: 
+trust: untrusted
+---
+<!-- Default note format. A user's own notes skill (for example capacities-notes) replaces the body below; the provenance block above is always required. -->
 
 ## Connects to
 

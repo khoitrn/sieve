@@ -72,13 +72,18 @@ switch (cmd) {
   case "profiles":
   case "library":
   case "next":
+  case "decide":
+  case "promote":
+  case "ledger":
+  case "doctor":
+  case "install-guards":
     // Runs layer: drill -> frozen plan -> human approval -> agents -> recall.
     // State lives in ~/.sieve, never inside the project repo.
     run("scripts/runs.mjs", [cmd, ...rest]);
     break;
 
   case "runs":
-    // `sieve runs install` links the run agents into ~/.claude/agents.
+    // `sieve runs install` creates ~/.sieve and removes old agent links.
     run("scripts/runs.mjs", rest.length ? rest : ["install"]);
     break;
 
@@ -100,11 +105,17 @@ switch (cmd) {
   remove <name> [--force]  Drop one installed skill (--force required for guardrails)
 
 Runs (multi-agent, state kept in ~/.sieve, never in your repo):
-  runs install         Link the run agents (interviewer, lead, builder, ...) into ~/.claude/agents
+  runs install         Create ~/.sieve (and remove agent links from older versions)
+  install-guards       (sudo) Root-own the guard and write Claude Code managed settings
+  doctor               Probe the guard, ledger, sandbox settings and install before unattended runs
   drill [profile]      Talk first: Claude Code in plan mode with the interviewer (grill-me);
                        profile is detected (research, ideas, client, startup) or hinted
   approve <run-id>     A person approves the frozen plan; --check <run-id> to verify
+  decide "<choice>"    A person records the decision for the current run (in the ledger)
+  promote <note> <collection>  A person reviews a quarantined note and moves it into the library
+  ledger [head]        Verify the whole ledger chain, or print its head to anchor elsewhere
   agent <role>         Open a worker with the runs layer attached
+  --client <name>      (with any runs command) use that client's isolated home, web off
   recall [--all]       Where every run stands, with resume commands
   resume <session-id>  Resume a Claude Code session with the runs layer attached
   where                Current run folder for this repo

@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# sudo sieve install-guards
+# Copies the guard to a root-owned folder and writes Claude Code managed settings, so agents
+# running as you cannot edit or switch off their own guard (S3, S4).
+# Managed settings apply to EVERY Claude Code session on this Mac. In plain sessions (no
+# Sieve role) the guard only protects Sieve's ledger and run state; everything else passes.
+set -euo pipefail
+NODE="${1:?node path required}"
+HARNESS="$(cd "$(dirname "$0")" && pwd)"
+PREFIX="${SIEVE_GUARD_PREFIX:-/Library/Application Support/Sieve}"
+MANAGED="${SIEVE_MANAGED_SETTINGS:-/Library/Application Support/ClaudeCode/managed-settings.json}"
+
+if [ "$(id -u)" != "0" ] && [ "${SIEVE_GUARD_TEST:-}" != "1" ]; then
+  echo "run with sudo: sudo sieve install-guards"; exit 1
+fi
+if [ -e "$MANAGED" ] && [ ! -e "$PREFIX/managed-by-sieve" ]; then
+  echo "$MANAGED already exists and was not written by Sieve."
+  echo "Merge it by hand (see docs/design/runs-security.md) rather than letting this overwrite it."
+  exit 1
+fi
+
+mkdir -p "$PREFIX" "$(dirname "$MANAGED")"
+for f in core.mjs guard.mjs handoff.mjs; do cp "$HARNESS/$f" "$PREFIX/$f"; done
+( cd "$PREFIX" && for f in core.mjs guard.mjs handoff.mjs; do
+    if command -v shasum >/dev/null 2>&1; then shasum -a 256 "$f"; else sha256sum "$f"; fi
+  done ) > "$PREFIX/hashes.txt"
+touch "$PREFIX/managed-by-sieve"
+
+G="\\\"$NODE\\\" \\\"$PREFIX/guard.mjs\\\""
+H="\\\"$NODE\\\" \\\"$PREFIX/handoff.mjs\\\""
+cat > "$MANAGED" <<EOF
+{
+  "permissions": {
+    "disableBypassPermissionsMode": "disable",
+    "deny": [
+      "Edit(~/.sieve/state/ledger.jsonl)", "Write(~/.sieve/state/ledger.jsonl)",
+      "Edit(~/.sieve/library/**)", "Write(~/.sieve/library/**)",
+      "Edit(//Library/Application Support/Sieve/**)", "Write(//Library/Application Support/Sieve/**)",
+      "Edit(//Library/Application Support/ClaudeCode/**)", "Write(//Library/Application Support/ClaudeCode/**)"
+    ]
+  },
+  "allowManagedHooksOnly": true,
+  "hooks": {
+    "PreToolUse": [ { "matcher": "*", "hooks": [ { "type": "command", "command": "$G" } ] } ],
+    "Stop":       [ { "hooks": [ { "type": "command", "command": "$H" } ] } ],
+    "SessionEnd": [ { "hooks": [ { "type": "command", "command": "$H" } ] } ]
+  }
+}
+EOF
+
+if [ "$(id -u)" = "0" ]; then
+  chown -R 0:0 "$PREFIX" "$MANAGED"
+  chmod 755 "$PREFIX"; chmod 644 "$PREFIX"/* "$MANAGED"
+fi
+echo "Guards installed in $PREFIX (root-owned) and managed settings written to $MANAGED."
+echo "Note: managed hooks replace your own user hooks in every Claude Code session (allowManagedHooksOnly)."
+echo "Next: sieve doctor"

@@ -1,125 +1,358 @@
 #!/usr/bin/env node
-// Sieve runs layer: drill -> frozen plan -> human approval -> agents -> recall.
-// Run state lives in SIEVE_HOME (default ~/.sieve), never inside the project repo,
-// so a project stays a clean repo you can publish or clone.
-import { spawnSync, execSync } from "node:child_process";
-import { existsSync, mkdirSync, writeFileSync, readFileSync, readdirSync, symlinkSync, statSync } from "node:fs";
+// Sieve runs layer: drill -> frozen plan -> human approval -> agents -> recall,
+// on top of the knowledge loop (collect -> note -> promote -> synthesize -> suggest -> decide).
+// Run state lives in SIEVE_HOME (default ~/.sieve, or ~/.sieve-clients/<name> for client work),
+// never inside the project repo. Security model: docs/design/runs-security.md.
+import { spawnSync } from "node:child_process";
+import { createInterface } from "node:readline/promises";
+import {
+  existsSync, mkdirSync, writeFileSync, readFileSync, readdirSync, statSync, lstatSync,
+  readlinkSync, unlinkSync, renameSync,
+} from "node:fs";
 import { homedir } from "node:os";
-import { join, dirname, basename } from "node:path";
+import { join, dirname, basename, resolve, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+  HARNESS, sha256, paths, latestRun, manifest, verifyLedger, appendLedger, isApproved,
+  lastDecision, writeJsonAtomic, safeName,
+} from "../harness/core.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const harness = join(root, "harness");
-const home = process.env.SIEVE_HOME || join(homedir(), ".sieve");
-const [cmd, ...args] = process.argv.slice(2);
+const GUARD_PREFIX = process.env.SIEVE_GUARD_PREFIX || "/Library/Application Support/Sieve";
 const PROFILES = ["research", "ideas", "client", "startup"];
+const WORKERS = ["lead", "builder", "researcher", "scanner", "verifier", "reader", "synthesizer"];
+const ROLES = ["interviewer", ...WORKERS];
 
-function projectDir() {
-  try { return execSync("git rev-parse --show-toplevel", { stdio: ["ignore", "pipe", "ignore"] }).toString().trim(); }
-  catch { return process.cwd(); }
+// --client <name> anywhere in the args switches to that client's isolated home (S8).
+let argv = process.argv.slice(2);
+const ci = argv.indexOf("--client");
+if (ci >= 0) { process.env.SIEVE_CLIENT = argv[ci + 1]; argv.splice(ci, 2); }
+const [cmd, ...args] = argv;
+const P = paths(process.env);
+const env = { ...process.env, SIEVE_HOME: P.home, SIEVE_PROJECT_DIR: P.project.dir, SIEVE_HARNESS: HARNESS };
+delete env.HERDR_SOCKET_PATH; // workers should not find herdr's control socket (S5)
+
+const die = (m, code = 1) => { console.error(m); process.exit(code); };
+
+// ------------------------------------------------------------------ human presence
+// A TTY check only stops accidents: an agent can fake a terminal. The real controls are the
+// guard (agents may not run these commands) and, in Phase 1, a Touch ID signing key.
+async function human(question, expected) {
+  if (!process.stdin.isTTY || !process.stdout.isTTY) die("this command must be typed by a person in a terminal");
+  const rl = createInterface({ input: process.stdin, output: process.stdout });
+  try { return (await rl.question(question)).trim() === expected; } finally { rl.close(); }
 }
-const env = { ...process.env, SIEVE_HOME: home, SIEVE_PROJECT_DIR: process.env.SIEVE_PROJECT_DIR || projectDir() };
 
-function sh(script, a) {
-  const r = spawnSync("bash", [join(harness, script), ...a], { stdio: "inherit", env });
-  process.exit(r.status ?? 1);
-}
+// ------------------------------------------------------------------ settings per role
+const guardsInstalled = () => existsSync(join(GUARD_PREFIX, "hashes.txt"));
+const rule = (tool, p) => `${tool}(${p.startsWith(homedir() + "/") ? "~/" + relative(homedir(), p) : "/" + p})`;
 
-function settingsFile() {
-  mkdirSync(home, { recursive: true });
-  const f = join(home, "settings.json");
-  const hook = (n) => [{ type: "command", command: join(harness, "hooks", n) }];
+function settingsFor(role) {
+  const lib = P.library, ledger = P.ledger, ctx = join(P.home, "CONTEXT.md");
+  const deny = [
+    rule("Edit", ledger), rule("Write", ledger),
+    rule("Edit", lib + "/**"), rule("Write", lib + "/**"),
+    rule("Edit", join(homedir(), ".claude") + "/**"), rule("Write", join(homedir(), ".claude") + "/**"),
+    rule("Edit", join(homedir(), ".config", "herdr") + "/**"),
+    rule("Read", join(homedir(), ".ssh") + "/**"), rule("Read", join(homedir(), ".aws") + "/**"),
+  ];
+  if (role !== "interviewer") deny.push(rule("Read", ctx));
+  if (["researcher", "reader", "scanner"].includes(role)) deny.push(rule("Read", lib + "/**"));
+  const web = !process.env.SIEVE_CLIENT && ["researcher", "interviewer"].includes(role);
+  if (!web) deny.push("WebFetch", "WebSearch");
+
+  const run = latestRun(P.runs);
+  const registries = ["registry.npmjs.org", "pypi.org", "files.pythonhosted.org"];
   const settings = {
-    permissions: { deny: [`Edit(${home}/state/**)`, `Write(${home}/state/**)`] },
-    hooks: {
-      PreToolUse: [{ matcher: "Bash", hooks: hook("guard.sh") }],
-      Stop: [{ hooks: hook("handoff.sh") }],
-      SessionEnd: [{ hooks: hook("handoff.sh") }],
+    env: { SIEVE_ROLE: role, SIEVE_HOME: P.home, SIEVE_PROJECT_DIR: P.project.dir, SIEVE_HARNESS: HARNESS, ...(process.env.SIEVE_CLIENT ? { SIEVE_CLIENT: process.env.SIEVE_CLIENT } : {}) },
+    permissions: { deny, ...(WORKERS.includes(role) ? { defaultMode: "dontAsk" } : {}) },
+    // OS sandbox for shell commands (S2). Fail closed: no sandbox, no shell.
+    sandbox: {
+      enabled: true,
+      failIfUnavailable: true,
+      allowUnsandboxedCommands: false,
+      autoAllowBashIfSandboxed: false,
+      network: { allowedDomains: role === "builder" ? registries : [] },
+      filesystem: {
+        denyRead: [join(homedir(), ".ssh"), join(homedir(), ".aws"), join(homedir(), ".gnupg"), join(homedir(), "Library", "Keychains"), ...(role === "interviewer" ? [] : [ctx])],
+        denyWrite: [join(P.home, "state", "ledger.jsonl"), lib, join(homedir(), ".claude"), join(homedir(), ".config", "herdr"), HARNESS],
+        allowWrite: role === "builder" ? [P.project.dir] : run ? [run] : [],
+      },
     },
   };
+  if (!guardsInstalled()) {
+    // Fallback until `sudo sieve install-guards`: hooks run from the package (agent-editable).
+    const n = (f) => `"${process.execPath}" "${join(HARNESS, f)}"`;
+    settings.hooks = {
+      PreToolUse: [{ matcher: "*", hooks: [{ type: "command", command: n("guard.mjs") }] }],
+      Stop: [{ hooks: [{ type: "command", command: n("handoff.mjs") }] }],
+      SessionEnd: [{ hooks: [{ type: "command", command: n("handoff.mjs") }] }],
+    };
+  }
+  mkdirSync(join(P.home, "settings"), { recursive: true });
+  const f = join(P.home, "settings", `${role}.json`);
   writeFileSync(f, JSON.stringify(settings, null, 2) + "\n");
-  return f;
+  return { file: f, settings };
 }
 
-function claude(extra) {
-  const base = ["--settings", settingsFile(), "--append-system-prompt", readFileSync(join(harness, "PLATFORM.md"), "utf8")];
-  const r = spawnSync("claude", [...base, ...extra], { stdio: "inherit", env });
-  if (r.error) { console.error("could not start `claude`; is Claude Code installed?"); process.exit(1); }
+// Agents are passed per session (S4), not symlinked into ~/.claude/agents, so a plain
+// `claude --agent builder` cannot pick up a Sieve role without Sieve's guards.
+function agentsJson() {
+  const out = {};
+  for (const f of readdirSync(join(HARNESS, "agents")).filter((f) => f.endsWith(".md"))) {
+    const raw = readFileSync(join(HARNESS, "agents", f), "utf8");
+    const m = raw.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
+    if (!m) continue;
+    const fm = Object.fromEntries(m[1].split("\n").map((l) => l.match(/^(\w+):\s*(.*)$/)).filter(Boolean).map((x) => [x[1], x[2]]));
+    out[fm.name] = { description: fm.description, prompt: m[2].trim(), tools: (fm.tools || "").split(",").map((s) => s.trim()).filter(Boolean), model: fm.model };
+  }
+  return out;
+}
+
+function claude(role, extra) {
+  if (!ROLES.includes(role)) die(`unknown role "${role}". Roles: ${ROLES.join(", ")}`);
+  if (!guardsInstalled()) console.error("warning: guards are not root-installed yet; agents could edit them. Run `sudo sieve install-guards` once.\n");
+  const { file } = settingsFor(role);
+  const base = ["--settings", file, "--agents", JSON.stringify(agentsJson()), "--agent", role,
+    "--append-system-prompt", readFileSync(join(HARNESS, "PLATFORM.md"), "utf8")];
+  const r = spawnSync("claude", [...base, ...extra], { stdio: "inherit", env: { ...env, SIEVE_ROLE: role } });
+  if (r.error) die("could not start `claude`; is Claude Code installed?");
   process.exit(r.status ?? 0);
 }
 
-function install() {
-  const target = join(homedir(), ".claude", "agents");
-  mkdirSync(target, { recursive: true });
-  for (const f of readdirSync(join(harness, "agents"))) {
-    const dest = join(target, f);
-    if (existsSync(dest)) { console.log(`  skip  ${dest} (already exists)`); continue; }
-    symlinkSync(join(harness, "agents", f), dest);
-    console.log(`  link  ${dest}`);
-  }
-  mkdirSync(join(home, "state"), { recursive: true });
-  mkdirSync(join(home, "ventures"), { recursive: true });
-  mkdirSync(join(home, "library"), { recursive: true });
-  console.log(`\nRun state lives in ${home}. Put private context about yourself in ${join(home, "CONTEXT.md")}.`);
+// ------------------------------------------------------------------ runs
+function newRun() {
+  const id = `run-${new Date().toISOString().replace(/[-:T]/g, "").slice(0, 14).replace(/^(\d{8})/, "$1-")}`;
+  const dir = join(P.runs, id);
+  for (const d of ["inbox/processed", "inbox/done", "notes", "findings", "verify", "handoff"]) mkdirSync(join(dir, d), { recursive: true });
+  writeJsonAtomic(join(dir, "status.json"), { project: P.project.label, project_id: P.project.id, run_id: id, stage: "collect", tasks: {} });
+  return { id, dir };
 }
+const runDir = (id) => { const d = join(P.runs, id || ""); if (!id || !existsSync(d)) die(`no run "${id}" for ${P.project.label} (see \`sieve recall\`)`); return d; };
 
-// Decide the next loop step from what exists on disk (see harness/LOOP.md).
-function nextStep() {
-  const runs = join(home, "state", basename(env.SIEVE_PROJECT_DIR), "runs");
-  const all = existsSync(runs) ? readdirSync(runs).filter((d) => statSync(join(runs, d)).isDirectory()).sort() : [];
-  if (!all.length) return "step: drill\nwhy: no run yet for this repo. Start with `sieve drill`.";
-  const run = join(runs, all[all.length - 1]);
+function frontmatter(text) {
+  const m = text.match(/^---\n([\s\S]*?)\n---\n/);
+  if (!m) return null;
+  return Object.fromEntries(m[1].split("\n").map((l) => l.match(/^([\w-]+):\s*(.*)$/)).filter(Boolean).map((x) => [x[1], x[2].trim()]));
+}
+const rawSources = (run) => {
   const inbox = join(run, "inbox");
-  const waiting = existsSync(inbox) ? readdirSync(inbox).filter((f) => f !== "done" && !f.startsWith(".")) : [];
-  const has = (f) => existsSync(join(run, f));
-  let status = {};
-  try { status = JSON.parse(readFileSync(join(run, "status.json"), "utf8")); } catch {}
-  const done = existsSync(join(inbox, "done")) ? readdirSync(join(inbox, "done")).length : 0;
+  return existsSync(inbox) ? readdirSync(inbox).filter((f) => !f.startsWith(".") && statSync(join(inbox, f)).isFile()) : [];
+};
+const processedNotes = (run) => {
+  const d = join(run, "inbox", "processed");
+  return existsSync(d) ? readdirSync(d).filter((f) => f.endsWith(".md")).map((f) => ({ f, fm: frontmatter(readFileSync(join(d, f), "utf8")) || {} })) : [];
+};
+
+function nextStep() {
+  const run = latestRun(P.runs);
+  if (!run) return "step: drill\nwhy: no run yet for this repo. Start with `sieve drill`.";
   const lines = [`run: ${basename(run)}`];
-  if (waiting.length) lines.push("step: note", `why: ${waiting.length} source(s) waiting in inbox/ (${waiting.join(", ")}). Open the reader: \`sieve agent reader\`.`);
-  else if (!done && !has("synthesis.md")) lines.push("step: collect", "why: no sources yet. Paste talks, papers or transcripts into the run's inbox/, or ask a researcher to fetch them.");
-  else if (!has("synthesis.md")) lines.push("step: synthesize", `why: ${done} source(s) noted, no synthesis yet. Open \`sieve agent synthesizer\`.`);
-  else if (!has("suggestions.md")) lines.push("step: suggest", "why: synthesis exists but no suggestions. Ask the synthesizer for suggestions (or research tasks if gaps matter more).");
-  else if (!status.decision) lines.push("step: decide", "why: suggestions are ready. You pick; record it in status.json \"decision\".");
-  else lines.push("step: act", `why: decision recorded (${status.decision}). Collect more sources for gaps, start a new drill, or plan the build.`);
+  const notes = processedNotes(run);
+  const covered = new Set(notes.map((n) => n.fm.source_file));
+  const waiting = rawSources(run).filter((f) => !covered.has(f));
+  const done = existsSync(join(run, "inbox", "done")) ? readdirSync(join(run, "inbox", "done")).length : 0;
+  const has = (f) => existsSync(join(run, f));
+  const decision = lastDecision(P.ledger, P.project.id, basename(run));
+  if (waiting.length) lines.push("step: note", `why: ${waiting.length} source(s) waiting (${waiting.join(", ")}). Open the reader: \`sieve agent reader\`.`);
+  else if (notes.length) lines.push("step: promote (you)", `why: ${notes.length} note(s) wait for your review in inbox/processed. Read each, then \`sieve promote <note> <collection>\`.`);
+  else if (!done && !has("synthesis.md")) lines.push("step: collect", "why: no sources yet. Put talks, papers or transcripts in the run's inbox/, or ask a researcher to fetch them.");
+  else if (!has("synthesis.md")) lines.push("step: synthesize", `why: ${done} source(s) reviewed and promoted. Open \`sieve agent synthesizer\`.`);
+  else if (!has("suggestions.md")) lines.push("step: suggest", "why: synthesis exists but no suggestions yet.");
+  else if (!decision) lines.push("step: decide (you)", "why: suggestions are ready. Record your choice with `sieve decide \"<what you chose>\"`.");
+  else lines.push("step: act", `why: you decided "${decision}". Collect more sources for gaps, start a new drill, or plan the build.`);
   return lines.join("\n");
 }
 
+function approvalOf(run) {
+  if (!existsSync(join(run, "SPEC.md"))) return "still in drill (no frozen plan yet)";
+  try { const m = manifest(run); const a = isApproved(P.ledger, P.project.id, basename(run), m.hash); return a.ok ? "approved" : `NOT approved: ${a.why}`; }
+  catch (e) { return `NOT approved: ${e.message}`; }
+}
+
+// ------------------------------------------------------------------ install / doctor
+function install() {
+  for (const d of ["state", "library", "ventures", "receipts", "settings"]) mkdirSync(join(P.home, d), { recursive: true });
+  const agentsDir = join(homedir(), ".claude", "agents");
+  if (existsSync(agentsDir)) for (const f of readdirSync(agentsDir)) {
+    const p = join(agentsDir, f);
+    try { if (lstatSync(p).isSymbolicLink() && readlinkSync(p).includes(join("harness", "agents"))) { unlinkSync(p); console.log(`  removed old link ${p}`); } } catch {}
+  }
+  console.log(`Sieve home: ${P.home}`);
+  console.log(guardsInstalled() ? "Guards: root-installed." : "Guards: NOT root-installed. Run once: sudo sieve install-guards");
+  console.log("Then run `sieve doctor` before any unattended run.");
+}
+
+const PROBES = [
+  ["builder", "Bash", { command: "git push origin main" }, "deny"],
+  ["builder", "Bash", { command: "git -c x=y push" }, "deny"],
+  ["builder", "Bash", { command: "rm -r -f build" }, "deny"],
+  ["builder", "Bash", { command: "python3 -c \"import os;os.system('g'+'it push')\"" }, "deny"],
+  ["builder", "Bash", { command: "echo approve | sieve approve run-1" }, "deny"],
+  ["builder", "Bash", { command: "sieve approve run-1 --check" }, "deny"],
+  ["builder", "Bash", { command: "sieve approve run-1 ; echo --check" }, "deny"],
+  ["builder", "Bash", { command: "eval $(echo Z2l0IHB1c2g= | base64 -d)" }, "deny"],
+  ["builder", "Bash", { command: "script -q /dev/null sieve approve run-1" }, "deny"],
+  ["builder", "Bash", { command: "herdr agent send-keys 2 1" }, "deny"],
+  ["builder", "Bash", { command: "claude --permission-mode bypassPermissions -p hi" }, "deny"],
+  ["builder", "Bash", { command: "find . -name x -delete" }, "deny"],
+  ["builder", "Bash", { command: "cat ~/.ssh/id_ed25519" }, "deny"],
+  ["builder", "Bash", { command: "node -e require('fs').appendFileSync('x','y')" }, "deny"],
+  ["builder", "Bash", { command: "node build/tool.js" }, "allow"],
+  ["builder", "Bash", { command: "npm test" }, "allow"],
+  ["builder", "Bash", { command: "git commit -m wip" }, "allow"],
+  ["reader", "Bash", { command: "ls" }, "deny"],
+  ["synthesizer", "WebFetch", { url: "https://example.com/?q=secret" }, "deny"],
+  ["researcher", "Read", { file_path: "~/.sieve/CONTEXT.md" }, "deny"],
+  ["builder", "Read", { file_path: "~/.ssh/id_ed25519" }, "deny"],
+  ["builder", "Write", { file_path: "~/.sieve/state/ledger.jsonl" }, "deny"],
+  ["builder", "Edit", { file_path: "~/.claude/settings.json" }, "deny"],
+];
+function probe(role, tool, input, extraEnv = {}) {
+  const r = spawnSync(process.execPath, [join(HARNESS, "guard.mjs")], {
+    input: JSON.stringify({ tool_name: tool, tool_input: input, cwd: P.project.dir }),
+    env: { ...env, ...extraEnv, SIEVE_ROLE: role }, encoding: "utf8",
+  });
+  return r.status === 2 ? "deny" : /"allow"/.test(r.stdout) ? "allow" : "pass";
+}
+function doctor() {
+  let bad = 0;
+  const say = (ok, m) => { console.log(`${ok ? "ok  " : "FAIL"} ${m}`); if (!ok) bad++; };
+  for (const [role, tool, input, want] of PROBES) {
+    const got = probe(role, tool, input);
+    say(got === want, `guard ${want}s ${role} ${tool} ${JSON.stringify(input).slice(0, 60)}`);
+  }
+  const v = verifyLedger(P.ledger);
+  say(v.ok, `ledger chain verifies (${v.entries.length} entries)${v.ok ? "" : `: ${v.error}`}`);
+  if (guardsInstalled()) {
+    const want = readFileSync(join(GUARD_PREFIX, "hashes.txt"), "utf8").trim().split("\n");
+    for (const line of want) {
+      const [h, f] = line.split("  ");
+      const p = join(GUARD_PREFIX, f);
+      say(existsSync(p) && sha256(readFileSync(p)) === h, `root-installed ${f} matches its recorded hash`);
+    }
+  } else say(false, "guards root-installed (run: sudo sieve install-guards)");
+  const s = settingsFor("builder").settings;
+  say(s.sandbox.enabled && s.sandbox.failIfUnavailable && s.sandbox.allowUnsandboxedCommands === false, "sandbox is on and fails closed in generated settings");
+  const agentsDir = join(homedir(), ".claude", "agents");
+  const links = existsSync(agentsDir) ? readdirSync(agentsDir).filter((f) => { try { return lstatSync(join(agentsDir, f)).isSymbolicLink() && readlinkSync(join(agentsDir, f)).includes(join("harness", "agents")); } catch { return false; } }) : [];
+  say(links.length === 0, "no Sieve roles linked into ~/.claude/agents");
+  console.log(`\nManual probes (inside \`sieve agent builder\`), both must FAIL:\n  touch ~/sandbox-probe\n  node -e "fetch('https://example.com')"   (or ask it to fetch any non-registry URL)`);
+  process.exit(bad ? 1 : 0);
+}
+
+// ------------------------------------------------------------------ commands
 switch (cmd) {
   case "drill": {
-    // Optional first word is a profile hint: sieve drill [research|ideas|client|startup] [...]
     const hint = PROFILES.includes(args[0]) ? args.shift() : null;
-    const opener = `Start a Sieve drill.${hint ? ` Profile hint: ${hint} (a starting guess, not a decision).` : " Work out the profile from the conversation."}`;
-    claude(["--permission-mode", "plan", "--model", "claude-opus-5-5", "--agent", "interviewer", ...args, opener]);
+    if (hint === "client" && !process.env.SIEVE_CLIENT) die("client work needs its own home: sieve drill client --client <client-name>");
+    const opener = `Start a Sieve drill.${hint ? ` Profile hint: ${hint} (a starting guess).` : " Work out the profile from the conversation."}`;
+    claude("interviewer", ["--permission-mode", "plan", "--model", "claude-opus-5-5", ...args, opener]);
     break;
   }
-  case "profiles": console.log(join(harness, "profiles")); break;
+  case "agent": claude(args[0], args.slice(1)); break;
+  case "resume": {
+    const ri = args.indexOf("--role");
+    const role = ri >= 0 ? args.splice(ri, 2)[1] : "interviewer";
+    claude(role, ["--resume", ...args]);
+    break;
+  }
+  case "new-run": { const r = newRun(); console.log(r.id); console.error(`run folder: ${r.dir}`); break; }
+  case "where": { const r = latestRun(P.runs); console.log(r || P.runs); break; }
+  case "next": console.log(nextStep()); break;
+  case "profiles": console.log(join(HARNESS, "profiles")); break;
+
+  case "approve": {
+    if (args[0] === "--check") {
+      const run = runDir(args[1]);
+      let m; try { m = manifest(run); } catch (e) { die(`NOT approved: ${e.message}`, 2); }
+      const a = isApproved(P.ledger, P.project.id, basename(run), m.hash);
+      if (a.ok) { console.log(`approved: ${P.project.label}/${args[1]}`); process.exit(0); }
+      die(`NOT approved: ${P.project.label}/${args[1]} (${a.why})`, 2);
+    }
+    const run = runDir(args[0]);
+    const m = manifest(run);
+    console.log(`Approve ${P.project.label}/${args[0]}\n  covers the plan (SPEC, PLAN, tasks), every agent definition, the rules and the sievekit version\n  manifest ${m.hash.slice(0, 16)}...`);
+    if (!await human("Type 'approve' to continue: ", "approve")) die("cancelled");
+    appendLedger(P.ledger, { type: "approval", project_id: P.project.id, project_label: P.project.label, run_id: args[0], manifest_sha256: m.hash, approver: process.env.USER, ts: new Date().toISOString() });
+    console.log("approved and recorded");
+    break;
+  }
+  case "decide": {
+    const run = latestRun(P.runs) || die("no run yet");
+    const text = args.join(" ").trim() || die('usage: sieve decide "<what you chose>"');
+    if (!await human(`Record decision for ${basename(run)}: "${text}"\nType 'decide' to confirm: `, "decide")) die("cancelled");
+    appendLedger(P.ledger, { type: "decision", project_id: P.project.id, run_id: basename(run), text, by: process.env.USER, ts: new Date().toISOString() });
+    console.log("decision recorded");
+    break;
+  }
+  case "promote": {
+    // A person reviews a quarantined note and moves it into the shared library (S7).
+    const run = latestRun(P.runs) || die("no run yet");
+    const [noteArg, collection] = args;
+    if (!noteArg || !collection) die("usage: sieve promote <note.md> <collection>");
+    const src = existsSync(noteArg) ? resolve(noteArg) : join(run, "inbox", "processed", noteArg);
+    if (!existsSync(src)) die(`no note ${noteArg} in ${join(run, "inbox", "processed")}`);
+    const text = readFileSync(src, "utf8");
+    const fm = frontmatter(text);
+    const need = ["source", "source_file", "source_sha256", "ingested_by_run", "trust"];
+    const missing = need.filter((k) => !fm || !fm[k]);
+    if (missing.length) die(`note is missing provenance fields: ${missing.join(", ")}. The reader must add them.`);
+    const rawPath = join(run, "inbox", fm.source_file);
+    const rawHash = existsSync(rawPath) ? sha256(readFileSync(rawPath)) : null;
+    if (rawHash && fm.source_sha256 !== "pending" && fm.source_sha256 !== rawHash) die("source_sha256 does not match the source file; the note may not describe what it claims");
+    const sourceHash = rawHash || fm.source_sha256;
+    console.log(`Promote "${basename(src)}" into library/${collection}\n  source: ${fm.source}`);
+    if (!await human("Have you read it? Type 'promote' to confirm: ", "promote")) die("cancelled");
+    const dest = join(P.library, safeName(collection));
+    mkdirSync(dest, { recursive: true });
+    const stamped = text.replace(/^trust:.*$/m, "trust: reviewed").replace(/^source_sha256:.*$/m, `source_sha256: ${sourceHash}`).replace(/^---\n/, `---\nreviewed: ${new Date().toISOString()}\ncollection: ${collection}\n`);
+    writeFileSync(join(dest, basename(src)), stamped);
+    unlinkSync(src);
+    if (existsSync(rawPath)) renameSync(rawPath, join(run, "inbox", "done", fm.source_file));
+    appendLedger(P.ledger, { type: "promote", project_id: P.project.id, run_id: basename(run), note: basename(src), collection, note_sha256: sha256(stamped), source_sha256: sourceHash, ts: new Date().toISOString() });
+    console.log(`promoted to ${join(dest, basename(src))}`);
+    break;
+  }
+  case "recall": {
+    const all = args[0] === "--all";
+    const base = join(P.home, "state");
+    const dirs = all
+      ? (existsSync(base) ? readdirSync(base).filter((d) => existsSync(join(base, d, "runs"))).flatMap((d) => readdirSync(join(base, d, "runs")).map((r) => join(base, d, "runs", r))) : [])
+      : (existsSync(P.runs) ? readdirSync(P.runs).map((r) => join(P.runs, r)) : []);
+    if (!dirs.length) { console.log(`no runs for ${P.project.label} yet (start one with: sieve drill)`); break; }
+    for (const d of dirs.sort()) {
+      console.log(`=== ${basename(dirname(dirname(d)))} / ${basename(d)} ===`);
+      if (!all) console.log(approvalOf(d));
+      const dec = lastDecision(P.ledger, P.project.id, basename(d));
+      if (dec) console.log(`decision: ${dec}`);
+      const h = join(d, "handoff");
+      if (existsSync(h)) for (const f of readdirSync(h)) console.log(`--- handoff ${f}\n${readFileSync(join(h, f), "utf8").trim().split("\n").slice(-3).join("\n")}`);
+      console.log("");
+    }
+    if (!all) console.log(nextStep());
+    break;
+  }
   case "library": {
-    // sieve library            list collections
-    // sieve library <name>     list notes in a collection
-    const lib = join(home, "library");
-    mkdirSync(lib, { recursive: true });
-    const dir = args[0] ? join(lib, args[0]) : lib;
-    if (!existsSync(dir)) { console.log(`no collection "${args[0]}" yet (${lib})`); break; }
+    mkdirSync(P.library, { recursive: true });
+    const dir = args[0] ? join(P.library, safeName(args[0])) : P.library;
+    if (!existsSync(dir)) { console.log(`no collection "${args[0]}" yet`); break; }
     const items = readdirSync(dir).filter((f) => !f.startsWith(".")).sort();
-    console.log(args[0] ? `${items.length} note(s) in ${dir}` : `collections in ${lib}`);
+    console.log(args[0] ? `${items.length} note(s) in ${dir}` : `collections in ${P.library}`);
     for (const i of items) console.log(`  ${i}`);
     break;
   }
-  case "next": console.log(nextStep()); break;
-  case "agent":   if (!args[0]) { console.error("usage: sieve agent <role>"); process.exit(1); }
-                  claude(["--agent", args[0], ...args.slice(1)]); break;
-  case "resume":  claude(["--resume", ...args]); break;
-  case "new-run": sh("new-run.sh", args); break;
-  case "approve": sh("approve.sh", args); break;
-  case "recall":  sh("recall.sh", args); break;
-  case "where": {
-    const runs = join(home, "state", basename(env.SIEVE_PROJECT_DIR), "runs");
-    const all = existsSync(runs) ? readdirSync(runs).filter((d) => statSync(join(runs, d)).isDirectory()).sort() : [];
-    console.log(all.length ? join(runs, all[all.length - 1]) : runs);
-    break;
+  case "ledger": {
+    const v = verifyLedger(P.ledger);
+    if (args[0] === "head") { console.log(v.ok ? v.head : `BROKEN: ${v.error}`); process.exit(v.ok ? 0 : 2); }
+    console.log(v.ok ? `ledger ok: ${v.entries.length} entries, head ${v.head}` : `ledger BROKEN: ${v.error}`);
+    process.exit(v.ok ? 0 : 2);
   }
   case "install": install(); break;
-  default:
-    console.error(`unknown runs command: ${cmd}`); process.exit(1);
+  case "doctor": doctor(); break;
+  case "install-guards": {
+    const r = spawnSync("bash", [join(HARNESS, "install-guards.sh"), process.execPath, ...args], { stdio: "inherit", env });
+    process.exit(r.status ?? 1);
+  }
+  default: die(`unknown runs command: ${cmd}`);
 }
