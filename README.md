@@ -139,7 +139,7 @@ Runs turn a conversation into a supervised multi-agent job. You talk the idea th
 | Command | What it does |
 |---|---|
 | `runs install` | Link the run agents (interviewer, lead, builder, researcher, scanner, verifier) into `~/.claude/agents` |
-| `drill` | Start the conversation gate: Claude Code in plan mode with the interviewer, which uses `grill-me` |
+| `drill [profile]` | Start the conversation gate: Claude Code in plan mode with the interviewer, which uses `grill-me` and detects the profile (research, ideas, client, startup), mixing them when work crosses over |
 | `approve <run-id>` | A person approves the frozen plan in a real terminal; `--check <run-id>` verifies it |
 | `agent <role>` | Open a worker with the runs layer attached |
 | `recall [--all]` | Rebuild where every run stands from disk, with resume commands |

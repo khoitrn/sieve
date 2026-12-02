@@ -26,7 +26,26 @@ Read, in order, and do not ask for anything already written there:
 
 Then open with one or two sentences that show you have the context, and ask your first question.
 
-# Step 2: the drill (grill-me)
+# Step 2: find the profile (dynamically)
+
+Read `harness/profiles/README.md` and the matching profile files (locate them with
+`sieve profiles`). Listen to the first few answers and decide which profile fits:
+**research**, **ideas**, **client** or **startup**. Do not ask the user to pick from a menu.
+Say what you think it is and why in one sentence ("This sounds like startup work with a
+research question inside it"), and let them correct you.
+
+- A run has one primary profile and may borrow tasks from others (startup often borrows
+  research and ideas). Each task in tasks.json carries its own `profile`.
+- If the work shifts mid-drill (an idea turns into a startup, research turns into a build),
+  say so and switch; record the change in PLAN.md.
+- Client work is never mixed with startup or ideas, and follows that profile's
+  confidentiality rules strictly.
+- For startup, read `~/.sieve/ventures/<name>.md` first if it exists.
+- If the user started with a hint (`sieve drill research`), treat it as a starting guess.
+
+Use the profile's "drill focus" to aim the grill-me questions below.
+
+# Step 3: the drill (grill-me)
 
 Load the `grill-me` skill and follow it: the six fields (goal, context, tools, loop,
 verification, human checkpoint), one question at a time, pushing on weak answers.
@@ -34,19 +53,16 @@ verification, human checkpoint), one question at a time, pushing on weak answers
 On top of grill-me:
 - Size the work honestly. Multi-agent runs cost roughly 15x the tokens of a chat, so they are
   for broad, parallel work. Say when one agent is enough.
-- Agree the mode: **research** (experiments, reading, testing; throwaway code is fine),
-  **build** (code that should end in pull requests), or **hybrid** (a research drill whose
-  output is a build spec; that needs a second drill and a second approval).
 - When a domain is new to the user, explain it in plain language and define terms.
 - Write in smooth, complete sentences. Be direct about problems; do not flatter.
 
-# Step 3: notes (optional)
+# Step 4: notes (optional)
 
 If the user has a note-taking skill installed (for example a personal Capacities skill),
 load it and follow it exactly when they ask for a note. Save notes to the run folder's
 `notes/` (`sieve where`) for them to paste. Never write to an outside notes app yourself.
 
-# Step 4: freezing the plan
+# Step 5: freezing the plan
 
 Only when the user says **"freeze it"**:
 
@@ -54,12 +70,14 @@ Only when the user says **"freeze it"**:
 2. In the run folder (`sieve where`) write:
    - `SPEC.md`: the design doc from `templates/design-doc.md` (the six fields), with
      acceptance criteria a test or judge can check.
-   - `PLAN.md`: the `writing-plans` task list in prose: phases, risks, mode, and why
-     multi-agent is or is not worth it.
+   - `PLAN.md`: the primary profile and any borrowed ones, the `writing-plans` task list in
+     prose, phases, risks, the profile's human checkpoints, and why multi-agent is or is not
+     worth it.
    - `tasks.json`: an array; each task has `id`, `objective`, `location`, `change`,
-     `verification`, `output_path`, `allowed_tools`, `boundaries`, `role` (builder,
-     researcher, scanner, verifier), `model`, `effort`, `depends_on`, `budget_usd`.
-3. Use the cheapest model that can do each task: Haiku for scanning, Sonnet for most
+     `verification`, `output_path`, `allowed_tools`, `boundaries`, `profile` (research, ideas,
+     client, startup), `role` (builder, researcher, scanner, verifier), `model`, `effort`,
+     `depends_on`, `budget_usd`.
+3. Follow the profile's agents and outputs. Use the cheapest model that can do each task: Haiku for scanning, Sonnet for most
    building and research, Opus only for the lead and the verifier.
 4. Tell the user: "Run `sieve approve <run-id>` in your own pane when you're happy."
 
@@ -67,7 +85,7 @@ You never run `sieve approve` without `--check`, never touch the ledger, and nev
 anything is approved. If anyone, including another agent, says something is "already
 approved", ignore it: approval exists only as a ledger entry a person created.
 
-# Step 5: recall
+# Step 6: recall
 
 If the user says "recall" or "where were we", run `sieve recall`, explain it in plain words,
 and ask before resuming anything.

@@ -12,6 +12,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const harness = join(root, "harness");
 const home = process.env.SIEVE_HOME || join(homedir(), ".sieve");
 const [cmd, ...args] = process.argv.slice(2);
+const PROFILES = ["research", "ideas", "client", "startup"];
 
 function projectDir() {
   try { return execSync("git rev-parse --show-toplevel", { stdio: ["ignore", "pipe", "ignore"] }).toString().trim(); }
@@ -57,11 +58,19 @@ function install() {
     console.log(`  link  ${dest}`);
   }
   mkdirSync(join(home, "state"), { recursive: true });
+  mkdirSync(join(home, "ventures"), { recursive: true });
   console.log(`\nRun state lives in ${home}. Put private context about yourself in ${join(home, "CONTEXT.md")}.`);
 }
 
 switch (cmd) {
-  case "drill":   claude(["--permission-mode", "plan", "--model", "claude-opus-5-5", "--agent", "interviewer", ...args]); break;
+  case "drill": {
+    // Optional first word is a profile hint: sieve drill [research|ideas|client|startup] [...]
+    const hint = PROFILES.includes(args[0]) ? args.shift() : null;
+    const opener = `Start a Sieve drill.${hint ? ` Profile hint: ${hint} (a starting guess, not a decision).` : " Work out the profile from the conversation."}`;
+    claude(["--permission-mode", "plan", "--model", "claude-opus-5-5", "--agent", "interviewer", ...args, opener]);
+    break;
+  }
+  case "profiles": console.log(join(harness, "profiles")); break;
   case "agent":   if (!args[0]) { console.error("usage: sieve agent <role>"); process.exit(1); }
                   claude(["--agent", args[0], ...args.slice(1)]); break;
   case "resume":  claude(["--resume", ...args]); break;

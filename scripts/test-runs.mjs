@@ -54,6 +54,11 @@ check("recall shows the run", rc.stdout.includes(runId));
 check("recall shows a resume command", rc.stdout.includes("sieve resume abc123"));
 check("project repo still clean after a full run", readdirSync(proj).sort().join(",") === ".git,main.py");
 
+const pr = cli(["profiles"]);
+check("profiles command exits 0", pr.status === 0);
+const profs = readdirSync(pr.stdout.trim()).sort().join(",");
+check("all four profiles ship", profs === "README.md,client.md,ideas.md,research.md,startup.md");
+
 rmSync(home, { recursive: true, force: true });
 rmSync(proj, { recursive: true, force: true });
 console.log("");

@@ -69,6 +69,7 @@ switch (cmd) {
   case "approve":
   case "recall":
   case "where":
+  case "profiles":
     // Runs layer: drill -> frozen plan -> human approval -> agents -> recall.
     // State lives in ~/.sieve, never inside the project repo.
     run("scripts/runs.mjs", [cmd, ...rest]);
@@ -98,13 +99,15 @@ switch (cmd) {
 
 Runs (multi-agent, state kept in ~/.sieve, never in your repo):
   runs install         Link the run agents (interviewer, lead, builder, ...) into ~/.claude/agents
-  drill                Talk first: Claude Code in plan mode with the interviewer (grill-me)
+  drill [profile]      Talk first: Claude Code in plan mode with the interviewer (grill-me);
+                       profile is detected (research, ideas, client, startup) or hinted
   approve <run-id>     A person approves the frozen plan; --check <run-id> to verify
   agent <role>         Open a worker with the runs layer attached
   recall [--all]       Where every run stands, with resume commands
   resume <session-id>  Resume a Claude Code session with the runs layer attached
   where                Current run folder for this repo
   new-run              Create a run folder for this repo
+  profiles             Path to the run profile definitions
 `);
     process.exit(0);
     break;
