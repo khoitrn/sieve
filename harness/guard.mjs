@@ -26,7 +26,7 @@ const BASH_ALLOW = {
       "npm run", "npm ci", "npm install", "npx vitest", "npx jest", "npx tsc", "node", "python3", "python", "mkdir", "make"].map(T)],
   verifier: [...READ_ONLY, ...GIT_READ, ...TESTS, ...SIEVE_READ],
   lead: [...READ_ONLY, ...GIT_READ, ...SIEVE_READ],
-  interviewer: [...READ_ONLY, ...GIT_READ, ...SIEVE_READ, ...["sieve new-run", "sieve profiles"].map(T)],
+  interviewer: [...READ_ONLY, ...GIT_READ, ...SIEVE_READ, ...["sieve new-run", "sieve profiles", "sieve context"].map(T)],
 };
 
 function out(decision, reason) {
@@ -67,19 +67,22 @@ try {
   const tool = input.tool_name || "";
   const ti = input.tool_input || {};
 
-  const PROTECTED = [join(P.home, "state", "ledger.jsonl"), join(HOME, ".claude"), join(HOME, ".config", "herdr"),
-    "/Library/Application Support/Sieve", "/Library/Application Support/ClaudeCode", process.env.SIEVE_HARNESS || ""].filter(Boolean);
+  // Protected from reading AND writing: the ledger, Claude Code's own config, herdr's config.
+  const PROTECTED = [join(P.home, "state", "ledger.jsonl"), join(HOME, ".claude"), join(HOME, ".config", "herdr")];
+  // Readable (agents need the profiles, LOOP.md and agent files to do their job) but never writable.
+  const WRITE_PROTECTED = ["/Library/Application Support/Sieve", "/Library/Application Support/ClaudeCode", process.env.SIEVE_HARNESS || ""].filter(Boolean);
   const SECRETS = [join(HOME, ".ssh"), join(HOME, ".aws"), join(HOME, ".gnupg"), join(HOME, "Library", "Keychains"), join(HOME, ".netrc")];
   const OTHER_HOMES = [join(HOME, ".sieve"), join(HOME, ".sieve-clients")].filter((d) => !under(P.home, d) && !under(d, P.home));
   const CONTEXT = join(P.home, "CONTEXT.md"), CONTEXT_MAIN = join(HOME, ".sieve", "CONTEXT.md");
   const isWorker = WORKERS.includes(role);
+  const auto = isWorker || role === "interviewer"; // roles whose allowlisted actions need no extra prompt
   const client = !!process.env.SIEVE_CLIENT;
 
   // ---------------- web tools (S6, S8)
   if (tool === "WebFetch" || tool === "WebSearch") {
     if (client) out("deny", "web access is off for client runs");
     if (role === "human") out("pass", "human session");
-    if (role === "researcher" || role === "interviewer") out(isWorker ? "allow" : "pass", "web allowed for this role");
+    if (role === "researcher" || role === "interviewer") out(auto ? "allow" : "pass", "web allowed for this role");
     out("deny", `${role} has no web access (it can see private data, so it must not reach the internet)`);
   }
 
@@ -95,8 +98,9 @@ try {
       if (writing && HUMAN_LOCKED.some((d) => under(target, d))) out("deny", "Sieve's ledger and run state change only through the sieve CLI");
       out("pass", "human session");
     }
-    if (!writing && under(target, join(HOME, ".claude", "skills"))) out(isWorker ? "allow" : "pass", "reading installed skills");
+    if (!writing && under(target, join(HOME, ".claude", "skills"))) out(auto ? "allow" : "pass", "reading installed skills");
     if (PROTECTED.some((d) => under(target, d))) out("deny", `protected path: ${target}`);
+    if (writing && WRITE_PROTECTED.some((d) => under(target, d))) out("deny", `Sieve's own files are read-only to agents: ${target}`);
     if (SECRETS.some((d) => under(target, d))) out("deny", "credentials are off limits to agents");
     if (OTHER_HOMES.some((d) => under(target, d))) out("deny", "another Sieve home (other client or personal data)");
     if ((under(target, CONTEXT) || under(target, CONTEXT_MAIN)) && role !== "interviewer") out("deny", "personal context is for the interviewer only");
@@ -110,7 +114,7 @@ try {
     if (!writing) {
       if (run && under(target, join(run, "inbox")) && !["reader", "researcher", "interviewer"].includes(role) && !under(target, join(run, "inbox", "processed")))
         out("deny", "raw sources are untrusted; work from reviewed notes");
-      out(isWorker ? "allow" : "pass", "read in scope");
+      out(auto ? "allow" : "pass", "read in scope");
     }
     // writes: each role may only write its own place
     const inRun = (...p) => run && under(target, join(run, ...p));
@@ -124,7 +128,7 @@ try {
       scanner: () => false,
       interviewer: () => ["SPEC.md", "PLAN.md", "tasks.json"].some((f) => target === join(run || "", f)) || inRun("notes") || inRun("inbox") && !inRun("inbox", "processed"),
     };
-    if (scopes[role] && scopes[role]()) out(isWorker ? "allow" : "pass", "write in scope");
+    if (scopes[role] && scopes[role]()) out(auto ? "allow" : "pass", "write in scope");
     out("deny", `${role} may not write ${target}`);
   }
 
@@ -160,11 +164,11 @@ try {
     if (tok[0] === "git" && tok.some((t) => t.startsWith("-c") || t === "--exec-path" || t.startsWith("--git-dir") || t.startsWith("--work-tree"))) out("deny", "git config overrides are not allowed");
     if (tok[0] === "sieve" && tok[1] === "approve") {
       if (!(tok.length === 4 && tok[2] === "--check")) out("deny", "agents may only run `sieve approve --check <run-id>`");
-      out(isWorker ? "allow" : "pass", "approval check");
+      out(auto ? "allow" : "pass", "approval check");
     }
     const ok = allow.some((pre) => pre.every((p, i) => tok[i] === p));
     if (!ok) out("deny", `\`${tok.slice(0, 2).join(" ")}\` is not on the ${role} allowlist`);
-    out(isWorker ? "allow" : "pass", "allowlisted command");
+    out(auto ? "allow" : "pass", "allowlisted command");
   }
 
   // ---------------- everything else (Task, TodoWrite, Skill, MCP tools ...)

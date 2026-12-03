@@ -18,7 +18,7 @@ Claude Code (subagents, `--settings`, `--append-system-prompt`, PreToolUse/Stop/
 
 ## 4. Loop
 
-drill (interviewer, plan mode, grill-me) -> "freeze it" -> SPEC.md + PLAN.md + tasks.json in ~/.sieve/state/<repo>/runs/<id>/ -> `sieve approve` (person, TTY) appends a hash-chained ledger entry -> lead checks `sieve approve --check` -> workers -> verifier -> `sieve recall` any time.
+drill (interviewer, grill-me; not plan mode, so it can save sources and notes) -> "freeze it" -> SPEC.md + PLAN.md + tasks.json in ~/.sieve/state/<repo>/runs/<id>/ -> `sieve approve` (person, TTY) appends a hash-chained ledger entry -> lead checks `sieve approve --check` -> workers -> verifier -> `sieve recall` any time.
 
 ## 5. Verification
 

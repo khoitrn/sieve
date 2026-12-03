@@ -33,10 +33,10 @@ cat > "$MANAGED" <<EOF
   "permissions": {
     "disableBypassPermissionsMode": "disable",
     "deny": [
-      "Edit(~/.sieve/state/ledger.jsonl)", "Write(~/.sieve/state/ledger.jsonl)",
-      "Edit(~/.sieve/library/**)", "Write(~/.sieve/library/**)",
-      "Edit(//Library/Application Support/Sieve/**)", "Write(//Library/Application Support/Sieve/**)",
-      "Edit(//Library/Application Support/ClaudeCode/**)", "Write(//Library/Application Support/ClaudeCode/**)"
+      "Edit(~/.sieve/state/ledger.jsonl)",
+      "Edit(~/.sieve/library/**)",
+      "Edit(//Library/Application Support/Sieve/**)",
+      "Edit(//Library/Application Support/ClaudeCode/**)"
     ]
   },
   "allowManagedHooksOnly": true,

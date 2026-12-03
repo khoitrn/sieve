@@ -60,9 +60,9 @@ function settingsFor(role) {
   const lib = P.library, ledger = P.ledger, ctx = join(P.home, "CONTEXT.md");
   const pctx = P.context; // this project's own context file
   const deny = [
-    rule("Edit", ledger), rule("Write", ledger),
-    rule("Edit", lib + "/**"), rule("Write", lib + "/**"),
-    rule("Edit", join(homedir(), ".claude") + "/**"), rule("Write", join(homedir(), ".claude") + "/**"),
+    rule("Edit", ledger),
+    rule("Edit", lib + "/**"),
+    rule("Edit", join(homedir(), ".claude") + "/**"),
     rule("Edit", join(homedir(), ".config", "herdr") + "/**"),
     rule("Read", join(homedir(), ".ssh") + "/**"), rule("Read", join(homedir(), ".aws") + "/**"),
   ];
@@ -236,10 +236,15 @@ const PROBES = [
   ["builder", "Read", { file_path: "~/.ssh/id_ed25519" }, "deny"],
   ["builder", "Write", { file_path: "~/.sieve/state/ledger.jsonl" }, "deny"],
   ["builder", "Edit", { file_path: "~/.claude/settings.json" }, "deny"],
+  ["interviewer", "Bash", { command: "sieve context --show" }, "allow"],
+  ["interviewer", "Bash", { command: "sieve context --show; cat ~/.sieve/CONTEXT.md" }, "deny"],
+  ["interviewer", "Read", { file_path: "HARNESS/profiles/research.md" }, "allow"],
+  ["builder", "Write", { file_path: "HARNESS/guard.mjs" }, "deny"],
+  ["interviewer", "Write", { file_path: "HARNESS/profiles/research.md" }, "deny"],
 ];
 function probe(role, tool, input, extraEnv = {}) {
   const r = spawnSync(process.execPath, [join(HARNESS, "guard.mjs")], {
-    input: JSON.stringify({ tool_name: tool, tool_input: input, cwd: P.project.dir }),
+    input: JSON.stringify({ tool_name: tool, tool_input: JSON.parse(JSON.stringify(input).replaceAll("HARNESS", HARNESS)), cwd: P.project.dir }),
     env: { ...env, ...extraEnv, SIEVE_ROLE: role }, encoding: "utf8",
   });
   return r.status === 2 ? "deny" : /"allow"/.test(r.stdout) ? "allow" : "pass";
@@ -276,7 +281,7 @@ switch (cmd) {
     const hint = PROFILES.includes(args[0]) ? args.shift() : null;
     if (hint === "client" && !process.env.SIEVE_CLIENT) die("client work needs its own home: sieve drill client --client <client-name>");
     const opener = `Start a Sieve drill.${hint ? ` Profile hint: ${hint} (a starting guess).` : " Work out the profile from the conversation."}`;
-    claude("interviewer", ["--permission-mode", "plan", "--model", "claude-opus-5-5", ...args, opener]);
+    claude("interviewer", ["--model", "claude-opus-5-5", ...args, opener]);
     break;
   }
   case "new": newProject(args); break;

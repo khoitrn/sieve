@@ -141,7 +141,7 @@ Runs turn a conversation into a supervised multi-agent job. You talk the idea th
 | `runs install` | Create `~/.sieve` (agents are passed per session, never linked globally) |
 | `install-guards` | (sudo, once) Root-own the guard and write Claude Code managed settings |
 | `doctor` | Run the guard bypass corpus and check ledger, sandbox settings and install |
-| `drill [profile]` | Start the conversation gate: Claude Code in plan mode with the interviewer, which uses `grill-me` and detects the profile (research, ideas, client, startup), mixing them when work crosses over |
+| `drill [profile]` | Start the conversation gate: Claude Code with the interviewer (it can only write to the run folder), which uses `grill-me` and detects the profile (research, ideas, client, startup), mixing them when work crosses over |
 | `approve <run-id>` | A person approves the frozen plan; `--check <run-id>` verifies it against the whole chain |
 | `decide "<choice>"` / `promote <note> <collection>` | Person-only: record a decision, or move a reviewed note into the library |
 | `ledger [head]` | Verify the ledger chain, or print its head to keep somewhere safe |
