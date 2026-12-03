@@ -134,7 +134,7 @@ Everything from here on is reference material for anyone who wants more control 
 
 ### Runs (optional, Claude Code)
 
-Runs turn a conversation into a supervised multi-agent job. You talk the idea through first, a person approves the frozen plan, then worker agents execute it. Run state (plans, ledger, handoffs) lives in `~/.sieve`, never inside your repo, so the project stays clean to publish or clone. Projects never live inside Sieve either: `sieve new <name>` creates an empty git repo under `~/Projects` (or `$SIEVE_PROJECTS`), and every run command refuses to start if the project directory is inside a Sieve checkout, the installed package, or `~/.sieve`.
+Runs turn a conversation into a supervised multi-agent job. You talk the idea through first, a person approves the frozen plan, then worker agents execute it. Run state (plans, ledger, handoffs) lives in `~/.sieve`, never inside your repo, so the project stays clean to publish or clone. Each project can have its own context file (`sieve context`, kept in `~/.sieve`, separate from your personal context). Projects never live inside Sieve either: `sieve new <name>` creates an empty git repo under `~/Projects` (or `$SIEVE_PROJECTS`), and every run command refuses to start if the project directory is inside a Sieve checkout, the installed package, or `~/.sieve`.
 
 | Command | What it does |
 |---|---|

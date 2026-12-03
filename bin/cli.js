@@ -63,6 +63,7 @@ switch (cmd) {
     break;
 
   case "new":
+  case "context":
   case "drill":
   case "agent":
   case "resume":
@@ -110,6 +111,7 @@ Runs (multi-agent, state kept in ~/.sieve, never in your repo):
   install-guards       (sudo) Root-own the guard and write Claude Code managed settings
   doctor               Probe the guard, ledger, sandbox settings and install before unattended runs
   new <name>           Create a project folder OUTSIDE Sieve (~/Projects/<name>, or $SIEVE_PROJECTS), empty git repo
+  context [--show]     This project's own context file (kept in ~/.sieve, not your repo); created from a template
   drill [profile]      Talk first: Claude Code in plan mode with the interviewer (grill-me);
                        profile is detected (research, ideas, client, startup) or hinted
   approve <run-id>     A person approves the frozen plan; --check <run-id> to verify

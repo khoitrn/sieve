@@ -100,6 +100,8 @@ try {
     if (SECRETS.some((d) => under(target, d))) out("deny", "credentials are off limits to agents");
     if (OTHER_HOMES.some((d) => under(target, d))) out("deny", "another Sieve home (other client or personal data)");
     if ((under(target, CONTEXT) || under(target, CONTEXT_MAIN)) && role !== "interviewer") out("deny", "personal context is for the interviewer only");
+    if (!writing && target === P.context && ["researcher", "reader", "scanner"].includes(role))
+      out("deny", `${role} handles untrusted input, so it may not read the project context`);
     const lib = P.library;
     if (under(target, lib)) {
       if (writing) out("deny", "the library changes only through `sieve promote` (a person reviews each note)");

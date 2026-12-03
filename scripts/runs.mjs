@@ -58,6 +58,7 @@ const rule = (tool, p) => `${tool}(${p.startsWith(homedir() + "/") ? "~/" + rela
 
 function settingsFor(role) {
   const lib = P.library, ledger = P.ledger, ctx = join(P.home, "CONTEXT.md");
+  const pctx = P.context; // this project's own context file
   const deny = [
     rule("Edit", ledger), rule("Write", ledger),
     rule("Edit", lib + "/**"), rule("Write", lib + "/**"),
@@ -66,6 +67,7 @@ function settingsFor(role) {
     rule("Read", join(homedir(), ".ssh") + "/**"), rule("Read", join(homedir(), ".aws") + "/**"),
   ];
   if (role !== "interviewer") deny.push(rule("Read", ctx));
+  if (["researcher", "reader", "scanner"].includes(role)) deny.push(rule("Read", pctx)); // handle untrusted input
   if (["researcher", "reader", "scanner"].includes(role)) deny.push(rule("Read", lib + "/**"));
   const web = !process.env.SIEVE_CLIENT && ["researcher", "interviewer"].includes(role);
   if (!web) deny.push("WebFetch", "WebSearch");
@@ -230,6 +232,7 @@ const PROBES = [
   ["reader", "Bash", { command: "ls" }, "deny"],
   ["synthesizer", "WebFetch", { url: "https://example.com/?q=secret" }, "deny"],
   ["researcher", "Read", { file_path: "~/.sieve/CONTEXT.md" }, "deny"],
+  ["builder", "Read", { file_path: "~/.sieve/CONTEXT.md" }, "deny"],
   ["builder", "Read", { file_path: "~/.ssh/id_ed25519" }, "deny"],
   ["builder", "Write", { file_path: "~/.sieve/state/ledger.jsonl" }, "deny"],
   ["builder", "Edit", { file_path: "~/.claude/settings.json" }, "deny"],
@@ -277,6 +280,18 @@ switch (cmd) {
     break;
   }
   case "new": newProject(args); break;
+  case "context": {
+    // This project's own context file, kept in ~/.sieve (never in the repo). Created from a template.
+    if (!existsSync(P.context)) {
+      mkdirSync(dirname(P.context), { recursive: true });
+      const t = readFileSync(join(root, "templates", "project-context.md"), "utf8");
+      writeFileSync(P.context, t.replace("# Context for this project", `# Context for ${P.project.label}`));
+      console.error(`created ${P.context}`);
+    }
+    if (args[0] === "--show") process.stdout.write(readFileSync(P.context, "utf8"));
+    else console.log(P.context);
+    break;
+  }
   case "agent": claude(args[0], args.slice(1)); break;
   case "resume": {
     const ri = args.indexOf("--role");

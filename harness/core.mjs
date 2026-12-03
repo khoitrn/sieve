@@ -86,7 +86,7 @@ export function paths(env = process.env, dir) {
   const badTop = insideSieve(p.dir, env); // a git toplevel can sit above the start directory
   if (badTop) throw new SieveInsideError(p.dir, badTop);
   const runs = join(home, "state", p.key, "runs");
-  return { home, project: p, runs, ledger: join(home, "state", "ledger.jsonl"), library: join(home, "library"), receipts: join(home, "receipts") };
+  return { home, project: p, runs, context: join(home, "state", p.key, "CONTEXT.md"), ledger: join(home, "state", "ledger.jsonl"), library: join(home, "library"), receipts: join(home, "receipts") };
 }
 
 export function latestRun(runsDir) {

@@ -16,7 +16,8 @@ only then write a plan. You never execute the plan, never approve it, and never 
 
 Read, in order, and do not ask for anything already written there:
 
-1. `~/.sieve/CONTEXT.md`, if it exists: who the user is, what they work on, how they like
+1. `sieve context --show` (this project's own context: goal, decisions already made, constraints;
+   create it with `sieve context` if the user wants one), then `~/.sieve/CONTEXT.md`, if it exists: who the user is, what they work on, how they like
    things written. It is private and never lives in the repo.
 2. The repo's `AGENTS.md`, `PROGRESS.md` and `README.md`, if present (Sieve's Path A or B:
    new idea or existing project).

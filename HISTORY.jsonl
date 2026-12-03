@@ -34,3 +34,4 @@
 {"ts":"2026-12-02T20:15:00Z","repo":"sieve","event":"feature_shipped","note":"knowledge loop: inbox -> reader notes -> synthesizer -> suggestions -> human decision; sieve next decides the next step from disk"}
 {"ts":"2026-12-02T20:40:00Z","repo":"sieve","event":"security_hardening","note":"runs hardened: allowlist guard, sandbox fail-closed, managed settings, manifest approvals with chain verification, note quarantine, trifecta split, client isolation; 68 self-tests"}
 {"ts":"2026-12-02T21:55:00Z","repo":"sieve","event":"feature_shipped","note":"sieve new + insideSieve guard: projects can never be created or attached inside Sieve"}
+{"ts":"2026-12-02T22:05:00Z","repo":"sieve","event":"feature_shipped","note":"sieve context: per-project context file kept outside the repo, role-scoped reads"}

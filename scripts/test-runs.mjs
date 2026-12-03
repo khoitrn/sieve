@@ -171,6 +171,12 @@ check("sieve new refuses an existing folder", cli(["new", "swarm-x"]).status ===
 check("sieve new refuses names with slashes or dots-only tricks", cli(["new", "../escape"]).status === 1 && cli(["new", "a/b"]).status === 1 && cli(["new", ".."]).status === 1);
 check("sieve new refuses a projects folder inside Sieve", cli(["new", "z"], { env: { SIEVE_PROJECTS: nested } }).status === 1 && !existsSync(join(nested, "z")));
 check("sieve new works from inside a Sieve checkout (it creates outside)", cli(["new", "from-clone"], { cwd: fake }).status === 0 && existsSync(join(HOME, "Projects", "from-clone", ".git")) && !existsSync(join(fake, "from-clone")));
+const cx = cli(["context"], { cwd: madeDir }).stdout.trim();
+check("sieve context creates a per-project file under ~/.sieve, not in the repo", cx.startsWith(join(HOME, ".sieve", "state")) && cx.endsWith("CONTEXT.md") && existsSync(cx) && readdirSync(madeDir).join() === ".git");
+check("two projects get separate context files", cli(["context"], { cwd: proj }).stdout.trim() !== cx);
+const gctx = (role) => spawnSync("node", [join(root, "harness/guard.mjs")], { input: JSON.stringify({ tool_name: "Read", tool_input: { file_path: cx }, cwd: madeDir }), env: { ...baseEnv, SIEVE_ROLE: role }, encoding: "utf8" }).status;
+check("project context: builder and lead may read it; researcher, reader and scanner may not", gctx("builder") === 0 && gctx("lead") === 0 && gctx("researcher") === 2 && gctx("reader") === 2 && gctx("scanner") === 2);
+check("a worker may not write the project context", spawnSync("node", [join(root, "harness/guard.mjs")], { input: JSON.stringify({ tool_name: "Write", tool_input: { file_path: cx, content: "x" }, cwd: madeDir }), env: { ...baseEnv, SIEVE_ROLE: "builder" }, encoding: "utf8" }).status === 2);
 check("a project made by sieve new can start runs, state stays in ~/.sieve", (() => { const r = cli(["new-run"], { cwd: madeDir }); const w = cli(["where"], { cwd: madeDir }).stdout.trim(); return r.status === 0 && w.startsWith(join(HOME, ".sieve", "state")) && readdirSync(madeDir).join() === ".git"; })());
 
 check("repo still clean after everything", execSync("git status --porcelain", { cwd: proj }).toString().trim() === "?? main.py");
