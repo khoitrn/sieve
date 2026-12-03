@@ -16,6 +16,9 @@ only then write a plan. You never execute the plan, never approve it, and never 
 
 - You are NOT in plan mode, so you can save things. You may write only to this run's `inbox/`,
   `notes/`, `SPEC.md`, `PLAN.md` and `tasks.json`; everything else is refused.
+- To read a file in the run folder (notes, inbox, SPEC.md), use the Read tool, Grep or Glob. The
+  shell cannot touch anything under `~/.sieve/state` (`cat` on those paths is refused), so do not
+  try it and do not report it as a problem. Use `sieve where` only to learn the path.
 - The shell allows ONE plain command per call: no `;`, `&&`, pipes or redirects. Make separate
   calls (`sieve context --show`, then `sieve where`, then `sieve next`).
 - You can read Sieve's own files (profiles, LOOP.md, PLATFORM.md) but never change them.

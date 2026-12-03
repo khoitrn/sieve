@@ -216,6 +216,10 @@ delete baseEnv.GH_VIS;
 
 mkdirSync(join(where, "notes"), { recursive: true }); writeFileSync(join(where, "notes", "pickup.md"), "x\n");
 check("recall lists the run's notes so a new session can pick up", /notes\/ \(1\): pickup\.md/.test(cli(["recall"]).stdout));
+writeFileSync(join(where, "notes", "decisions.md"), "# D\n- chose A\n");
+check("recall prints pickup.md and decisions.md contents", /chose A/.test(cli(["recall"]).stdout) && /notes\/pickup\.md/.test(cli(["recall"]).stdout));
+const clDir = join(HOME, "Projects", "has-claude"); cli(["new", "has-claude"]); mkdirSync(join(clDir, ".claude")); writeFileSync(join(clDir, ".claude", "settings.local.json"), "{}"); gitc(clDir, "add", "-A"); gitc(clDir, "commit", "-m", "x");
+check("share refuses a committed .claude/settings.local.json", /look like secrets/.test(cli(["share"], { cwd: clDir }).stderr));
 check("repo still clean after everything", execSync("git status --porcelain", { cwd: proj }).toString().trim() === "?? main.py");
 const pr = cli(["profiles"]);
 check("all four profiles ship", readdirSync(pr.stdout.trim()).sort().join(",") === "README.md,client.md,ideas.md,research.md,startup.md");

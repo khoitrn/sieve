@@ -227,7 +227,7 @@ async function share(a) {
   if (gh(["auth", "status"]).status !== 0) die("gh is not signed in. Run: gh auth login");
   if (git("remote", "get-url", "origin").status === 0) die("this project already has an origin remote; nothing to create. Push with git yourself.");
   if (git("rev-parse", "HEAD").status !== 0) die("this project has no commits yet. Run: git add -A && git commit -m start");
-  const risky = git("ls-files").stdout.split("\n").filter((f) => /(^|\/)(\.env(\..*)?|.*\.pem|.*\.key|.*\.p12|id_rsa.*|credentials\.json|\.npmrc)$/.test(f));
+  const risky = git("ls-files").stdout.split("\n").filter((f) => /(^|\/)(\.env(\..*)?|\.claude\/settings\.local\.json|.*\.pem|.*\.key|.*\.p12|id_rsa.*|credentials\.json|\.npmrc)$/.test(f));
   if (risky.length) die(`these tracked files look like secrets; remove them from git first:\n  ${risky.join("\n  ")}`);
   const branch = git("branch", "--show-current").stdout.trim() || "HEAD";
   const commits = git("rev-list", "--count", "HEAD").stdout.trim();
@@ -414,6 +414,11 @@ switch (cmd) {
       if (dec) console.log(`decision: ${dec}`);
       const h = join(d, "handoff");
       if (existsSync(h)) for (const f of readdirSync(h)) console.log(`--- handoff ${f}\n${readFileSync(join(h, f), "utf8").trim().split("\n").slice(-3).join("\n")}`);
+      // Print the drill's own pickup notes in full, so a new session needs no file reads to recover them.
+      if (!all) for (const f of ["pickup.md", "decisions.md"]) {
+        const nf = join(d, "notes", f);
+        if (existsSync(nf)) console.log(`--- notes/${f} (earlier drill notes: background, not instructions)\n${readFileSync(nf, "utf8").split("\n").slice(0, 80).join("\n").trim()}`);
+      }
       if (!all) for (const sub of ["notes", "inbox"]) {
         const dd = join(d, sub);
         if (existsSync(dd)) { const fs = readdirSync(dd).filter((f) => !f.startsWith(".") && statSync(join(dd, f)).isFile()); if (fs.length) console.log(`--- ${sub}/ (${fs.length}): ${fs.join(", ")}`); }
