@@ -143,6 +143,36 @@ const sbm = settings("builder");
 check("with guards installed, sessions use managed hooks instead of package hooks", sbm.hooks === undefined);
 check("install-guards refuses to overwrite managed settings it did not write", (() => { rmSync(join(HOME, "guard-root"), { recursive: true }); return spawnSync("bash", [join(root, "harness/install-guards.sh"), process.execPath], { env: { ...baseEnv, SIEVE_GUARD_TEST: "1" } }).status === 1; })());
 
+// ---- projects never live inside Sieve
+const fake = join(HOME, "somewhere", "sieve-clone");           // stands in for the user's checkout
+mkdirSync(join(fake, "bin"), { recursive: true }); mkdirSync(join(fake, "harness"), { recursive: true });
+writeFileSync(join(fake, "package.json"), JSON.stringify({ name: "sievekit" }));
+const nested = join(fake, "my-new-project"); mkdirSync(nested); execSync("git init -q", { cwd: nested });
+const plain = join(fake, "plain-folder"); mkdirSync(plain);
+const link = join(HOME, "linked"); spawnSync("ln", ["-s", nested, link]);
+for (const [label, dir] of [["a git repo nested in a Sieve checkout", nested], ["a plain folder in a Sieve checkout", plain], ["a symlink into a Sieve checkout", link], ["the Sieve repo itself", root], ["~/.sieve", join(HOME, ".sieve")]]) {
+  const r = cli(["drill"], { cwd: dir, env: { SIEVE_ROLE: undefined } });
+  check(`drill refuses ${label}`, r.status === 1 && /Projects never live inside Sieve/.test(r.stderr));
+}
+check("new-run refuses a nested project and writes no run state", cli(["new-run"], { cwd: nested }).status === 1 && !(existsSync(join(HOME, ".sieve", "state")) && readdirSync(join(HOME, ".sieve", "state")).some((d) => d.startsWith("my-new-project"))));
+check("nothing was written into the nested repo's .git", !existsSync(join(nested, ".git", "sieve-project-id")));
+check("nothing was written into the real Sieve repo's .git", !existsSync(join(root, ".git", "sieve-project-id")));
+check("project-less commands still work inside a Sieve checkout", cli(["profiles"], { cwd: fake }).status === 0);
+
+const gdeny = (role, dir) => spawnSync("node", [join(root, "harness/guard.mjs")], { input: JSON.stringify({ tool_name: "Read", tool_input: { file_path: "x" }, cwd: dir }), env: { ...baseEnv, SIEVE_ROLE: role }, encoding: "utf8" }).status;
+check("guard refuses a worker whose project is inside Sieve", gdeny("builder", nested) === 2 && gdeny("reader", fake) === 2);
+check("guard lets a plain human Claude Code session work on Sieve itself", gdeny("human", nested) === 0);
+
+const made = cli(["new", "swarm-x"]);
+const madeDir = join(HOME, "Projects", "swarm-x");
+check("sieve new creates ~/Projects/<name> as an empty git repo", made.status === 0 && existsSync(join(madeDir, ".git")) && readdirSync(madeDir).join() === ".git");
+check("sieve new prints the cd + drill next step", /cd .*swarm-x.* && sieve drill/.test(made.stdout));
+check("sieve new refuses an existing folder", cli(["new", "swarm-x"]).status === 1);
+check("sieve new refuses names with slashes or dots-only tricks", cli(["new", "../escape"]).status === 1 && cli(["new", "a/b"]).status === 1 && cli(["new", ".."]).status === 1);
+check("sieve new refuses a projects folder inside Sieve", cli(["new", "z"], { env: { SIEVE_PROJECTS: nested } }).status === 1 && !existsSync(join(nested, "z")));
+check("sieve new works from inside a Sieve checkout (it creates outside)", cli(["new", "from-clone"], { cwd: fake }).status === 0 && existsSync(join(HOME, "Projects", "from-clone", ".git")) && !existsSync(join(fake, "from-clone")));
+check("a project made by sieve new can start runs, state stays in ~/.sieve", (() => { const r = cli(["new-run"], { cwd: madeDir }); const w = cli(["where"], { cwd: madeDir }).stdout.trim(); return r.status === 0 && w.startsWith(join(HOME, ".sieve", "state")) && readdirSync(madeDir).join() === ".git"; })());
+
 check("repo still clean after everything", execSync("git status --porcelain", { cwd: proj }).toString().trim() === "?? main.py");
 const pr = cli(["profiles"]);
 check("all four profiles ship", readdirSync(pr.stdout.trim()).sort().join(",") === "README.md,client.md,ideas.md,research.md,startup.md");

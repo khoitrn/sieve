@@ -4,10 +4,10 @@ import { createHash, randomUUID } from "node:crypto";
 import { execSync } from "node:child_process";
 import {
   existsSync, mkdirSync, readFileSync, writeFileSync, readdirSync, statSync,
-  openSync, writeSync, closeSync, renameSync,
+  openSync, writeSync, closeSync, renameSync, realpathSync,
 } from "node:fs";
 import { homedir } from "node:os";
-import { join, basename, dirname } from "node:path";
+import { join, basename, dirname, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const HARNESS = dirname(fileURLToPath(import.meta.url));
@@ -20,6 +20,41 @@ export function sieveHome(env = process.env) {
   return join(homedir(), ".sieve");
 }
 export const safeName = (s) => String(s).replace(/[^A-Za-z0-9._-]/g, "_");
+
+// Projects never live inside Sieve. A "Sieve place" is any of: the installed package, any
+// checkout of the sievekit repo (found by walking up from the directory), Sieve's state
+// homes, or the root-owned guard folder. A run, a drill or a builder refuses to start with
+// one of those as its project, so a new project cannot be created, attached or written there.
+const real = (p) => { try { return realpathSync(p); } catch { return p; } };
+const within = (p, dir) => p === dir || p.startsWith(dir.endsWith(sep) ? dir : dir + sep);
+function isSieveCheckout(d) {
+  try {
+    if (existsSync(join(d, "package.json")) && JSON.parse(readFileSync(join(d, "package.json"), "utf8")).name === "sievekit") return true;
+  } catch {}
+  return existsSync(join(d, "harness", "guard.mjs")) && existsSync(join(d, "bin", "cli.js"));
+}
+export function insideSieve(dir, env = process.env) {
+  const d = real(dir);
+  const places = [
+    [real(join(HARNESS, "..")), "the Sieve package"],
+    [real(sieveHome(env)), "Sieve's state folder"],
+    [real(join(homedir(), ".sieve")), "Sieve's state folder"],
+    [real(join(homedir(), ".sieve-clients")), "Sieve's client folders"],
+    [real(env.SIEVE_GUARD_PREFIX || "/Library/Application Support/Sieve"), "Sieve's guard folder"],
+  ];
+  for (const [place, what] of places) if (within(d, place)) return `${what} (${place})`;
+  for (let cur = d; ; cur = dirname(cur)) {
+    if (isSieveCheckout(cur)) return `a Sieve checkout (${cur})`;
+    if (dirname(cur) === cur) break;
+  }
+  return null;
+}
+export class SieveInsideError extends Error {
+  constructor(dir, where) {
+    super(`${dir} is inside ${where}. Projects never live inside Sieve. Create one outside it with:  sieve new <name>`);
+    this.code = "SIEVE_INSIDE";
+  }
+}
 
 // Project identity (S15): a UUID stored inside .git (never committed), plus the folder
 // name as a readable label. Two repos named "api" no longer share state.
@@ -43,7 +78,13 @@ export function project(dir = process.cwd()) {
 
 export function paths(env = process.env, dir) {
   const home = sieveHome(env);
-  const p = project(dir || env.SIEVE_PROJECT_DIR || env.CLAUDE_PROJECT_DIR || process.cwd());
+  const start = dir || env.SIEVE_PROJECT_DIR || env.CLAUDE_PROJECT_DIR || process.cwd();
+  // Checked before project() so nothing (not even the project id file) is written inside Sieve.
+  const bad = insideSieve(start, env);
+  if (bad) throw new SieveInsideError(start, bad);
+  const p = project(start);
+  const badTop = insideSieve(p.dir, env); // a git toplevel can sit above the start directory
+  if (badTop) throw new SieveInsideError(p.dir, badTop);
   const runs = join(home, "state", p.key, "runs");
   return { home, project: p, runs, ledger: join(home, "state", "ledger.jsonl"), library: join(home, "library"), receipts: join(home, "receipts") };
 }

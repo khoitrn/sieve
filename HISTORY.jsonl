@@ -33,3 +33,4 @@
 {"ts":"2026-12-02T20:05:00Z","repo":"sieve","event":"feature_shipped","note":"run profiles research/ideas/client/startup with dynamic detection and cross-profile tasks; client confidentiality rules; startup venture file"}
 {"ts":"2026-12-02T20:15:00Z","repo":"sieve","event":"feature_shipped","note":"knowledge loop: inbox -> reader notes -> synthesizer -> suggestions -> human decision; sieve next decides the next step from disk"}
 {"ts":"2026-12-02T20:40:00Z","repo":"sieve","event":"security_hardening","note":"runs hardened: allowlist guard, sandbox fail-closed, managed settings, manifest approvals with chain verification, note quarantine, trifecta split, client isolation; 68 self-tests"}
+{"ts":"2026-12-02T21:55:00Z","repo":"sieve","event":"feature_shipped","note":"sieve new + insideSieve guard: projects can never be created or attached inside Sieve"}

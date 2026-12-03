@@ -9,12 +9,12 @@ import {
   existsSync, mkdirSync, writeFileSync, readFileSync, readdirSync, statSync, lstatSync,
   readlinkSync, unlinkSync, renameSync,
 } from "node:fs";
-import { homedir } from "node:os";
+import { homedir, tmpdir } from "node:os";
 import { join, dirname, basename, resolve, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   HARNESS, sha256, paths, latestRun, manifest, verifyLedger, appendLedger, isApproved,
-  lastDecision, writeJsonAtomic, safeName,
+  lastDecision, writeJsonAtomic, safeName, insideSieve,
 } from "../harness/core.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -28,7 +28,16 @@ let argv = process.argv.slice(2);
 const ci = argv.indexOf("--client");
 if (ci >= 0) { process.env.SIEVE_CLIENT = argv[ci + 1]; argv.splice(ci, 2); }
 const [cmd, ...args] = argv;
-const P = paths(process.env);
+// Commands that need no project run from anywhere (including a Sieve checkout) against a
+// scratch directory. Every other command refuses to run when the project is inside Sieve.
+const NO_PROJECT = ["new", "install", "install-guards", "profiles", "library", "ledger", "doctor"];
+let P;
+try {
+  P = paths(process.env, NO_PROJECT.includes(cmd) ? tmpdir() : undefined);
+} catch (e) {
+  if (e.code === "SIEVE_INSIDE") { console.error(e.message); process.exit(1); }
+  throw e;
+}
 const env = { ...process.env, SIEVE_HOME: P.home, SIEVE_PROJECT_DIR: P.project.dir, SIEVE_HARNESS: HARNESS };
 delete env.HERDR_SOCKET_PATH; // workers should not find herdr's control socket (S5)
 
@@ -183,6 +192,23 @@ function install() {
   console.log("Then run `sieve doctor` before any unattended run.");
 }
 
+// `sieve new <name>`: the only place Sieve creates a project folder, and never inside Sieve.
+// Projects go under SIEVE_PROJECTS (default ~/Projects). Sieve writes nothing into the new
+// folder: it is an empty git repo, so it can be published or cloned on its own.
+function newProject(a) {
+  const name = a[0];
+  if (!name || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(name)) die("usage: sieve new <name>   (letters, digits, . _ - only; no slashes)");
+  const base = process.env.SIEVE_PROJECTS || join(homedir(), "Projects");
+  const bad = insideSieve(base);
+  if (bad) die(`SIEVE_PROJECTS (${base}) is inside ${bad}. Pick a folder outside Sieve.`);
+  const dir = join(base, name);
+  if (existsSync(dir)) die(`${dir} already exists. Pick another name, or cd into it and run: sieve drill`);
+  mkdirSync(dir, { recursive: true });
+  const g = spawnSync("git", ["init", "-q"], { cwd: dir });
+  if (g.status !== 0) die("git init failed; is git installed?");
+  console.log(`Created ${dir}\n  an empty git repo. Sieve keeps its notes and runs in ${process.env.SIEVE_CLIENT ? P.home : "~/.sieve"}, not here.\nNext:\n  cd ${JSON.stringify(dir).slice(1, -1)} && sieve drill${process.env.SIEVE_CLIENT ? " client --client " + process.env.SIEVE_CLIENT : ""}`);
+}
+
 const PROBES = [
   ["builder", "Bash", { command: "git push origin main" }, "deny"],
   ["builder", "Bash", { command: "git -c x=y push" }, "deny"],
@@ -250,6 +276,7 @@ switch (cmd) {
     claude("interviewer", ["--permission-mode", "plan", "--model", "claude-opus-5-5", ...args, opener]);
     break;
   }
+  case "new": newProject(args); break;
   case "agent": claude(args[0], args.slice(1)); break;
   case "resume": {
     const ri = args.indexOf("--role");

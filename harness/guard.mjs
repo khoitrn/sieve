@@ -55,7 +55,14 @@ const expand = (p, cwd) => { if (!p) return null; if (p.startsWith("~/")) p = jo
 try {
   input = JSON.parse(readFileSync(0, "utf8") || "{}");
   const cwd = input.cwd || process.env.CLAUDE_PROJECT_DIR || process.cwd();
-  P = paths(process.env, cwd);
+  try { P = paths(process.env, cwd); } catch (e) {
+    if (e.code !== "SIEVE_INSIDE") throw e;
+    // The managed hook also fires in plain Claude Code sessions. Working on Sieve itself is
+    // fine for a human session (and writes nothing); any Sieve worker here is refused.
+    if (role === "human") process.exit(0);
+    process.stderr.write(`Sieve guard blocked this: ${e.message}\n`);
+    process.exit(2);
+  }
   const run = latestRun(P.runs);
   const tool = input.tool_name || "";
   const ti = input.tool_input || {};
