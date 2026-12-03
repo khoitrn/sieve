@@ -87,7 +87,7 @@ function settingsFor(role) {
       filesystem: {
         denyRead: [join(homedir(), ".ssh"), join(homedir(), ".aws"), join(homedir(), ".gnupg"), join(homedir(), "Library", "Keychains"), ...(role === "interviewer" ? [] : [ctx])],
         denyWrite: [join(P.home, "state", "ledger.jsonl"), lib, join(homedir(), ".claude"), join(homedir(), ".config", "herdr"), HARNESS],
-        allowWrite: role === "builder" ? [P.project.dir] : run ? [run] : [],
+        allowWrite: role === "builder" ? [P.project.dir] : role === "interviewer" ? [join(P.home, "state", P.project.key)] : run ? [run] : [],
       },
     },
   };
@@ -100,6 +100,7 @@ function settingsFor(role) {
       SessionEnd: [{ hooks: [{ type: "command", command: n("handoff.mjs") }] }],
     };
   }
+  mkdirSync(join(P.home, "state", P.project.key), { recursive: true }); // the interviewer's shell may write here
   mkdirSync(join(P.home, "settings"), { recursive: true });
   const f = join(P.home, "settings", `${role}.json`);
   writeFileSync(f, JSON.stringify(settings, null, 2) + "\n");

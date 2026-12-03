@@ -179,6 +179,9 @@ check("project context: builder and lead may read it; researcher, reader and sca
 check("a worker may not write the project context", spawnSync("node", [join(root, "harness/guard.mjs")], { input: JSON.stringify({ tool_name: "Write", tool_input: { file_path: cx, content: "x" }, cwd: madeDir }), env: { ...baseEnv, SIEVE_ROLE: "builder" }, encoding: "utf8" }).status === 2);
 check("a project made by sieve new can start runs, state stays in ~/.sieve", (() => { const r = cli(["new-run"], { cwd: madeDir }); const w = cli(["where"], { cwd: madeDir }).stdout.trim(); return r.status === 0 && w.startsWith(join(HOME, ".sieve", "state")) && readdirSync(madeDir).join() === ".git"; })());
 
+const si = settings("interviewer").sandbox.filesystem;
+check("interviewer's shell may write this project's state folder (so new-run and context work) but not the ledger", si.allowWrite.length === 1 && si.allowWrite[0].includes(join(".sieve", "state")) && !si.allowWrite[0].endsWith("state") && si.denyWrite.some((d) => d.endsWith("ledger.jsonl")));
+check("builder still writes only its project", settings("builder").sandbox.filesystem.allowWrite.join() === proj || settings("builder").sandbox.filesystem.allowWrite.length === 1);
 check("repo still clean after everything", execSync("git status --porcelain", { cwd: proj }).toString().trim() === "?? main.py");
 const pr = cli(["profiles"]);
 check("all four profiles ship", readdirSync(pr.stdout.trim()).sort().join(",") === "README.md,client.md,ideas.md,research.md,startup.md");
