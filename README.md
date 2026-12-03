@@ -24,23 +24,61 @@ Update later with `cd ~/Code/sieve-system && git pull`.
 
 ## Working in herdr
 
-One herdr workspace per project. One pane is yours; open another pane per agent when the run needs it.
+One herdr workspace per project. The left pane is yours; open a pane on the right for each agent the run needs. Agents never talk to each other directly: they read and write files in the run folder, and you move work forward.
 
 ```
-┌─────────────────────────────┬──────────────────────────────┐
-│ you                         │ sieve agent reader           │
-│   sieve new my-idea         │   sources -> notes           │
-│   cd ~/Projects/my-idea     ├──────────────────────────────┤
-│   sieve drill               │ sieve agent synthesizer      │
-│   sieve next / promote /    │   notes -> synthesis, ideas  │
-│   approve / decide          ├──────────────────────────────┤
-│                             │ sieve agent builder          │
-│                             │   approved tasks, worktree   │
-└─────────────────────────────┴──────────────────────────────┘
+herdr workspace: my-idea
++------------------------------------+-------------------------------------+
+| YOU  (plain shell)                 | sieve agent reader      (Sonnet)    |
+|                                    |   reads   run/inbox/*               |
+|  sieve new my-idea                 |   writes  inbox/processed/ (notes)  |
+|  cd ~/Projects/my-idea             |   no web, no library, no shell      |
+|  sieve drill        <- talk first  +-------------------------------------+
+|    paste papers, notes, links      | sieve agent researcher  (Sonnet)    |
+|  sieve next         <- what now?   |   web search + fetch                |
+|  sieve promote ...  <- accept note |   writes  inbox/ (new sources)      |
+|  sieve approve ...  <- ok the plan |   cannot read library or context    |
+|  sieve decide  ...  <- choose      +-------------------------------------+
+|  sieve recall       <- after a     | sieve agent synthesizer (Opus)      |
+|                        break       |   reads   ~/.sieve/library          |
+|  only you can run promote,         |   writes  synthesis.md,             |
+|  approve, decide and share         |           suggestions.md            |
+|                                    +-------------------------------------+
+|                                    | sieve agent builder     (Sonnet)    |
+|                                    |   only after approve                |
+|                                    |   writes  ~/Projects/my-idea only   |
+|                                    |   no git push, no web               |
++------------------------------------+-------------------------------------+
+```
+
+How one run moves (every arrow is a file on disk, so `sieve recall` can rebuild it):
+
+```
+ you paste           reader            you review           synthesizer
+ sources      --->   one note   --->   sieve promote  --->  synthesis.md   --->  you
+ inbox/              per source        (accept / skip)      suggestions.md       sieve decide
+                     inbox/processed/  ~/.sieve/library                           ledger
+                       ^
+                       | researcher adds sources to inbox/ when the drill asks for more
+
+ plan path:  drill -> SPEC.md + PLAN.md + tasks.json -> you: sieve approve -> builder -> verifier
+```
+
+Where things live:
+
+```
+~/Code/sieve-system      the tool (this repo)              you update it with git pull
+~/Projects/my-idea       your project, its own git repo    Sieve writes nothing here
+~/.sieve/CONTEXT.md      who you are; only the drill reads it
+~/.sieve/state/<project>/CONTEXT.md        this project's context (sieve context)
+~/.sieve/state/<project>/runs/<run>/       inbox/  inbox/processed/  notes/  SPEC.md  PLAN.md
+                                           (notes/ = the drill's own pickup and decisions)
+~/.sieve/library/        notes you accepted with sieve promote
+~/.sieve/state/ledger.jsonl                approvals and decisions, hash-chained
 ```
 
 - **Start with `sieve drill`**, never plain `claude`: the `sieve` commands launch Claude Code with each role's instructions, sandbox and guard. Plain `claude` is fine for ordinary work, including work on Sieve itself.
-- **Paste sources into the drill** (papers, transcripts, notes). They're saved one file per source to the run's `inbox/`. The reader turns each into a note in your Capacities format; you review and accept them with `sieve promote`.
+- **Paste sources into the drill** (papers, transcripts, notes). They're saved one file per source to the run's `inbox/`. The reader turns each into a note in your Capacities format in `inbox/processed/`; you review them, accept the good ones with `sieve promote`, and copy them into Capacities yourself.
 - **`sieve next`** tells you the next step from what's on disk. **`sieve recall`** after closing herdr shows every run, its notes and the exact `sieve resume` line for each pane.
 - **Only you** can run `approve`, `decide`, `promote` and `share`. They need a real keyboard, and the guard refuses them from any agent.
 - Agents never touch herdr itself: the guard blocks the `herdr` command and Sieve removes herdr's socket path from every agent's environment.
