@@ -182,6 +182,38 @@ check("a project made by sieve new can start runs, state stays in ~/.sieve", (()
 const si = settings("interviewer").sandbox.filesystem;
 check("interviewer's shell may write this project's state folder (so new-run and context work) but not the ledger", si.allowWrite.length === 1 && si.allowWrite[0].includes(join(".sieve", "state")) && !si.allowWrite[0].endsWith("state") && si.denyWrite.some((d) => d.endsWith("ledger.jsonl")));
 check("builder still writes only its project", settings("builder").sandbox.filesystem.allowWrite.join() === proj || settings("builder").sandbox.filesystem.allowWrite.length === 1);
+// ---- sieve share (private GitHub repo, human only)
+const ghdir = join(HOME, "ghstub"); mkdirSync(ghdir);
+writeFileSync(join(ghdir, "gh"), `#!/bin/bash
+echo "$@" >> "$GH_LOG"
+case "$1 $2" in
+  "repo create") git remote add origin https://example.invalid/x.git; exit 0;;
+  "repo view") if [[ "$*" == *visibility* ]]; then echo "\${GH_VIS:-PRIVATE}"; else echo "me/swarm-x"; fi; exit 0;;
+  "auth status") exit \${GH_AUTH_FAIL:-0};;
+esac
+exit 0
+`, { mode: 0o755 });
+baseEnv.PATH = `${ghdir}:${baseEnv.PATH}`; baseEnv.GH_LOG = join(HOME, "gh.log");
+const gitc = (cwd, ...a) => spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", ...a], { cwd, encoding: "utf8" });
+check("share refuses a project with no commits", cli(["share"], { cwd: madeDir }).status === 1 && /no commits/.test(cli(["share"], { cwd: madeDir }).stderr));
+gitc(madeDir, "commit", "--allow-empty", "-m", "start");
+check("share refuses --public", /only creates PRIVATE/.test(cli(["share", "--public"], { cwd: madeDir }).stderr));
+check("share refuses a piped (non-person) caller and creates nothing on GitHub", cli(["share"], { cwd: madeDir, input: "swarm-x\n" }).status !== 0 && !(existsSync(baseEnv.GH_LOG) && /repo create/.test(readFileSync(baseEnv.GH_LOG, "utf8"))));
+const sh = asHuman(["share", "--invite", "alice,bob"], "swarm-x", madeDir);
+const ghlog = existsSync(baseEnv.GH_LOG) ? readFileSync(baseEnv.GH_LOG, "utf8") : "";
+check("a person can share: private repo created with --private and pushed", sh.status === 0 && /repo create swarm-x --private --source=\.? ?--remote=origin --push|repo create swarm-x --private --source=. --remote=origin --push/.test(ghlog) && !/--public/.test(ghlog));
+check("share invites the named collaborators", /collaborators\/alice/.test(ghlog) && /collaborators\/bob/.test(ghlog));
+check("share records itself in the ledger", /"type":"share"/.test(readFileSync(join(HOME, ".sieve", "state", "ledger.jsonl"), "utf8")));
+check("share refuses a project that already has an origin", /already has an origin/.test(cli(["share"], { cwd: madeDir }).stderr));
+const sec = cli(["new", "has-secret"]); const secDir = join(HOME, "Projects", "has-secret");
+writeFileSync(join(secDir, ".env"), "K=1\n"); gitc(secDir, "add", "-A"); gitc(secDir, "commit", "-m", "x");
+check("share refuses a repo with a committed .env", /look like secrets/.test(cli(["share"], { cwd: secDir }).stderr));
+const pubDir = join(HOME, "Projects", "pub-check"); cli(["new", "pub-check"]); gitc(pubDir, "commit", "--allow-empty", "-m", "s");
+baseEnv.GH_VIS = "PUBLIC";
+const pub = asHuman(["share"], "pub-check", pubDir);
+check("share fails loudly if GitHub reports the repo as not private", pub.status !== 0 && /not PRIVATE/.test(pub.stdout + pub.stderr));
+delete baseEnv.GH_VIS;
+
 check("repo still clean after everything", execSync("git status --porcelain", { cwd: proj }).toString().trim() === "?? main.py");
 const pr = cli(["profiles"]);
 check("all four profiles ship", readdirSync(pr.stdout.trim()).sort().join(",") === "README.md,client.md,ideas.md,research.md,startup.md");

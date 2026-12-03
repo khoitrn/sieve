@@ -139,9 +139,9 @@ try {
     const lower = cmd.toLowerCase();
     const mentionsProtected = ["ledger.jsonl", ".sieve/state", ".sieve-clients", "/.claude/", "/.claude ", ".config/herdr", "managed-settings", "application support/sieve", "sieve-project-id"]
       .some((s) => lower.includes(s)) || lower.endsWith("/.claude");
-    const humanOnly = /\bsieve\s+(approve(?!\s+--check\s+\S+\s*$)|decide|promote|install-guards)\b/.test(cmd);
+    const humanOnly = /\bsieve\s+(approve(?!\s+--check\s+\S+\s*$)|decide|promote|share|install-guards)\b/.test(cmd);
     if (role === "human") {
-      if (humanOnly) out("deny", "approve, decide and promote must be typed by you in your own terminal, not run by Claude");
+      if (humanOnly) out("deny", "approve, decide, promote and share must be typed by you in your own terminal, not run by Claude");
       if (mentionsProtected) out("deny", "that touches Sieve's protected state; use the sieve CLI");
       out("pass", "human session");
     }
@@ -153,7 +153,7 @@ try {
     if (mentionsProtected || humanOnly) out("deny", "that touches Sieve's protected state or a human-only command");
     if ([".ssh", ".aws", ".gnupg", "keychains", ".netrc", "context.md", ".sieve/library"].some((s) => lower.includes(s)) && !(role === "interviewer" && lower.includes("context.md")))
       out("deny", "credentials, personal context and the library are not reachable from the shell");
-    const BANNED = new Set(["sudo", "eval", "exec", "source", "osascript", "herdr", "claude", "curl", "wget", "nc", "ncat", "ssh", "scp", "rsync", "base64", "bash", "sh", "zsh", "fish", "chmod", "chown", "ln", "xargs", "env", "open", "security", "launchctl", "crontab", "dd", "rm", "mv", "cp", "tee", "kill", "pkill"]);
+    const BANNED = new Set(["gh", "sudo", "eval", "exec", "source", "osascript", "herdr", "claude", "curl", "wget", "nc", "ncat", "ssh", "scp", "rsync", "base64", "bash", "sh", "zsh", "fish", "chmod", "chown", "ln", "xargs", "env", "open", "security", "launchctl", "crontab", "dd", "rm", "mv", "cp", "tee", "kill", "pkill"]);
     const hit = tok.find((t) => BANNED.has(t.replace(/^.*\//, "")));
     if (hit) out("deny", `\`${hit}\` is not available to agents`);
     if (tok.some((t) => t.includes("--dangerously") || t.startsWith("--permission-mode"))) out("deny", "permission flags are not available to agents");

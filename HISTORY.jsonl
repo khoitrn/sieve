@@ -36,3 +36,4 @@
 {"ts":"2026-12-02T21:55:00Z","repo":"sieve","event":"feature_shipped","note":"sieve new + insideSieve guard: projects can never be created or attached inside Sieve"}
 {"ts":"2026-12-02T22:05:00Z","repo":"sieve","event":"feature_shipped","note":"sieve context: per-project context file kept outside the repo, role-scoped reads"}
 {"ts":"2026-12-02T22:40:00Z","repo":"sieve","event":"fix","note":"first real drill: Edit-only deny rules, guard allows context + harness reads, drill not in plan mode"}
+{"ts":"2026-12-02T22:55:00Z","repo":"sieve","event":"feature_shipped","note":"sieve share: human-only private GitHub repo creation, verifies visibility, ledger entry"}
