@@ -214,6 +214,8 @@ const pub = asHuman(["share"], "pub-check", pubDir);
 check("share fails loudly if GitHub reports the repo as not private", pub.status !== 0 && /not PRIVATE/.test(pub.stdout + pub.stderr));
 delete baseEnv.GH_VIS;
 
+mkdirSync(join(where, "notes"), { recursive: true }); writeFileSync(join(where, "notes", "pickup.md"), "x\n");
+check("recall lists the run's notes so a new session can pick up", /notes\/ \(1\): pickup\.md/.test(cli(["recall"]).stdout));
 check("repo still clean after everything", execSync("git status --porcelain", { cwd: proj }).toString().trim() === "?? main.py");
 const pr = cli(["profiles"]);
 check("all four profiles ship", readdirSync(pr.stdout.trim()).sort().join(",") === "README.md,client.md,ideas.md,research.md,startup.md");

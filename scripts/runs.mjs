@@ -414,6 +414,10 @@ switch (cmd) {
       if (dec) console.log(`decision: ${dec}`);
       const h = join(d, "handoff");
       if (existsSync(h)) for (const f of readdirSync(h)) console.log(`--- handoff ${f}\n${readFileSync(join(h, f), "utf8").trim().split("\n").slice(-3).join("\n")}`);
+      if (!all) for (const sub of ["notes", "inbox"]) {
+        const dd = join(d, sub);
+        if (existsSync(dd)) { const fs = readdirSync(dd).filter((f) => !f.startsWith(".") && statSync(join(dd, f)).isFile()); if (fs.length) console.log(`--- ${sub}/ (${fs.length}): ${fs.join(", ")}`); }
+      }
       console.log("");
     }
     if (!all) console.log(nextStep());
