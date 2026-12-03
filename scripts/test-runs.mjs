@@ -206,7 +206,7 @@ check("share invites the named collaborators", /collaborators\/alice/.test(ghlog
 check("share records itself in the ledger", /"type":"share"/.test(readFileSync(join(HOME, ".sieve", "state", "ledger.jsonl"), "utf8")));
 check("share refuses a project that already has an origin", /already has an origin/.test(cli(["share"], { cwd: madeDir }).stderr));
 const sec = cli(["new", "has-secret"]); const secDir = join(HOME, "Projects", "has-secret");
-writeFileSync(join(secDir, ".env"), "K=1\n"); gitc(secDir, "add", "-A"); gitc(secDir, "commit", "-m", "x");
+writeFileSync(join(secDir, ".env"), "K=1\n"); gitc(secDir, "add", "-f", ".env"); gitc(secDir, "commit", "-m", "x");
 check("share refuses a repo with a committed .env", /look like secrets/.test(cli(["share"], { cwd: secDir }).stderr));
 const pubDir = join(HOME, "Projects", "pub-check"); cli(["new", "pub-check"]); gitc(pubDir, "commit", "--allow-empty", "-m", "s");
 baseEnv.GH_VIS = "PUBLIC";
@@ -218,7 +218,7 @@ mkdirSync(join(where, "notes"), { recursive: true }); writeFileSync(join(where, 
 check("recall lists the run's notes so a new session can pick up", /notes\/ \(1\): pickup\.md/.test(cli(["recall"]).stdout));
 writeFileSync(join(where, "notes", "decisions.md"), "# D\n- chose A\n");
 check("recall prints pickup.md and decisions.md contents", /chose A/.test(cli(["recall"]).stdout) && /notes\/pickup\.md/.test(cli(["recall"]).stdout));
-const clDir = join(HOME, "Projects", "has-claude"); cli(["new", "has-claude"]); mkdirSync(join(clDir, ".claude")); writeFileSync(join(clDir, ".claude", "settings.local.json"), "{}"); gitc(clDir, "add", "-A"); gitc(clDir, "commit", "-m", "x");
+const clDir = join(HOME, "Projects", "has-claude"); cli(["new", "has-claude"]); mkdirSync(join(clDir, ".claude")); writeFileSync(join(clDir, ".claude", "settings.local.json"), "{}"); gitc(clDir, "add", "-f", ".claude/settings.local.json"); gitc(clDir, "commit", "-m", "x"); // -f: many machines gitignore it globally
 check("share refuses a committed .claude/settings.local.json", /look like secrets/.test(cli(["share"], { cwd: clDir }).stderr));
 check("repo still clean after everything", execSync("git status --porcelain", { cwd: proj }).toString().trim() === "?? main.py");
 const pr = cli(["profiles"]);
