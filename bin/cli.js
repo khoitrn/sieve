@@ -95,26 +95,15 @@ switch (cmd) {
   case undefined:
     console.log(`sieve <command>
 
-  validate [path...]   Validate SKILL.md files (default: all in skills/)
-  bridge [--detect]    Write pointer files for non-AGENTS.md agents
-  init [--all|--offline] [--detect-stack]  Onboard into the current project: interview +
-                       registry-recommended skills (default), or --all/--offline for the
-                       full bundled catalog; --detect-stack adds package.json-based tags
-                       to the interview's focus answer
-  check [--days N] [--updates]  Report stale skills and pending growth-loop items;
-                       --updates also diffs installed skill versions against the registry
-  list                 Show skills currently installed (guardrails vs catalog)
-  add <name> [--force]     Pull one more skill from the registry into this project
-  remove <name> [--force]  Drop one installed skill (--force required for guardrails)
+Multi-agent runs (Claude Code in herdr; state in ~/.sieve, never in your repo):
 
-Runs (multi-agent, state kept in ~/.sieve, never in your repo):
   runs install         Create ~/.sieve (and remove agent links from older versions)
   install-guards       (sudo) Root-own the guard and write Claude Code managed settings
   doctor               Probe the guard, ledger, sandbox settings and install before unattended runs
   new <name>           Create a project folder OUTSIDE Sieve (~/Projects/<name>, or $SIEVE_PROJECTS), empty git repo
   share [name]         (you only) Create a PRIVATE GitHub repo for this project and push it; --invite a,b adds collaborators. Never public.
   context [--show]     This project's own context file (kept in ~/.sieve, not your repo); created from a template
-  drill [profile]      Talk first: Claude Code in plan mode with the interviewer (grill-me);
+  drill [profile]      Talk first: Claude Code with the interviewer (grill-me), writes only to the run folder;
                        profile is detected (research, ideas, client, startup) or hinted
   approve <run-id>     A person approves the frozen plan; --check <run-id> to verify
   decide "<choice>"    A person records the decision for the current run (in the ledger)
@@ -129,6 +118,19 @@ Runs (multi-agent, state kept in ~/.sieve, never in your repo):
   profiles             Path to the run profile definitions
   next                 What the run should do next (collect, note, synthesize, suggest, decide)
   library [collection] List note collections, or the notes in one
+
+Skill library:
+  validate [path...]   Validate SKILL.md files (default: all in skills/)
+  bridge [--detect]    Write pointer files for non-AGENTS.md agents
+  init [--all|--offline] [--detect-stack]  Onboard into the current project: interview +
+                       registry-recommended skills (default), or --all/--offline for the
+                       full bundled catalog; --detect-stack adds package.json-based tags
+                       to the interview's focus answer
+  check [--days N] [--updates]  Report stale skills and pending growth-loop items;
+                       --updates also diffs installed skill versions against the registry
+  list                 Show skills currently installed (guardrails vs catalog)
+  add <name> [--force]     Pull one more skill from the registry into this project
+  remove <name> [--force]  Drop one installed skill (--force required for guardrails)
 `);
     process.exit(0);
     break;

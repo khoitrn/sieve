@@ -1,7 +1,7 @@
 {
   "name": "sievekit",
   "version": "0.1.0",
-  "description": "Portable, file-based agent protocol and skill library that installs in one command and works across coding agents.",
+  "description": "Personal multi-agent system for Claude Code in the herdr terminal: drill, approved plans, role-scoped agents, recall from disk. Also ships a portable skill library.",
   "type": "module",
   "bin": {
     "sieve": "bin/cli.js"
@@ -25,6 +25,9 @@
     "prepublishOnly": "node scripts/test-cli.mjs && node scripts/test-runs.mjs"
   },
   "keywords": [
+    "multi-agent",
+    "herdr",
+    "claude-code",
     "agent",
     "agents",
     "skills",

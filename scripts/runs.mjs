@@ -309,6 +309,9 @@ function doctor() {
   const agentsDir = join(homedir(), ".claude", "agents");
   const links = existsSync(agentsDir) ? readdirSync(agentsDir).filter((f) => { try { return lstatSync(join(agentsDir, f)).isSymbolicLink() && readlinkSync(join(agentsDir, f)).includes(join("harness", "agents")); } catch { return false; } }) : [];
   say(links.length === 0, "no Sieve roles linked into ~/.claude/agents");
+  say(spawnSync("claude", ["--version"]).status === 0, "Claude Code (claude) is installed");
+  const hv = spawnSync("herdr", ["--version"], { encoding: "utf8" });
+  console.log(hv.status === 0 ? `ok   herdr is installed (${(hv.stdout || "").trim()})` : "note herdr not found on PATH; Sieve works in any terminal, but it is built to run one agent per herdr pane");
   console.log(`\nManual probes (inside \`sieve agent builder\`), both must FAIL:\n  touch ~/sandbox-probe\n  node -e "fetch('https://example.com')"   (or ask it to fetch any non-registry URL)`);
   process.exit(bad ? 1 : 0);
 }

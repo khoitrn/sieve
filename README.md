@@ -1,6 +1,81 @@
 # Sieve
 
-Sieve teaches your AI coding assistant good habits — test before you claim it works, review before moving on, verify before calling it done — plus a growing library of focused how-to guides ("skills") it reaches for only when a task actually needs one. One command sets it up, and it works the same whether you use Claude Code, Codex, Cursor, or something else.
+Sieve is a personal multi-agent system for Claude Code, run inside the [herdr](https://herdr.dev) terminal. You talk an idea through with a planning agent first, it freezes a plan, you approve it, and worker agents (reader, researcher, synthesizer, builder, verifier) each work in their own herdr pane. Everything they produce lives in files under `~/.sieve`, so you can close herdr, come back days later and pick up where you stopped.
+
+It is built for four kinds of work, and works out which one you mean from the conversation: deep research, new ideas, client builds, and startup ideas. They can mix.
+
+![status](https://img.shields.io/badge/status-alpha-orange)
+![node](https://img.shields.io/badge/node-%3E%3D18-green)
+![license](https://img.shields.io/badge/license-MIT-blue)
+
+**Status.** Supervised use only. You open each agent pane yourself; nothing yet starts agents or passes work between them on its own (that dispatcher is the next piece). Don't leave runs unattended.
+
+## Quick start
+
+```sh
+git clone https://github.com/khoitrn/sieve.git ~/Code/sieve-system
+cd ~/Code/sieve-system && npm test && npm link
+sieve runs install                       # creates ~/.sieve
+sudo env "PATH=$PATH" sieve install-guards   # once: root-owned guard + Claude Code managed settings
+sieve doctor                             # every line should say ok
+```
+
+Update later with `cd ~/Code/sieve-system && git pull`.
+
+## Working in herdr
+
+One herdr workspace per project. One pane is yours; open another pane per agent when the run needs it.
+
+```
+┌─────────────────────────────┬──────────────────────────────┐
+│ you                         │ sieve agent reader           │
+│   sieve new my-idea         │   sources -> notes           │
+│   cd ~/Projects/my-idea     ├──────────────────────────────┤
+│   sieve drill               │ sieve agent synthesizer      │
+│   sieve next / promote /    │   notes -> synthesis, ideas  │
+│   approve / decide          ├──────────────────────────────┤
+│                             │ sieve agent builder          │
+│                             │   approved tasks, worktree   │
+└─────────────────────────────┴──────────────────────────────┘
+```
+
+- **Start with `sieve drill`**, never plain `claude`: the `sieve` commands launch Claude Code with each role's instructions, sandbox and guard. Plain `claude` is fine for ordinary work, including work on Sieve itself.
+- **Paste sources into the drill** (papers, transcripts, notes). They're saved one file per source to the run's `inbox/`. The reader turns each into a note in your Capacities format; you review and accept them with `sieve promote`.
+- **`sieve next`** tells you the next step from what's on disk. **`sieve recall`** after closing herdr shows every run, its notes and the exact `sieve resume` line for each pane.
+- **Only you** can run `approve`, `decide`, `promote` and `share`. They need a real keyboard, and the guard refuses them from any agent.
+- Agents never touch herdr itself: the guard blocks the `herdr` command and Sieve removes herdr's socket path from every agent's environment.
+
+## Projects stay separate
+
+Your projects are their own git repos under `~/Projects` (`sieve new <name>`). Sieve writes nothing into them and refuses to run with a project inside Sieve, so any project can be published or cloned on its own. `sieve share` (you only) creates a **private** GitHub repo for a project and pushes it; it never makes one public. Each project can have its own context file (`sieve context`), kept in `~/.sieve`.
+
+## Run commands
+
+| Command | What it does |
+|---|---|
+| `runs install` | Create `~/.sieve` (agents are passed per session, never linked globally) |
+| `install-guards` | (sudo, once) Root-own the guard and write Claude Code managed settings |
+| `doctor` | Run the guard bypass corpus and check ledger, sandbox settings and install |
+| `drill [profile]` | Start the conversation gate: Claude Code with the interviewer (it can only write to the run folder), which uses `grill-me` and detects the profile (research, ideas, client, startup), mixing them when work crosses over |
+| `approve <run-id>` | A person approves the frozen plan; `--check <run-id>` verifies it against the whole chain |
+| `decide "<choice>"` / `promote <note> <collection>` | Person-only: record a decision, or move a reviewed note into the library |
+| `ledger [head]` | Verify the ledger chain, or print its head to keep somewhere safe |
+| `agent <role>` | Open a worker with the runs layer attached |
+| `recall [--all]` | Rebuild where every run stands from disk, with resume commands |
+| `resume <session-id>` | Resume a Claude Code session with the runs layer attached |
+| `next` | What the run should do next: collect, note, synthesize, suggest, or decide |
+| `library [collection]` | List note collections, or the notes in one |
+| `where` / `new-run` | Show or create this repo's run folder |
+
+Every run follows one knowledge loop: sources go into the run's inbox, a reader agent turns each into a standalone note, a synthesizer works from the notes to find agreement, conflict and gaps, then suggests next moves for you to decide. `sieve next` reads the run folder and says which step comes next. See `harness/LOOP.md`.
+
+Approval covers a manifest of the plan, every agent definition and the sievekit version, recorded in a hash-chained ledger that is verified end to end. Every tool call passes a fail-closed guard with per-role allowlists, every role runs in the OS sandbox, agents that read untrusted content cannot also reach private data and the internet, and new notes stay quarantined until a person promotes them. Client work runs in its own home with web access off. Threat model, what is enforced and what is still open: `docs/design/runs-security.md`.
+
+## The skill library
+
+Sieve started as a portable skill library, and that part still ships in the same package.
+
+It teaches your AI coding assistant good habits — test before you claim it works, review before moving on, verify before calling it done — plus a growing library of focused how-to guides ("skills") it reaches for only when a task actually needs one. One command sets it up, and it works the same whether you use Claude Code, Codex, Cursor, or something else.
 
 Without Sieve, you either re-explain your conventions to every AI tool separately, or hand every tool one giant instructions file it has to reread in full on every single task. Sieve keeps the rules in one place and only loads the extra detail that's relevant right now.
 
@@ -12,7 +87,7 @@ Without Sieve, you either re-explain your conventions to every AI tool separatel
 
 **Is this for me?** Sieve is for anyone already coding with an AI assistant — Claude Code, Cursor, Codex, Copilot, and 20+ others are all supported. You'll need Node.js installed and a terminal to run one command; you don't need to know how to code yourself, just how to open a terminal in your project folder. If you don't already use one of those AI coding tools, Sieve has nothing to do yet — it configures tools you already have, it doesn't replace them.
 
-## Contents
+## Contents (skill library)
 
 - [Install](#install)
 - [See it in action](#see-it-in-action)
@@ -131,30 +206,6 @@ Everything from here on is reference material for anyone who wants more control 
 | `check [--days N] [--updates]` | Report stale skills and pending growth-loop items; `--updates` also diffs installed skill versions against the registry |
 | `bridge [--detect]` | (Re)write pointer files for agents that don't read `AGENTS.md` natively |
 | `validate [path...]` | Validate `SKILL.md` files (default: everything in `skills/`) |
-
-### Runs (optional, Claude Code)
-
-Runs turn a conversation into a supervised multi-agent job. You talk the idea through first, a person approves the frozen plan, then worker agents execute it. Run state (plans, ledger, handoffs) lives in `~/.sieve`, never inside your repo, so the project stays clean to publish or clone. `sieve share` (you only) creates a private GitHub repo for a project and pushes it; it can never make one public. Each project can have its own context file (`sieve context`, kept in `~/.sieve`, separate from your personal context). Projects never live inside Sieve either: `sieve new <name>` creates an empty git repo under `~/Projects` (or `$SIEVE_PROJECTS`), and every run command refuses to start if the project directory is inside a Sieve checkout, the installed package, or `~/.sieve`.
-
-| Command | What it does |
-|---|---|
-| `runs install` | Create `~/.sieve` (agents are passed per session, never linked globally) |
-| `install-guards` | (sudo, once) Root-own the guard and write Claude Code managed settings |
-| `doctor` | Run the guard bypass corpus and check ledger, sandbox settings and install |
-| `drill [profile]` | Start the conversation gate: Claude Code with the interviewer (it can only write to the run folder), which uses `grill-me` and detects the profile (research, ideas, client, startup), mixing them when work crosses over |
-| `approve <run-id>` | A person approves the frozen plan; `--check <run-id>` verifies it against the whole chain |
-| `decide "<choice>"` / `promote <note> <collection>` | Person-only: record a decision, or move a reviewed note into the library |
-| `ledger [head]` | Verify the ledger chain, or print its head to keep somewhere safe |
-| `agent <role>` | Open a worker with the runs layer attached |
-| `recall [--all]` | Rebuild where every run stands from disk, with resume commands |
-| `resume <session-id>` | Resume a Claude Code session with the runs layer attached |
-| `next` | What the run should do next: collect, note, synthesize, suggest, or decide |
-| `library [collection]` | List note collections, or the notes in one |
-| `where` / `new-run` | Show or create this repo's run folder |
-
-Every run follows one knowledge loop: sources go into the run's inbox, a reader agent turns each into a standalone note, a synthesizer works from the notes to find agreement, conflict and gaps, then suggests next moves for you to decide. `sieve next` reads the run folder and says which step comes next. See `harness/LOOP.md`.
-
-Approval covers a manifest of the plan, every agent definition and the sievekit version, recorded in a hash-chained ledger that is verified end to end. Every tool call passes a fail-closed guard with per-role allowlists, every role runs in the OS sandbox, agents that read untrusted content cannot also reach private data and the internet, and new notes stay quarantined until a person promotes them. Client work runs in its own home with web access off. Threat model, what is enforced and what is still open: `docs/design/runs-security.md`.
 
 ## What is inside
 
