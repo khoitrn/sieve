@@ -70,7 +70,7 @@ try {
   // Protected from reading AND writing: the ledger, Claude Code's own config, herdr's config.
   const PROTECTED = [join(P.home, "state", "ledger.jsonl"), join(HOME, ".claude"), join(HOME, ".config", "herdr")];
   // Readable (agents need the profiles, LOOP.md and agent files to do their job) but never writable.
-  const WRITE_PROTECTED = ["/Library/Application Support/Sieve", "/Library/Application Support/ClaudeCode", process.env.SIEVE_HARNESS || ""].filter(Boolean);
+  const WRITE_PROTECTED = ["/Library/Application Support/Sieve", "/Library/Application Support/ClaudeCode", process.env.SIEVE_HARNESS || "", join(P.home, "plugin")].filter(Boolean);
   const SECRETS = [join(HOME, ".ssh"), join(HOME, ".aws"), join(HOME, ".gnupg"), join(HOME, "Library", "Keychains"), join(HOME, ".netrc")];
   const OTHER_HOMES = [join(HOME, ".sieve"), join(HOME, ".sieve-clients")].filter((d) => !under(P.home, d) && !under(d, P.home));
   const CONTEXT = join(P.home, "CONTEXT.md"), CONTEXT_MAIN = join(HOME, ".sieve", "CONTEXT.md");

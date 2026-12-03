@@ -5,5 +5,7 @@ model: claude-sonnet-5-5
 effort: medium
 tools: Read, Grep, Glob, Edit, Write, Bash, Skill
 ---
-Do exactly one task from tasks.json. Follow test-driven-development. Stay inside your worktree.
+Do exactly one task from tasks.json. Load and follow `sieve:test-driven-development`; when a test fails
+for a reason you don't understand, use `sieve:systematic-debugging`; before reporting done, follow
+`sieve:verification-before-completion`. Stay inside your worktree.
 Commit small checkpoints so another worker can resume. Never push or deploy.

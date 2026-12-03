@@ -220,6 +220,11 @@ writeFileSync(join(where, "notes", "decisions.md"), "# D\n- chose A\n");
 check("recall prints pickup.md and decisions.md contents", /chose A/.test(cli(["recall"]).stdout) && /notes\/pickup\.md/.test(cli(["recall"]).stdout));
 const clDir = join(HOME, "Projects", "has-claude"); cli(["new", "has-claude"]); mkdirSync(join(clDir, ".claude")); writeFileSync(join(clDir, ".claude", "settings.local.json"), "{}"); gitc(clDir, "add", "-f", ".claude/settings.local.json"); gitc(clDir, "commit", "-m", "x"); // -f: many machines gitignore it globally
 check("share refuses a committed .claude/settings.local.json", /look like secrets/.test(cli(["share"], { cwd: clDir }).stderr));
+const plug = join(HOME, ".sieve", "plugin");
+check("run agents get the skill library as a session plugin (manifest + grill-me)", existsSync(join(plug, ".claude-plugin", "plugin.json")) && existsSync(join(plug, "skills", "grill-me", "SKILL.md")) && JSON.parse(readFileSync(join(plug, ".claude-plugin", "plugin.json"), "utf8")).name === "sieve");
+check("the skill plugin is written under ~/.sieve, not ~/.claude or the project", !existsSync(join(HOME, ".claude", "skills", "grill-me")) && !existsSync(join(proj, "skills")));
+check("agents cannot write the skill plugin (sandbox)", settings("builder").sandbox.filesystem.denyWrite.some((d) => d.endsWith(join(".sieve", "plugin"))));
+check("agents cannot write the skill plugin (guard)", spawnSync("node", [join(root, "harness/guard.mjs")], { input: JSON.stringify({ tool_name: "Write", tool_input: { file_path: join(plug, "skills", "grill-me", "SKILL.md"), content: "x" }, cwd: proj }), env: { ...baseEnv, SIEVE_ROLE: "builder" }, encoding: "utf8" }).status === 2);
 check("repo still clean after everything", execSync("git status --porcelain", { cwd: proj }).toString().trim() === "?? main.py");
 const pr = cli(["profiles"]);
 check("all four profiles ship", readdirSync(pr.stdout.trim()).sort().join(",") === "README.md,client.md,ideas.md,research.md,startup.md");

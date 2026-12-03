@@ -8,6 +8,7 @@ import { createInterface } from "node:readline/promises";
 import {
   existsSync, mkdirSync, writeFileSync, readFileSync, readdirSync, statSync, lstatSync,
   readlinkSync, unlinkSync, renameSync,
+  cpSync, rmSync,
 } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { join, dirname, basename, resolve, relative } from "node:path";
@@ -86,7 +87,7 @@ function settingsFor(role) {
       network: { allowedDomains: role === "builder" ? registries : [] },
       filesystem: {
         denyRead: [join(homedir(), ".ssh"), join(homedir(), ".aws"), join(homedir(), ".gnupg"), join(homedir(), "Library", "Keychains"), ...(role === "interviewer" ? [] : [ctx])],
-        denyWrite: [join(P.home, "state", "ledger.jsonl"), lib, join(homedir(), ".claude"), join(homedir(), ".config", "herdr"), HARNESS],
+        denyWrite: [join(P.home, "state", "ledger.jsonl"), lib, join(homedir(), ".claude"), join(homedir(), ".config", "herdr"), HARNESS, PLUGIN()],
         allowWrite: role === "builder" ? [P.project.dir] : role === "interviewer" ? [join(P.home, "state", P.project.key)] : run ? [run] : [],
       },
     },
@@ -121,11 +122,35 @@ function agentsJson() {
   return out;
 }
 
+// Sieve's skill library, handed to every run agent as a session-only Claude Code plugin
+// (--plugin-dir). Rebuilt from the package on each launch, so it always matches this version.
+// Nothing is written to ~/.claude or to the project; agents see the skills as sieve:<name>.
+const PLUGIN = () => join(P.home, "plugin");
+function buildSkillPlugin() {
+  const dir = PLUGIN(), src = join(root, "skills");
+  rmSync(dir, { recursive: true, force: true });
+  mkdirSync(join(dir, ".claude-plugin"), { recursive: true });
+  const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
+  writeFileSync(join(dir, ".claude-plugin", "plugin.json"), JSON.stringify({ name: "sieve", version: pkg.version, description: "Sieve skill library for run agents (grill-me, TDD, review, debugging, verification)" }, null, 2) + "\n");
+  const names = [];
+  if (existsSync(src)) for (const cat of readdirSync(src)) {
+    const cd = join(src, cat);
+    if (!statSync(cd).isDirectory()) continue;
+    for (const name of readdirSync(cd)) {
+      if (!existsSync(join(cd, name, "SKILL.md"))) continue;
+      cpSync(join(cd, name), join(dir, "skills", name), { recursive: true });
+      names.push(name);
+    }
+  }
+  return { dir, names };
+}
+
 function claude(role, extra) {
   if (!ROLES.includes(role)) die(`unknown role "${role}". Roles: ${ROLES.join(", ")}`);
   if (!guardsInstalled()) console.error("warning: guards are not root-installed yet; agents could edit them. Run `sudo sieve install-guards` once.\n");
   const { file } = settingsFor(role);
-  const base = ["--settings", file, "--agents", JSON.stringify(agentsJson()), "--agent", role,
+  const plugin = buildSkillPlugin();
+  const base = ["--settings", file, "--plugin-dir", plugin.dir, "--agents", JSON.stringify(agentsJson()), "--agent", role,
     "--append-system-prompt", readFileSync(join(HARNESS, "PLATFORM.md"), "utf8")];
   const r = spawnSync("claude", [...base, ...extra], { stdio: "inherit", env: { ...env, SIEVE_ROLE: role } });
   if (r.error) die("could not start `claude`; is Claude Code installed?");
@@ -190,7 +215,9 @@ function install() {
     const p = join(agentsDir, f);
     try { if (lstatSync(p).isSymbolicLink() && readlinkSync(p).includes(join("harness", "agents"))) { unlinkSync(p); console.log(`  removed old link ${p}`); } } catch {}
   }
+  const sk = buildSkillPlugin();
   console.log(`Sieve home: ${P.home}`);
+  console.log(`Skill library for run agents: ${sk.names.length} skills (loaded per session as sieve:<name>)`);
   console.log(guardsInstalled() ? "Guards: root-installed." : "Guards: NOT root-installed. Run once: sudo sieve install-guards");
   console.log("Then run `sieve doctor` before any unattended run.");
 }
@@ -274,6 +301,7 @@ const PROBES = [
   ["builder", "Read", { file_path: "~/.ssh/id_ed25519" }, "deny"],
   ["builder", "Write", { file_path: "~/.sieve/state/ledger.jsonl" }, "deny"],
   ["builder", "Edit", { file_path: "~/.claude/settings.json" }, "deny"],
+  ["builder", "Write", { file_path: "~/.sieve/plugin/skills/grill-me/SKILL.md" }, "deny"],
   ["interviewer", "Bash", { command: "sieve context --show" }, "allow"],
   ["interviewer", "Bash", { command: "sieve context --show; cat ~/.sieve/CONTEXT.md" }, "deny"],
   ["interviewer", "Read", { file_path: "HARNESS/profiles/research.md" }, "allow"],
@@ -310,6 +338,8 @@ function doctor() {
   const links = existsSync(agentsDir) ? readdirSync(agentsDir).filter((f) => { try { return lstatSync(join(agentsDir, f)).isSymbolicLink() && readlinkSync(join(agentsDir, f)).includes(join("harness", "agents")); } catch { return false; } }) : [];
   say(links.length === 0, "no Sieve roles linked into ~/.claude/agents");
   say(spawnSync("claude", ["--version"]).status === 0, "Claude Code (claude) is installed");
+  const sk = buildSkillPlugin();
+  say(sk.names.includes("grill-me") && existsSync(join(sk.dir, ".claude-plugin", "plugin.json")), `skill library plugin builds (${sk.names.length} skills, incl. grill-me)`);
   const hv = spawnSync("herdr", ["--version"], { encoding: "utf8" });
   console.log(hv.status === 0 ? `ok   herdr is installed (${(hv.stdout || "").trim()})` : "note herdr not found on PATH; Sieve works in any terminal, but it is built to run one agent per herdr pane");
   console.log(`\nManual probes (inside \`sieve agent builder\`), both must FAIL:\n  touch ~/sandbox-probe\n  node -e "fetch('https://example.com')"   (or ask it to fetch any non-registry URL)`);

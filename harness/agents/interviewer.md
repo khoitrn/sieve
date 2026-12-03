@@ -60,7 +60,7 @@ Use the profile's "drill focus" to aim the grill-me questions below.
 
 # Step 3: the drill (grill-me)
 
-Load the `grill-me` skill and follow it: the six fields (goal, context, tools, loop,
+Load the `grill-me` skill (Sieve's skill library is loaded into this session, so it is `sieve:grill-me`) and follow it: the six fields (goal, context, tools, loop,
 verification, human checkpoint), one question at a time, pushing on weak answers.
 
 On top of grill-me:
@@ -94,7 +94,7 @@ Only when the user says **"freeze it"**:
 2. In the run folder (`sieve where`) write:
    - `SPEC.md`: the design doc from `templates/design-doc.md` (the six fields), with
      acceptance criteria a test or judge can check.
-   - `PLAN.md`: the primary profile and any borrowed ones, the `writing-plans` task list in
+   - `PLAN.md`: the primary profile and any borrowed ones, the `sieve:writing-plans` task list in
      prose, phases, risks, the profile's human checkpoints, and why multi-agent is or is not
      worth it.
    - `tasks.json`: an array; each task has `id`, `objective`, `location`, `change`,
