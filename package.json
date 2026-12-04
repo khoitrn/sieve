@@ -15,13 +15,15 @@
     "AGENTS.md",
     "CLAUDE.md",
     "sieve.index.json",
+    "sieve.system.json",
     "LICENSE",
     "CONTRIBUTING.md"
   ],
   "scripts": {
     "validate": "node scripts/validate-skill.mjs --all",
     "init": "node scripts/init.mjs",
-    "test": "node scripts/test-cli.mjs && node scripts/test-runs.mjs",
+    "test": "node scripts/test-cli.mjs && node scripts/test-runs.mjs && node scripts/system-manifest.mjs --check",
+    "manifest": "node scripts/system-manifest.mjs",
     "prepublishOnly": "node scripts/test-cli.mjs && node scripts/test-runs.mjs"
   },
   "keywords": [
