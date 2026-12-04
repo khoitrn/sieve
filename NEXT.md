@@ -1,68 +1,34 @@
 # What is next for Sieve
 
-Everything buildable at the file layer is done. The architecture has no half-finished
-pieces. The remaining steps require accounts and a real user, so they are owner-only.
-Do them in order.
+Sieve works today for supervised runs: you open each agent pane in herdr yourself. These are
+the next pieces, roughly in order. Security items refer to `docs/design/runs-security.md`.
 
-## 1. Push this work to GitHub
+## 1. Prove it on real machines
+- Run `sieve doctor` and a full knowledge loop (drill, reader, promote, synthesizer, decide)
+  in real Claude Code on macOS, and fix what breaks.
+- Confirm the skill plugin loads (`--plugin-dir`): in a drill, ask which `sieve:` skills it has.
+- Confirm the sandbox blocks writes outside the project and non-registry network access.
 
-Needs your git auth. From the repo root:
+## 2. The dispatcher (`sieve run <id>`)
+- Starts worker panes in herdr for an approved plan, hands each its task, and collects results,
+  so agents work without you opening every pane. Nothing should run unattended before this
+  and items 3 and 4 exist.
 
-    git add .
-    git commit -m "Sieve: growth loop, publish-readiness, universal reframe"
-    git push
+## 3. Stronger boundaries for unattended runs
+- A separate `sieve-worker` macOS user for workers (S5, S11).
+- Touch ID signing for approvals (S1).
+- Receipts written to a log the worker user cannot change (S10).
+- Real budgets enforced by the dispatcher (S14).
 
-If the repo is not initialized yet:
+## 4. Monitoring
+- A cheap triage layer that scores sessions from guard receipts, so the expensive review
+  (reading agent messages) runs only where it is worth it. Set thresholds from real receipts.
+- An adaptive red-team loop (`sieve redteam`) that tries to get past the guard and the
+  monitor knowing how they work.
 
-    git init
-    git add .
-    git commit -m "Sieve foundation through growth loop"
-    git branch -M main
-    git remote add origin https://github.com/<your-username>/sieve.git
-    git push -u origin main
-
-## 2. Publish to npm (the real unlock)
-
-This turns Sieve from files in a repo into a tool anyone runs with npx.
-
-1. Pick the name. Run `npm view sieve` first. It is almost certainly taken, so
-   plan on a scoped name like `@yourhandle/sieve`.
-2. Edit package.json: replace the three OWNER placeholders (repository, bugs,
-   homepage) with your GitHub handle. If scoping, change "name" too.
-3. Publish:
-
-       npm login
-       npm publish            # or: npm publish --access public   (for a scoped name)
-
-   The prepublishOnly hook runs the self-tests first, so a broken build cannot ship.
-
-## 3. Outside-user install test (the eval that matters)
-
-Get one person who is not you to run, in a fresh empty repo:
-
-    npx <name> init
-
-Success means they reached first value without you explaining anything. This is the
-only real test of whether the universal defaults are good. No further building here
-can answer it.
-
-## Then: a real fork
-
-- Recommended: call it v1 and use it. Let real sessions write lines into PROPOSED.md
-  and STALE.md, then `sieve check` tells you what to build next. Grow by use, not by
-  guessing. This is the design philosophy; honor it.
-- Or keep extending now: the mid-flight /validate re-grill trigger (described in the
-  design doc, not yet wired), more skills, or the observability dashboard once
-  HISTORY.jsonl has real data.
-
-## Deferred by design (not gaps)
-
-- Observability dashboard: needs weeks of real HISTORY.jsonl data before the UI can
-  be designed. Building it now is guessing.
-- PreToolUse enforcement hook: guidance-only for v1. It is Claude Code only and Sieve
-  must stay cross-agent. Add later as an optional enhancement.
-
-## One optional edit before publish
-
-The LICENSE copyright reads "Sieve contributors". If you want your name on it, that is
-a one-line change. Left generic on purpose to keep the project universal.
+## 5. Reach
+- Linux guards: `install-guards` and the guard paths are macOS-only today
+  (`/Library/Application Support`). Linux needs `/etc/claude-code/managed-settings.json` and a
+  root-owned prefix, plus bubblewrap for the sandbox.
+- Publish a new `sievekit` version to npm with provenance and 2FA (S13), so the npm page
+  matches this README.

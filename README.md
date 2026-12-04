@@ -28,7 +28,7 @@ It's built for four kinds of work and works out which one you mean from the conv
 
 ## Quick start
 
-You need macOS or Linux, Node 18+, git, [Claude Code](https://code.claude.com) and, ideally, herdr.
+You need macOS, Node 18+, git, [Claude Code](https://code.claude.com) and, ideally, herdr. On Linux the run commands work, but `install-guards` only knows macOS paths so far, so runs there go without the root-owned guard; Windows is not supported. What is planned next: `NEXT.md`.
 
 ```sh
 git clone https://github.com/khoitrn/sieve.git ~/Code/sieve-system

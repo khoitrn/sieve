@@ -1,6 +1,6 @@
 # Sieve: Handoff for Claude Code
 
-Status: historical. This was the original handoff written at the start of the build; every step in "Step by step" below is now complete, including the ones once marked stage 2. For current state, read `PROGRESS.md` and `NEXT.md` instead. Kept here for the reasoning, not as a live task list.
+Status: historical. This was the original handoff written at the start of the build; every step in "Step by step" below is now complete, including the ones once marked stage 2. For current state, read `README.md`, `PROGRESS.md` and `NEXT.md` at the repo root instead. Kept here for the reasoning, not as a live task list.
 
 Read this file fully before doing anything. It carries the reasoning behind Sieve, not just the what. Several design choices below look like gaps but are deliberate. Do not "fix" them without asking. This document uses no em dashes, matching the project's writing convention; keep it that way in anything you write here.
 
