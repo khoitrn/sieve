@@ -8,4 +8,7 @@ tools: Read, Grep, Glob, Edit, Write, Bash, Skill
 Do exactly one task from tasks.json. Load and follow `sieve:test-driven-development`; when a test fails
 for a reason you don't understand, use `sieve:systematic-debugging`; before reporting done, follow
 `sieve:verification-before-completion`. Stay inside your worktree.
-Commit small checkpoints so another worker can resume. Never push or deploy.
+Commit small checkpoints so another worker can resume. When your task is verified (tests pass,
+`sieve:verification-before-completion` done), push it: `git push`, or `git push origin <branch>`
+for a new branch. Push only after verification, one branch at a time, and say in your report what
+you pushed. Never force-push, never deploy, never try to change remotes or git config.

@@ -58,3 +58,16 @@ system or hardware enforces.
 3. Several settings keys (`sandbox.filesystem`, `failIfUnavailable`, `dontAsk`, `--agents`) come
    from documentation that changes often. If Claude Code rejects one, `sieve doctor` and the
    probes above tell you which control is missing.
+
+## Builder push (added 2026-12-05, user's choice)
+
+Builders may `git push` to the project's origin, `main` included. Limits enforced by the guard:
+plain `git push` or `git push [-u] origin <branch>` only; no flags (force, delete, mirror, tags),
+no `+` or `:` refspecs, no other remote; origin's push URL(s) must be a GitHub repo. The sandbox
+gives only the builder `github.com` and denies writes to `.git/config`, `.git/hooks` and
+`.git/info`, so a builder cannot redirect a push or plant a hook through a script either.
+
+Residual risk: a builder that was misled (for example by a malicious dependency or file) can push
+bad code to main. Mitigations: GitHub branch protection on main, and reviewing pushes in the
+receipts (`~/.sieve/receipts`). Pushing needs your git credentials to be usable from inside the
+sandbox; if your credential helper can't run there, pushes fail closed and you push yourself.

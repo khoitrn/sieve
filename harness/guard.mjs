@@ -162,6 +162,24 @@ try {
       out("deny", "inline code (-c/-e/--eval) is not allowed; write a script file and run it");
     if (interp === "find" && tok.some((t) => ["-delete", "-exec", "-execdir", "-ok", "-okdir", "-fprint", "-fprintf", "-fls"].includes(t))) out("deny", "find with actions is not allowed");
     if (tok[0] === "git" && tok.some((t) => t.startsWith("-c") || t === "--exec-path" || t.startsWith("--git-dir") || t.startsWith("--work-tree"))) out("deny", "git config overrides are not allowed");
+    // Builders may push, by the user's choice, straight to main included. Allowed forms only:
+    //   git push | git push [-u] origin [<branch>]
+    // Never force, delete, mirror, tags, refspec rewrites, or any remote but origin, and origin's
+    // push URL must be GitHub (builders cannot edit .git/config: guard + sandbox).
+    if (tok[0] === "git" && tok[1] === "push") {
+      if (role !== "builder") out("deny", "only builders may push");
+      const args = tok.slice(2).filter((t) => t !== "-u" && t !== "--set-upstream");
+      if (args.some((t) => t.startsWith("-"))) out("deny", "git push flags are not allowed (no force, delete, mirror, tags or options)");
+      if (args.length > 2) out("deny", "push one branch at a time: git push origin <branch>");
+      if (args[0] !== undefined && args[0] !== "origin") out("deny", "agents push only to origin");
+      if (args[1] !== undefined && !/^[A-Za-z0-9][A-Za-z0-9._\/-]*$/.test(args[1])) out("deny", "push a plain branch name (no + or : refspecs)");
+      const urls = spawnSync("git", ["-C", P.project.dir, "remote", "get-url", "--push", "--all", "origin"], { encoding: "utf8", timeout: 5000 });
+      const list = (urls.stdout || "").split("\n").map((u) => u.trim()).filter(Boolean);
+      if (urls.status !== 0 || !list.length) out("deny", "this project has no origin remote; ask the user to run sieve share");
+      if (!list.every((u) => /^(https:\/\/github\.com\/|git@github\.com:|ssh:\/\/git@github\.com\/)[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+?(\.git)?\/?$/.test(u)))
+        out("deny", `origin does not push to a GitHub repo (${list.join(", ")})`);
+      out("allow", "push to the project's GitHub origin");
+    }
     if (tok[0] === "sieve" && tok[1] === "approve") {
       if (!(tok.length === 4 && tok[2] === "--check")) out("deny", "agents may only run `sieve approve --check <run-id>`");
       out(auto ? "allow" : "pass", "approval check");

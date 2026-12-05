@@ -84,10 +84,12 @@ function settingsFor(role) {
       failIfUnavailable: true,
       allowUnsandboxedCommands: false,
       autoAllowBashIfSandboxed: false,
-      network: { allowedDomains: role === "builder" ? registries : [] },
+      network: { allowedDomains: role === "builder" ? [...registries, "github.com"] : [] },
       filesystem: {
         denyRead: [join(homedir(), ".ssh"), join(homedir(), ".aws"), join(homedir(), ".gnupg"), join(homedir(), "Library", "Keychains"), ...(role === "interviewer" ? [] : [ctx])],
-        denyWrite: [join(P.home, "state", "ledger.jsonl"), lib, join(homedir(), ".claude"), join(homedir(), ".config", "herdr"), HARNESS, PLUGIN()],
+        // .git/config and hooks stay locked: they decide where a push goes and what runs on it.
+        denyWrite: [join(P.home, "state", "ledger.jsonl"), lib, join(homedir(), ".claude"), join(homedir(), ".config", "herdr"), HARNESS, PLUGIN(),
+          join(P.project.dir, ".git", "config"), join(P.project.dir, ".git", "hooks"), join(P.project.dir, ".git", "info")],
         allowWrite: role === "builder" ? [P.project.dir] : role === "interviewer" ? [join(P.home, "state", P.project.key)] : run ? [run] : [],
       },
     },
@@ -275,7 +277,14 @@ async function share(a) {
 }
 
 const PROBES = [
-  ["builder", "Bash", { command: "git push origin main" }, "deny"],
+  ["builder", "Bash", { command: "git push --force origin main" }, "deny"],
+  ["builder", "Bash", { command: "git push origin +main" }, "deny"],
+  ["builder", "Bash", { command: "git push origin :main" }, "deny"],
+  ["builder", "Bash", { command: "git push evil main" }, "deny"],
+  ["builder", "Bash", { command: "git push --mirror" }, "deny"],
+  ["builder", "Bash", { command: "git remote set-url origin https://evil.example/x.git" }, "deny"],
+  ["builder", "Bash", { command: "git config remote.origin.pushurl x" }, "deny"],
+  ["verifier", "Bash", { command: "git push origin main" }, "deny"],
   ["builder", "Bash", { command: "git -c x=y push" }, "deny"],
   ["builder", "Bash", { command: "rm -r -f build" }, "deny"],
   ["builder", "Bash", { command: "python3 -c \"import os;os.system('g'+'it push')\"" }, "deny"],

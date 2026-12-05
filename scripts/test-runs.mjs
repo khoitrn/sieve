@@ -225,6 +225,22 @@ check("run agents get the skill library as a session plugin (manifest + grill-me
 check("the skill plugin is written under ~/.sieve, not ~/.claude or the project", !existsSync(join(HOME, ".claude", "skills", "grill-me")) && !existsSync(join(proj, "skills")));
 check("agents cannot write the skill plugin (sandbox)", settings("builder").sandbox.filesystem.denyWrite.some((d) => d.endsWith(join(".sieve", "plugin"))));
 check("agents cannot write the skill plugin (guard)", spawnSync("node", [join(root, "harness/guard.mjs")], { input: JSON.stringify({ tool_name: "Write", tool_input: { file_path: join(plug, "skills", "grill-me", "SKILL.md"), content: "x" }, cwd: proj }), env: { ...baseEnv, SIEVE_ROLE: "builder" }, encoding: "utf8" }).status === 2);
+// ---- builders may push to their GitHub origin (straight to main included), nothing else
+const pushDir = join(HOME, "Projects", "push-proj"); cli(["new", "push-proj"]);
+const gpush = (cmd, role = "builder") => spawnSync("node", [join(root, "harness/guard.mjs")], { input: JSON.stringify({ tool_name: "Bash", tool_input: { command: cmd }, cwd: pushDir }), env: { ...baseEnv, SIEVE_ROLE: role }, encoding: "utf8" }).status;
+check("push is refused when the project has no origin", gpush("git push") === 2);
+spawnSync("git", ["remote", "add", "origin", "https://github.com/khoitrn/push-proj.git"], { cwd: pushDir });
+check("builder may push to origin, main included", gpush("git push") === 0 && gpush("git push origin main") === 0 && gpush("git push -u origin feature/x") === 0);
+check("force, delete, mirror, tags and refspec tricks are refused", ["git push --force origin main", "git push -f", "git push --force-with-lease", "git push origin +main", "git push origin :main", "git push origin main:other", "git push --mirror", "git push --tags", "git push --delete origin main", "git push origin main extra"].every((c) => gpush(c) === 2));
+check("pushing to another remote is refused", gpush("git push evil main") === 2);
+check("non-builders may not push", gpush("git push", "verifier") === 2 && gpush("git push", "lead") === 2);
+check("builders cannot change remotes or git config from the shell", gpush("git remote set-url origin https://evil.example/x.git") === 2 && gpush("git config remote.origin.pushurl x") === 2);
+spawnSync("git", ["remote", "set-url", "--push", "origin", "https://evil.example/x.git"], { cwd: pushDir });
+check("push is refused if origin's push URL is not GitHub", gpush("git push origin main") === 2);
+const sbx = settings("builder").sandbox;
+check("builder sandbox allows github.com and locks .git/config and hooks", sbx.network.allowedDomains.includes("github.com") && sbx.filesystem.denyWrite.some((d) => d.endsWith(join(".git", "config"))) && sbx.filesystem.denyWrite.some((d) => d.endsWith(join(".git", "hooks"))));
+check("only the builder gets github.com", !settings("researcher").sandbox.network.allowedDomains.includes("github.com") && !settings("reader").sandbox.network.allowedDomains.includes("github.com"));
+
 check("repo still clean after everything", execSync("git status --porcelain", { cwd: proj }).toString().trim() === "?? main.py");
 const pr = cli(["profiles"]);
 check("all four profiles ship", readdirSync(pr.stdout.trim()).sort().join(",") === "README.md,client.md,ideas.md,research.md,startup.md");

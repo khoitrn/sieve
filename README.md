@@ -75,7 +75,7 @@ herdr workspace: my-idea
 |                                    |   only after approve; uses sieve:   |
 |                                    |   TDD, debugging, verification      |
 |                                    |   writes  ~/Projects/my-idea only   |
-|                                    |   no git push, no web               |
+|                                    |   commits, pushes to origin; no web |
 +------------------------------------+-------------------------------------+
 ```
 
@@ -163,8 +163,9 @@ Every run follows one knowledge loop: sources go into the inbox, the reader turn
 ## Safety
 
 - **Approvals you can check.** Approval covers a manifest of the plan, every agent definition and the Sieve version, recorded in a hash-chained ledger that only you write to and that is verified end to end.
-- **A guard on every tool call.** It fails closed, with a per-role allowlist of shell commands (one plain command per call) and per-role write scopes. `git push`, `gh`, `curl`, `sudo`, `herdr` and `claude` are refused for agents.
-- **The OS sandbox for every role**, with no unsandboxed fallback.
+- **A guard on every tool call.** It fails closed, with a per-role allowlist of shell commands (one plain command per call) and per-role write scopes. `gh`, `curl`, `sudo`, `herdr` and `claude` are refused for agents.
+- **Builders push, with limits.** A builder may commit and run `git push` (or `git push [-u] origin <branch>`), `main` included, so finished work reaches GitHub without you. It may only push to the project's existing `origin`, which must be a GitHub repo; force-pushes, deletes, `--mirror`, tags and refspec tricks are refused; and builders can't change remotes, `.git/config` or git hooks. Other roles can't push. Protect `main` on GitHub (Settings, then Branches) if you want a review step there.
+- **The OS sandbox for every role**, with no unsandboxed fallback. Only the builder's sandbox reaches `github.com`.
 - **Untrusted input kept apart.** Agents that read outside content (reader, researcher, scanner) cannot also read your library, your context or the project context, and new notes stay quarantined until you promote them.
 
 Threat model, what is enforced and what is still open: `docs/design/runs-security.md`.
