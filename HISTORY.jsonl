@@ -42,3 +42,4 @@
 {"ts":"2026-12-07T20:00:00Z","repo":"sieve","event":"task_done","note":"nine new skills promoted from staging; research pillar; 18 skills"}
 {"ts":"2026-12-07T20:30:00Z","repo":"sieve","event":"task_done","note":"every run role wired to skills; .agents/skills bridge"}
 {"ts":"2026-12-07T22:30:00Z","repo":"sieve-dashboard","event":"task_done","note":"intro page at /, app under /app, library role/staleness metadata; verified locally at 1280/390/320"}
+{"ts":"2026-12-07T23:45:00Z","repo":"sieve-dashboard","event":"task_done","note":"intro redesign (sieve animation, BYOA, inception layer, coding like an employee) and public /docs start page deployed; branch intro-v3"}

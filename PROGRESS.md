@@ -68,3 +68,4 @@ Inception layer, on branch `inception-layer` (not pushed). The skill library is 
 - 2026-12-07: owner asked for skills that keep UI from looking generated; added `distinctive-ui` (review pillar), written original, informed by two MIT repos credited in `origin`.
 - 2026-12-07: sieve.khoitrn.com becomes public intro plus owner-only `/app` (Cloudflare Access, khoitrnn@gmail.com); sievekit.khoitrn.com redirects there and is reserved for a future community hub. Intro keeps the dashboard's existing look, as the owner chose.
 - 2026-12-07: `deploy-and-smoke` and `skill-stocktake` assigned to no run role: run builders never deploy, and the stocktake needs `sieve check` and the person's sign-off.
+- 2026-12-07: site repositioned as a multi-agent system and toolkit, not Claude Code only: bring your own agent (protocol and skills in any agent; supervised runs on Claude Code today). /docs is a public start page; app docs stay private at /app/docs.
