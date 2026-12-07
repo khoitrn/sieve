@@ -11,8 +11,8 @@
       "category": "planning",
       "tier": "catalog",
       "tags": ["planning", "requirements", "discovery"],
-      "version": "1.0.0",
-      "last_reviewed": "2026-07-25",
+      "version": "2.0.0",
+      "last_reviewed": "2026-12-07",
       "status": "active"
     },
     {
@@ -23,8 +23,8 @@
       "category": "planning",
       "tier": "catalog",
       "tags": ["planning", "context", "onboarding"],
-      "version": "1.0.0",
-      "last_reviewed": "2026-07-25",
+      "version": "2.0.0",
+      "last_reviewed": "2026-12-07",
       "status": "active"
     },
     {
@@ -35,8 +35,8 @@
       "category": "testing",
       "tier": "guardrail",
       "tags": ["testing", "guardrail", "quality"],
-      "version": "1.0.0",
-      "last_reviewed": "2026-07-25",
+      "version": "2.0.0",
+      "last_reviewed": "2026-12-07",
       "status": "active"
     },
     {
@@ -47,8 +47,8 @@
       "category": "review",
       "tier": "guardrail",
       "tags": ["review", "guardrail", "quality"],
-      "version": "1.0.0",
-      "last_reviewed": "2026-07-25",
+      "version": "2.0.0",
+      "last_reviewed": "2026-12-07",
       "status": "active"
     },
     {
@@ -59,8 +59,8 @@
       "category": "review",
       "tier": "catalog",
       "tags": ["review", "quality", "optional-tooling"],
-      "version": "1.0.0",
-      "last_reviewed": "2026-07-29",
+      "version": "2.0.0",
+      "last_reviewed": "2026-12-07",
       "status": "active"
     },
     {
@@ -71,8 +71,8 @@
       "category": "debugging",
       "tier": "catalog",
       "tags": ["debugging", "root-cause", "quality"],
-      "version": "1.0.0",
-      "last_reviewed": "2026-07-26",
+      "version": "2.0.0",
+      "last_reviewed": "2026-12-07",
       "status": "active"
     },
     {
@@ -83,8 +83,8 @@
       "category": "planning",
       "tier": "catalog",
       "tags": ["planning", "execution"],
-      "version": "1.0.0",
-      "last_reviewed": "2026-07-26",
+      "version": "2.0.0",
+      "last_reviewed": "2026-12-07",
       "status": "active"
     },
     {
@@ -95,8 +95,8 @@
       "category": "verification",
       "tier": "guardrail",
       "tags": ["verification", "guardrail", "quality"],
-      "version": "1.0.0",
-      "last_reviewed": "2026-07-26",
+      "version": "2.0.0",
+      "last_reviewed": "2026-12-07",
       "status": "active"
     },
     {
@@ -107,8 +107,8 @@
       "category": "maintenance",
       "tier": "catalog",
       "tags": ["maintenance", "catalog", "quality"],
-      "version": "1.0.0",
-      "last_reviewed": "2026-07-27",
+      "version": "2.0.0",
+      "last_reviewed": "2026-12-07",
       "status": "active"
     }
   ]

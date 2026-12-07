@@ -1,47 +1,72 @@
 ---
 name: systematic-debugging
 description: >
-  Find the root cause of a bug through a disciplined four-phase process instead of
-  guessing. Use when something is broken, a test fails, behavior is unexpected, or the
-  user says "debug this", "why is this failing", "it does not work", or asks to
-  investigate an error. Do not patch symptoms before the root cause is understood.
-version: 1.0.0
-triggers:
+  Find the root cause of a bug through four phases (reproduce, trace, fix at the root,
+  verify) instead of guessing. Use when something is broken, a test fails, behavior is
+  unexpected, or the person says "debug this", "why is this failing", "it does not work".
+  Do not patch symptoms before the root cause is named.
+version: 2.0.0
+trigger-phrases:
   - "debug this"
   - "why is this failing"
   - "it does not work"
   - "investigate the error"
 tags: [debugging, root-cause, quality]
-last_reviewed: 2026-07-26
+last_reviewed: 2026-12-07
 origin: sieve
 ---
 
 # Systematic debugging
 
-Fix the cause, not the symptom. Guessing wastes time and hides the real fault. Work the four phases in order.
+Fix the cause, not the symptom. A guess explains the symptom you noticed; a root cause
+explains every symptom.
 
 ## When to use
 
-Any time something is broken or behaving unexpectedly. Runs before writing a fix.
+Any time something is broken or surprising, before writing a fix.
 
-## Phase 1: reproduce
+Not for: a failing CI check whose cause is already obvious from the log (use ci-fix-loop,
+which calls back here when it is not).
 
-Get a reliable, minimal reproduction. If you cannot reproduce it on demand, you cannot know you fixed it. Reduce the case until nothing can be removed without the bug disappearing.
+## Procedure
 
-## Phase 2: trace to the root cause
+1. **Reproduce.** Get a reliable, minimal reproduction you can run on demand. Shrink it until
+   removing anything else makes the bug disappear. Write it down as a command or a test.
+2. **Gather facts.** Read the full error and stack trace. Print or log the actual values at
+   the failure point. Check what changed recently: `git log -p -- <file>`, dependency bumps,
+   config, environment.
+3. **Trace backward.** Ask what must be true for this failure to happen, then find where that
+   became true. Form one hypothesis at a time and test it with an experiment whose result
+   could prove it wrong.
+4. **Name the root cause** in one sentence that explains every symptom. If you cannot, go
+   back to step 2.
+5. **Fix at the root**, in the place that is actually wrong, not where the symptom surfaced.
+   Where cheap, make the failure impossible to reintroduce silently (a type, an assertion, a
+   validation).
+6. **Verify.** The reproduction from step 1 becomes a test; it fails before the fix and
+   passes after. Run the full suite to check nothing nearby broke.
 
-Follow the evidence, do not jump to a fix. Read the actual error, the actual values, the actual call path. Ask what is true at the point of failure, then work backward to what made it true. A root cause explains every symptom; a guess explains only the one you noticed.
+## Exit criteria
 
-## Phase 3: fix at the root
+- The root cause is written in one sentence and explains every observed symptom.
+- A regression test exists that failed before the fix and passes after.
+- The full suite passes.
 
-Change the thing that is actually wrong, not the place the symptom surfaced. A fix that suppresses the symptom while the cause remains is a regression waiting to happen. Prefer defense in depth: fix the cause, and where cheap, make the failure impossible to reintroduce silently.
+## Red flags
 
-## Phase 4: verify with the failing case
+- Changing code "to see if it helps": that is guessing. Form a hypothesis first.
+- Adding a retry, a sleep or a try/catch that swallows the error: that hides the cause.
+- Three hypotheses in a row failed: step back and re-check your assumptions about the inputs
+  and the environment, not the code.
+- "It works on my machine": the environment is part of the bug. Diff the environments.
+- Two different root causes found: fix and verify each separately.
 
-Run the exact reproduction from phase 1 and confirm it now passes. Add it as a test so the bug cannot return unnoticed. Then check nothing nearby broke.
+## Forbidden actions
 
-## Rules
+- Shipping a fix before the root cause is named.
+- Fixed delays (`sleep 5`) to paper over timing; wait for the real condition instead.
+- Deleting or skipping the failing test.
 
-- No fix before the root cause is named. If you are about to change code without being able to explain why the bug happened, stop.
-- Wait on real conditions, not fixed delays. If timing is involved, wait for the state to be true, not for an arbitrary sleep.
-- One root cause at a time. If you find two, fix and verify each separately.
+## Used by
+
+builder.

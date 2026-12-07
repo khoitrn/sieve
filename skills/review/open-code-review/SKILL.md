@@ -1,68 +1,63 @@
 ---
 name: open-code-review
 description: >
-  Run a second, independent automated review pass over a diff with the
-  open-code-review CLI (`ocr`), when it happens to be installed. Use
-  alongside requesting-code-review for larger diffs, higher-stakes changes,
-  or unfamiliar code — complements the review guardrail, never replaces it,
-  and is never a blocking dependency.
-version: 1.0.0
-triggers:
+  Run a second, independent automated review of a diff with the open-code-review CLI
+  (`ocr`) when it is installed, and fold its findings into the normal review. Use for
+  larger diffs, higher-stakes changes or unfamiliar code, or when the person asks for "a
+  second opinion" or to "run ocr". Complements requesting-code-review, never replaces it,
+  and never blocks when the tool is missing.
+version: 2.0.0
+trigger-phrases:
   - "second opinion on this diff"
   - "run ocr"
   - "automated review pass"
 tags: [review, quality, optional-tooling]
-last_reviewed: 2026-07-29
+last_reviewed: 2026-12-07
 origin: adapted from alibaba/open-code-review (external CLI, github.com/alibaba/open-code-review)
 ---
 
 # Open code review
 
-An optional second pass, not a replacement for `requesting-code-review`.
-That guardrail is this same agent grading its own work against the plan;
-`ocr` is an independent model reviewing the diff line-by-line — a genuinely
-different kind of check, useful precisely because it isn't the same agent
-marking its own homework. It needs an installed CLI and its own model
-config, so it is catalog tier, opt-in, never forced on a project that
-doesn't have it.
+An optional second pass. `requesting-code-review` is an agent grading work against the plan;
+`ocr` is a different model reading the diff line by line. The value is that it is not the
+same reviewer marking its own homework.
 
 ## When to use
 
-- Larger diffs, where `requesting-code-review`'s self-check risks missing
-  detail.
-- Reviewing or auditing unfamiliar code.
-- The user explicitly asks for a second opinion, to "run ocr," or for an
-  automated review pass.
+Large diffs, security-sensitive or high-stakes changes, unfamiliar code, or when asked.
 
-Not a default for every task. Never block progress on this tool being
-absent — check once, and if it isn't there, fall back to
-`requesting-code-review` alone without commentary about the gap.
+Not for: every small task. Not a replacement for the review guardrail.
 
-## Steps
+## Procedure
 
-1. Check availability once per session (e.g. `ocr --version`). If not
-   found, skip this skill silently; `requesting-code-review` still runs on
-   its own.
-2. If installed but not yet configured (no provider/model selected via
-   `ocr config provider` / `ocr config model`), treat that the same as not
-   installed — that's a one-time setup step for the user, not something to
-   walk them through mid-task.
-3. Run against the actual scope of the change, not the whole repo:
-   - Working changes: `ocr review`
-   - A specific commit: `ocr review --commit <sha>`
-   - A branch range: `ocr review --from <base> --to <head>`
-4. Fold its line-level comments into the same critical/major/minor triage
-   `requesting-code-review` already uses — one merged report, not two
-   separate reviews presented side by side.
-5. Note in `HISTORY.jsonl` that `ocr` ran (or that it was skipped because
-   it wasn't installed/configured) alongside the regular review entry.
+1. Check once per session: `ocr --version`. If it is missing, or installed but no provider
+   and model are configured (`ocr config provider`, `ocr config model`), skip this skill and
+   run requesting-code-review alone.
+2. Run it on the change's scope only:
+   - working changes: `ocr review`
+   - one commit: `ocr review --commit <sha>`
+   - a branch: `ocr review --from <base> --to <head>`
+3. Treat each `ocr` comment as a candidate, not a finding. Confirm it against the code; drop
+   the ones you cannot support with a line or an input.
+4. Merge the confirmed ones into the requesting-code-review report with the same severities
+   and states. One report, not two.
+5. Log one line: that `ocr` ran (or was skipped and why) next to the review entry.
 
-## Rules
+## Exit criteria
 
-- Optional tooling, not a guardrail. Its absence is never a blocking
-  condition and never worth raising to the user beyond the one-line
-  `HISTORY.jsonl` note.
-- Findings route through the same severity triage as manual review — this
-  adds coverage, it doesn't introduce a separate approval path.
-- Don't install it on the user's behalf. If it isn't present, that's the
-  user's call, not something this skill prompts for.
+- Confirmed `ocr` findings appear in the single review report with severity and state.
+- The log says whether `ocr` ran.
+
+## Red flags
+
+- Pasting `ocr` output straight into the report without checking it.
+- Holding up the task because `ocr` is not installed.
+
+## Forbidden actions
+
+- Installing or configuring `ocr` on the person's behalf.
+- Sending code to a provider the person has not configured.
+
+## Used by
+
+verifier.

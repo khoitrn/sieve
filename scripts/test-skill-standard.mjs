@@ -103,6 +103,27 @@ check("frontmatter comment lines are ignored, not glued onto a field", r.status 
 r = validate(skill({ drop: ["Red flags"] }), false);
 check("non-strict mode still accepts free-form skills", r.status === 0, r.stderr);
 
+// The shipped catalog: every skill passes --strict, and sieve.index.json agrees with each
+// SKILL.md on name, version and last_reviewed (sieve check reads staleness from the index).
+r = spawnSync("node", [validator, "--all", "--strict"], { cwd: root, encoding: "utf8" });
+check("shipped catalog passes --strict", r.status === 0, r.stderr.split("\n").slice(0, 5).join("\n     "));
+
+{
+  const { readFileSync, existsSync } = await import("node:fs");
+  const index = JSON.parse(readFileSync(join(root, "sieve.index.json"), "utf8"));
+  const field = (text, key) => (text.match(new RegExp(`^${key}:\\s*(.+)$`, "m")) || [])[1]?.trim();
+  const drift = [];
+  for (const e of index.skills) {
+    const p = join(root, e.url);
+    if (!existsSync(p)) { drift.push(`${e.name}: ${e.url} missing`); continue; }
+    const t = readFileSync(p, "utf8");
+    if (field(t, "name") !== e.name) drift.push(`${e.name}: name differs`);
+    if (field(t, "version") !== e.version) drift.push(`${e.name}: version ${e.version} in index, ${field(t, "version")} in SKILL.md`);
+    if (field(t, "last_reviewed") !== e.last_reviewed) drift.push(`${e.name}: last_reviewed differs`);
+  }
+  check("sieve.index.json matches every SKILL.md", drift.length === 0, drift.join("\n     "));
+}
+
 rmSync(dir, { recursive: true, force: true });
 console.log("");
 if (failures) {

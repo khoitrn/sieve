@@ -1,72 +1,74 @@
 ---
 name: skill-stocktake
 description: >
-  Audit the whole skill catalog for overlap, staleness, and real usage, and assign
-  each skill a verdict with an evidence-backed reason. Use on a periodic cadence,
-  after `sieve check` surfaces a backlog, or when the user says "stocktake the
-  skills", "audit the catalog", or "which skills are still earning their place".
-  Not for reviewing a single skill mid-task; use STALE.md for that.
-version: 1.0.0
-triggers:
+  Audit the whole skill catalog for overlap, staleness, standard compliance and real
+  usage, and give each skill a verdict with an evidence-backed reason. Use on a periodic
+  cadence, after `sieve check` surfaces a backlog, or when the person says "stocktake the
+  skills", "audit the catalog", or "which skills are still earning their place". Not for
+  one skill mid-task; flag that in STALE.md.
+version: 2.0.0
+trigger-phrases:
   - "stocktake the skills"
   - "audit the catalog"
   - "which skills are still earning their place"
   - "skill stocktake"
 tags: [maintenance, catalog, quality]
-last_reviewed: 2026-07-27
-origin: ECC adaptation (skill-stocktake pattern, scaled down for sieve's file-based, no-database catalog)
+last_reviewed: 2026-12-07
+origin: ECC adaptation (skill-stocktake pattern, scaled down for sieve's file-based catalog)
 ---
 
 # Skill stocktake
 
-Sieve's catalog grows by use. This is the other half: periodically confirm every
-skill still earns its place. Adapted from a larger competitor's audit pattern,
-scaled down since sieve has a handful of skills, not hundreds; no batching, no
-subagent orchestration, no separate results store. `sieve check` already reports
-staleness by `last_reviewed` and counts pending `PROPOSED.md`/`STALE.md` items;
-this skill adds the judgment pass those numbers cannot do on their own.
+The catalog grows by use. This is the other half: confirm every skill still earns its place.
+`sieve check` gives the numbers (staleness, pending items); this skill adds the judgment.
 
-## Process
+## When to use
 
-1. **Run `sieve check`.** Note which skills are past the staleness window and how
-   many growth-loop items are pending.
-2. **Pull usage signal.** For each skill in `sieve.index.json`, grep its name in
-   `HISTORY.jsonl` to see how often it has actually been loaded or referenced. Zero
-   hits is a signal, not a verdict on its own; a guardrail with zero hits may just
-   mean nothing tripped it yet.
-3. **Evaluate each skill against this checklist:**
-   - **Overlap.** Does it duplicate another skill's job, or content already covered
-     in `AGENTS.md` or `PROGRESS.md`? A skill that does two things should be two
-     skills, per `CONTRIBUTING.md`; two skills that do the same thing should be one.
-   - **Currency.** If the skill references a tool, API, or convention, is it still
-     accurate?
-   - **Usage.** Does `HISTORY.jsonl` show it firing, or has it gone quiet?
-   - **Origin.** Read `origin:` for context on why the skill exists, not as a factor
-     in the verdict. Evaluation is blind to where a skill came from.
-4. **Assign one verdict per skill**, each with a reason specific enough to act on:
-   - **Keep**: earning its place, no action.
-   - **Improve**: right skill, weak execution (unclear trigger, thin verification).
-   - **Update**: content has drifted from current reality.
-   - **Retire**: no longer earning its place; propose removal.
-   - **Merge**: overlaps another skill closely enough that one should absorb it.
+On a cadence (monthly is a good default), when `sieve check` reports a backlog, or after a
+batch of new skills lands.
 
-   A reason like "unchanged" or "looks fine" is not acceptable. Say what you
-   checked: "zero `HISTORY.jsonl` hits in 90 days and its one trigger phrase is a
-   subset of `systematic-debugging`'s" is a reason; "still relevant" is not.
-5. **Report the verdicts to the user.** Keep and Improve can be noted and left for
-   the next normal edit. Retire and Merge require the user's explicit sign-off
-   before anything is deleted or folded together; this is a human checkpoint, not
-   an automatic action.
-6. **Record the outcome.** Append one line to `HISTORY.jsonl` for the stocktake
-   itself. For any Retire or Merge the user confirms, log it as a decision line in
-   `PROGRESS.md` and carry out the change through the normal skill lifecycle
-   (remove or edit the `skills/` entry and `sieve.index.json` together).
+## Procedure
 
-## Rules
+1. Run `sieve check` and `sieve validate --strict`. Note stale skills, pending PROPOSED.md and
+   STALE.md lines, and any skill failing the standard.
+2. For each skill in `sieve.index.json`, count real use: grep its name in `HISTORY.jsonl` and,
+   in Sieve runs, in the ledger (`sieve ledger`). Zero hits is a signal, not a verdict; a
+   guardrail can be quiet because nothing tripped it.
+3. Read STALE.md and any `run-retro` output that names a skill.
+4. Judge each skill on:
+   - **Overlap**: does another skill, AGENTS.md or PROGRESS.md already do this job?
+   - **Currency**: are the tools, commands and conventions it names still true? Run them.
+   - **Usage**: is it firing, and did it help when it fired?
+   - **Fit**: is it in the right pillar and loaded by the roles that need it?
+5. Give one verdict per skill, with a reason specific enough to act on:
+   - **Keep**, **Improve** (right job, weak execution), **Update** (drifted from reality),
+     **Merge** (overlaps another), **Retire** (no longer earns its place).
+6. Report the verdicts to the person as a table: skill, verdict, reason, evidence.
+7. Record one `HISTORY.jsonl` line for the stocktake. For each Merge or Retire the person
+   confirms, add a PROGRESS decision-log line and change `skills/` and `sieve.index.json`
+   together.
 
-- Evaluate content and usage, not tenure. An old skill with real usage outranks a
-  new one with none.
-- Never retire or merge a skill without explicit user confirmation, even if the
-  evidence looks conclusive.
-- Do not invent a new results file or state store for this. `HISTORY.jsonl`,
-  `PROGRESS.md`, and `STALE.md` are sieve's existing persistence layer; use them.
+## Exit criteria
+
+- Every catalog skill has a verdict and a reason that names what was checked.
+- Merge and Retire verdicts have the person's explicit yes before anything changes.
+
+## Red flags
+
+- "Still relevant", "looks fine", "unchanged": not reasons. Say what you checked.
+- Judging by age or by who wrote it. Read `origin` for context only.
+- Proposing a new results file or database for this. HISTORY.jsonl, PROGRESS.md and STALE.md
+  are the store.
+
+## Forbidden actions
+
+- Deleting, merging or moving a skill without the person's confirmation.
+- Editing skill bodies during the stocktake; Improve and Update are follow-up tasks.
+
+## Required from the person
+
+- Sign-off on every Merge and Retire.
+
+## Used by
+
+scanner (gathers the evidence), lead (presents verdicts).
