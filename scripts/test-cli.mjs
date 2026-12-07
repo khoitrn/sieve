@@ -4,7 +4,7 @@
 // build cannot be published.
 
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, existsSync, rmSync } from "node:fs";
+import { mkdtempSync, existsSync, rmSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -36,7 +36,7 @@ check("validate reports all skills valid", /All \d+ skill\(s\) valid/.test(r.std
 // 2. validate fails on a malformed skill
 const badDir = mkdtempSync(join(tmpdir(), "sieve-bad-"));
 const badSkill = join(badDir, "SKILL.md");
-import("node:fs").then(({ writeFileSync }) => {
+import("node:fs").then(async ({ writeFileSync }) => {
   writeFileSync(badSkill, "---\nname: Claude_Bad\ndescription:\n---\nbody\n");
   const rb = run(["validate", badSkill]);
   check("validate exits nonzero on malformed skill", rb.status !== 0);
@@ -67,6 +67,24 @@ import("node:fs").then(({ writeFileSync }) => {
   // and a full (non-detect) bridge run writes CLAUDE.md
   const rbridge = run(["bridge"], { cwd: proj });
   check("bridge writes CLAUDE.md on full run", existsSync(join(proj, "CLAUDE.md")));
+  // .agents/skills/ is the cross-agent skill folder (Devin, Codex and others scan it).
+  const mirrored = join(proj, ".agents", "skills", "grill-me", "SKILL.md");
+  check("bridge mirrors skills into .agents/skills/", existsSync(mirrored));
+  // A skill the person put in .agents/skills/ themselves, even with a catalog name, is never overwritten.
+  {
+    const { writeFileSync, mkdirSync } = await import("node:fs");
+    const own = join(proj, ".agents", "skills", "systematic-debugging");
+    rmSync(own, { recursive: true, force: true });
+    mkdirSync(own, { recursive: true });
+    writeFileSync(join(own, "SKILL.md"), "my own version\n");
+    run(["bridge"], { cwd: proj });
+    check("bridge leaves a person's own .agents skill alone", readFileSync(join(own, "SKILL.md"), "utf8") === "my own version\n");
+  }
+  check(
+    ".agents/skills copy matches skills/",
+    existsSync(mirrored) &&
+      readFileSync(mirrored, "utf8") === readFileSync(join(proj, "skills", "planning", "grill-me", "SKILL.md"), "utf8"),
+  );
 
   // 5b. list reads the scaffolded project's own sieve.index.json — no
   // network involved, so (unlike add/remove) this is safe to run in CI.

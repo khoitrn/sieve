@@ -6,8 +6,8 @@
 // Usage: node scripts/bridge.mjs           (write bridges for all known agents)
 //        node scripts/bridge.mjs --detect   (only write for agents whose config dir exists)
 
-import { writeFileSync, existsSync, mkdirSync } from "node:fs";
-import { dirname } from "node:path";
+import { writeFileSync, existsSync, mkdirSync, readdirSync, statSync, cpSync, rmSync } from "node:fs";
+import { dirname, join } from "node:path";
 
 const CANON = "AGENTS.md";
 
@@ -64,6 +64,35 @@ for (const b of BRIDGES) {
   writeFileSync(b.file, b.body);
   console.log(`write ${b.file}  (${b.agent})`);
   written++;
+}
+
+// Skills: mirror skills/<category>/<name>/ to .agents/skills/<name>/, the cross-agent folder
+// Devin, Codex and other agentskills.io tools scan. A copy, not a link (links break on
+// Windows and in some tools); re-run `sieve bridge` after changing a skill.
+const AGENT_SKILLS = join(".agents", "skills");
+if (existsSync("skills") && (!detectOnly || [".agents", ".devin", ".codex"].some((p) => existsSync(p)))) {
+  let n = 0;
+  for (const cat of readdirSync("skills")) {
+    const cdir = join("skills", cat);
+    if (!statSync(cdir).isDirectory()) continue;
+    for (const name of readdirSync(cdir)) {
+      const src = join(cdir, name);
+      if (!existsSync(join(src, "SKILL.md"))) continue;
+      const dest = join(AGENT_SKILLS, name);
+      const marker = join(dest, ".sieve-managed");
+      if (existsSync(dest) && !existsSync(marker)) {
+        console.log(`skip  ${dest}/ (not made by Sieve; left as is)`);
+        continue;
+      }
+      rmSync(dest, { recursive: true, force: true });
+      cpSync(src, dest, { recursive: true });
+      writeFileSync(marker, "Copied from skills/ by `sieve bridge`. Edit the original; re-run to refresh.\n");
+      n++;
+    }
+  }
+  console.log(`write ${AGENT_SKILLS}/  (${n} skills for Devin, Codex and other agentskills.io tools)`);
+} else if (detectOnly) {
+  console.log(`skip  ${AGENT_SKILLS}/ (no .agents, .devin or .codex dir)`);
 }
 
 console.log(`\n${written} bridge file(s) written. AGENTS.md remains the source of truth.`);
