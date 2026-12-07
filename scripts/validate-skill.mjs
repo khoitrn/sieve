@@ -50,6 +50,7 @@ function parseFrontmatter(text) {
   const fm = {};
   let key = null;
   for (const line of raw.split("\n")) {
+    if (/^\s*#/.test(line)) continue; // YAML comment
     const m = line.match(/^([a-zA-Z_-]+):\s*(.*)$/);
     if (m) {
       key = m[1];

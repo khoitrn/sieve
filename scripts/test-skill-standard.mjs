@@ -97,6 +97,9 @@ check("strict rejects em dashes", r.status !== 0 && /em dash/.test(r.stderr), r.
 r = validate(skill({ extra: "\n" + "line\n".repeat(160) }));
 check("strict rejects a body over 150 lines", r.status !== 0 && /150/.test(r.stderr), r.stderr);
 
+r = validate(skill({ fm: { version: "1.0.0\n# optional fields below\n# invocation: user" } }));
+check("frontmatter comment lines are ignored, not glued onto a field", r.status === 0, r.stderr);
+
 r = validate(skill({ drop: ["Red flags"] }), false);
 check("non-strict mode still accepts free-form skills", r.status === 0, r.stderr);
 
