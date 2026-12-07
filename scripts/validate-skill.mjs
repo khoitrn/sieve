@@ -2,6 +2,10 @@
 // Validate one or more SKILL.md files against Sieve's minimal schema.
 // Usage: node scripts/validate-skill.mjs <path-to-SKILL.md> [more...]
 //        node scripts/validate-skill.mjs --all        (validates every skill in skills/)
+//        add --strict to also enforce Sieve's skill standard (templates/skill.md):
+//        required sections, trigger-phrases, invocation, semver, dates, no em dashes,
+//        body under 150 lines. The shipped catalog must pass --strict; user and
+//        external skills only need the lenient check.
 // Exit code 0 means all valid, 1 means at least one failure. This is the
 // mechanical gate for the staging lane: uploads pass through here before the catalog.
 
@@ -13,6 +17,29 @@ const RESERVED = ["anthropic", "claude"];
 const MAX_NAME = 64;
 const MAX_DESC = 1024;
 const MAX_BODY_LINES = 500;
+const STRICT_MAX_BODY_LINES = 150;
+const REQUIRED_SECTIONS = ["When to use", "Procedure", "Exit criteria", "Red flags", "Forbidden actions", "Used by"];
+const SEMVER_RE = /^\d+\.\d+\.\d+$/;
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const INVOCATIONS = ["user", "model"];
+
+function strictErrors(fm, body) {
+  const errors = [];
+  const headings = [...body.matchAll(/^##\s+(.+?)\s*$/gm)].map((m) => m[1].toLowerCase());
+  for (const sec of REQUIRED_SECTIONS) {
+    if (!headings.some((h) => h.startsWith(sec.toLowerCase()))) errors.push(`missing section "## ${sec}"`);
+  }
+  if ("triggers" in fm) errors.push("use trigger-phrases, not triggers (other agents read triggers as invocation control)");
+  if (!fm["trigger-phrases"]) errors.push("missing field: trigger-phrases");
+  if ("invocation" in fm && !INVOCATIONS.includes(fm.invocation)) errors.push(`invocation must be one of: ${INVOCATIONS.join(", ")}`);
+  if (!SEMVER_RE.test(fm.version || "")) errors.push("version must be semver, e.g. 1.2.0");
+  if (!DATE_RE.test(fm.last_reviewed || "")) errors.push("last_reviewed must be YYYY-MM-DD");
+  if (!fm.origin) errors.push("missing field: origin");
+  const lines = body.trim().split("\n").length;
+  if (lines > STRICT_MAX_BODY_LINES) errors.push(`body is ${lines} lines, over the strict ${STRICT_MAX_BODY_LINES} limit`);
+  if (/\u2014/.test(body) || /\u2014/.test(fm.description || "")) errors.push("contains an em dash; use a comma, colon, period or parentheses");
+  return errors;
+}
 
 function parseFrontmatter(text) {
   if (!text.startsWith("---")) return { error: "missing frontmatter block" };
@@ -35,7 +62,7 @@ function parseFrontmatter(text) {
   return { fm, body };
 }
 
-function validate(path) {
+function validate(path, strict = false) {
   const errors = [];
   let text;
   try {
@@ -61,6 +88,8 @@ function validate(path) {
   const bodyLines = body.split("\n").length;
   if (bodyLines > MAX_BODY_LINES) errors.push(`body is ${bodyLines} lines, over the ${MAX_BODY_LINES} limit; split into references/`);
 
+  if (strict) errors.push(...strictErrors(fm, body));
+
   return errors.map((e) => `${path}: ${e}`);
 }
 
@@ -74,20 +103,22 @@ function findSkills(dir) {
   return out;
 }
 
-const args = process.argv.slice(2);
+const rawArgs = process.argv.slice(2);
+const strict = rawArgs.includes("--strict");
+const args = rawArgs.filter((a) => a !== "--strict");
 let targets = args;
-if (args.includes("--all")) {
+if (args.includes("--all") || (strict && args.length === 0)) {
   targets = findSkills("skills");
 }
 if (targets.length === 0) {
-  console.error("usage: validate-skill.mjs <SKILL.md> [...] | --all");
+  console.error("usage: validate-skill.mjs <SKILL.md> [...] | --all [--strict]");
   process.exit(1);
 }
 
 let failures = 0;
 const seen = new Map();
 for (const path of targets) {
-  const errs = validate(path);
+  const errs = validate(path, strict);
   // duplicate-name check across the batch
   try {
     const { fm } = parseFrontmatter(readFileSync(path, "utf8"));

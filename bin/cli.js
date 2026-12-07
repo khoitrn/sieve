@@ -120,7 +120,7 @@ Multi-agent runs (Claude Code in herdr; state in ~/.sieve, never in your repo):
   library [collection] List note collections, or the notes in one
 
 Skill library:
-  validate [path...]   Validate SKILL.md files (default: all in skills/)
+  validate [path...]   Validate SKILL.md files (default: all in skills/); --strict enforces the skill standard
   bridge [--detect]    Write pointer files for non-AGENTS.md agents
   init [--all|--offline] [--detect-stack]  Onboard into the current project: interview +
                        registry-recommended skills (default), or --all/--offline for the

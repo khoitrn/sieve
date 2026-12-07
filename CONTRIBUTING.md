@@ -14,9 +14,9 @@ Two files capture signals from real sessions: `PROPOSED.md` (a skill the catalog
 2. **Follow the shape.** Required frontmatter is `name` and `description`. The description is the trigger: say what the skill does and when to use it, with the phrases a user would type. Keep the body under 500 lines; push detail into a `references/` folder next to the skill. Add `origin: <who or where this came from>` (e.g. `sieve`, `community`, or a name) so a skill-stocktake pass can weigh contribution history, not just content.
 3. **Validate it.**
    ```
-   node bin/cli.js validate staging/<name>/SKILL.md
+   node bin/cli.js validate staging/<name>/SKILL.md --strict
    ```
-   The check enforces the name format, required fields, size limits, and duplicate names. Fix anything it reports.
+   The check enforces the name format, required fields, size limits, and duplicate names. `--strict` adds the catalog standard from `templates/skill.md`: sections When to use, Procedure, Exit criteria, Red flags, Forbidden actions and Used by; `trigger-phrases` (not `triggers`, which other agents read as invocation control); optional `allowed-tools` and `invocation: user`; semver `version`; `last_reviewed` as YYYY-MM-DD; no em dashes; body under 150 lines. Every skill in `skills/` must pass `--strict`. Fix anything it reports.
 4. **Promote it.** Move the folder from `staging/<name>/` to `skills/<category>/<name>/`, and add a matching entry to `sieve.index.json`.
 5. **Open a pull request.** CI runs validation on every PR. A maintainer reviews for fit and quality before merge. Merging a skill into the live catalog is a human checkpoint, not automatic.
 
