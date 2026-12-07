@@ -25,7 +25,7 @@ Blueprints, Automations, Stacked PRs, CLI subagents).
 
 | Devin layer | What it is | Sieve adaptation | Lands in |
 | --- | --- | --- | --- |
-| Skills (agentskills.io SKILL.md) | Reusable procedures; body split into Procedure, Specifications, Advice, Forbidden actions, Required from user. Extra frontmatter: `allowed-tools`, `triggers: [user, model]`, `permissions`, `argument-hint`. Discovered from `.agents/skills/` and nine other dirs. | Adopt the five-part body as Sieve's skill standard. Add `allowed-tools` and `invocation` fields. Rename Sieve's phrase list `triggers` (it collides with Devin's meaning) to `trigger-phrases`. Add an `.agents/skills/` bridge to `sieve init` so Devin, Codex and others discover Sieve skills. | validator, all skills, init bridge |
+| Skills (agentskills.io SKILL.md) | Reusable procedures; body split into Procedure, Specifications, Advice, Forbidden actions, Required from user. Extra frontmatter: `allowed-tools`, `triggers: [user, model]`, `permissions`, `argument-hint`. Discovered from `.agents/skills/` and nine other dirs. | Adopt the five-part body as Sieve's skill standard. Add `allowed-tools` and `disable-model-invocation` fields. Rename Sieve's phrase list `triggers` (it collides with Devin's meaning) to `trigger-phrases`. Add an `.agents/skills/` bridge to `sieve init` so Devin, Codex and others discover Sieve skills. | validator, all skills, init bridge |
 | Skill suggestions | After a session Devin proposes a new or updated SKILL.md from what it learned. | `run-retro` skill ends by drafting a skill into `staging/` or a line in PROPOSED/STALE. Human promotes, as today. | new skill |
 | Session Insights | Post-session issue timeline with impact, an improved prompt, suggested setup changes; L/XL sessions flagged unhealthy. | `run-retro`: timeline of what went wrong with impact, improved prompt, suggested context or skill changes, size check (too many tasks in one run). | new skill |
 | Testing mode | Set up env, write a minimal plan around the single most important end-to-end flow, record proof, send it. After CI is green. | `verification-before-completion` gains a UI path: one critical flow, concrete steps, screenshots at desktop and phone widths as evidence. Never "it should work". | deepen |
@@ -47,7 +47,7 @@ and 3.
 
 Frontmatter: `name`, `description` (says when to use it), `version`, `trigger-phrases`,
 `tags`, `last_reviewed`, `origin`, optional `allowed-tools`, optional
-`invocation: user` for skills the agent must not start on its own (deploys).
+`disable-model-invocation: true` for skills the agent must not start on its own (deploys); Claude Code and Devin both honor it.
 
 Body sections, in order:
 1. When to use (and when not)
@@ -69,7 +69,8 @@ Keep each skill under 150 lines. Specific commands are welcome; over-specifying 
 | researcher | source-evaluation |
 | reader | provenance-notes |
 | synthesizer | research-synthesis |
-| builder | test-driven-development, systematic-debugging, ci-fix-loop, verification-before-completion, deploy-and-smoke (person-invoked) |
+| builder | test-driven-development, systematic-debugging, ci-fix-loop, verification-before-completion, distinctive-ui |
+| (no role) | deploy-and-smoke: person-invoked in interactive sessions only; run builders never deploy |
 | verifier | requesting-code-review, verification-before-completion, open-code-review |
 | scanner | code-scan, skill-stocktake |
 
@@ -105,7 +106,7 @@ milestones. No push, deploy or publish without asking.
 
 1. `scripts/test-cli.mjs`: add failing cases. `validate-skill --strict` rejects a fixture
    skill missing "Exit criteria", "Red flags" or "Used by"; rejects `triggers:`; accepts
-   `trigger-phrases:`, `allowed-tools:`, `invocation: user`. Verify: `npm test` fails on
+   `trigger-phrases:`, `allowed-tools:`, `disable-model-invocation: true`. Verify: `npm test` fails on
    exactly these cases.
 2. `scripts/validate-skill.mjs`: implement `--strict` and the field changes. Verify: the new
    cases pass, old cases still pass.
@@ -128,7 +129,7 @@ milestones. No push, deploy or publish without asking.
 ### M3. New skills through staging (sieve)
 
 14 to 21. Draft in `staging/`: slice-and-dispatch, run-retro, ci-fix-loop, deploy-and-smoke
-(`invocation: user`), code-scan, source-evaluation, provenance-notes, research-synthesis.
+(`disable-model-invocation: true`), code-scan, source-evaluation, provenance-notes, research-synthesis.
 Verify each: `--strict` passes, `security-scan.mjs` clean, then promote per CONTRIBUTING into
 `skills/<category>/` and `sieve.index.json`. Pillars stay fixed (AGENTS.md "Pillars"):
 slice-and-dispatch goes to planning, run-retro to maintenance, ci-fix-loop to debugging,
@@ -150,7 +151,7 @@ sieve-dashboard's centralized pillar taxonomy and the AGENTS.md pillar list.
 ### M5. Registry (sieve-registry, read-mostly)
 
 25. Check whether the `github:khoitrn/sieve` source is pinned to a reviewed commit; if so,
-    plan the bump. Confirm the parser tolerates `trigger-phrases` and `invocation`.
+    plan the bump. Confirm the parser tolerates `trigger-phrases` and `disable-model-invocation`.
     Verify (after the owner approves the push of M1 to M4): `/api/skills` returns 17 sieve
     skills after sync.
 

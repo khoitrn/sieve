@@ -72,29 +72,26 @@ The catalog grows by use. When work reveals a gap, capture it instead of letting
 
 ## Pillars
 
-The catalog is organized into six categories. New skills should fit one of
-these; if none fits, that itself is a signal to capture in `PROPOSED.md`
-rather than force a fit.
+The catalog has seven categories. A new skill should fit one; if none fits, capture that in `PROPOSED.md` rather than force a fit.
 
-- **planning** — shape a rough idea or unfamiliar project into an agreed
-  plan before code gets written.
-- **testing** — enforce a test-first discipline on implementation work.
-- **review** — check completed work against the plan before moving on.
-- **debugging** — find root causes methodically instead of guessing.
-- **verification** — confirm work with evidence before calling it done.
-- **maintenance** — keep the catalog itself healthy over time.
+- **planning**: shape an idea or project into an agreed plan, and coordinate its execution.
+- **testing**: enforce a test-first discipline on implementation work.
+- **review**: check work, code and interfaces against the plan and known failure patterns.
+- **debugging**: find root causes methodically, including failing CI.
+- **verification**: confirm work, and deploys, with evidence before calling it done.
+- **maintenance**: keep the catalog healthy and turn finished runs into lessons.
+- **research**: gather sources, note them with provenance, and synthesize reviewed notes.
 
-Hand-authored personal skills and whatever a connected source's own
-directory structure produces are not required to fit these six — they are
-intentionally free-form, outside the curated taxonomy.
+Hand-authored personal skills and connected sources' own skills are free-form, outside this taxonomy.
 
 ## Local skills
 
-Skills live in `skills/<category>/<name>/SKILL.md`. Reference them, do not paste their contents here.
+Skills live in `skills/<category>/<name>/SKILL.md`. Reference them, do not paste their contents here. Every one passes `sieve validate --strict` (format: `templates/skill.md`).
 
-- planning: `grill-me`, `acknowledge-project`, `writing-plans`
+- planning: `grill-me`, `acknowledge-project`, `writing-plans`, `slice-and-dispatch`
 - testing: `test-driven-development`
-- review: `requesting-code-review`, `open-code-review`
-- debugging: `systematic-debugging`
-- verification: `verification-before-completion`
-- maintenance: `skill-stocktake`
+- review: `requesting-code-review`, `open-code-review`, `code-scan`, `distinctive-ui`
+- debugging: `systematic-debugging`, `ci-fix-loop`
+- verification: `verification-before-completion`, `deploy-and-smoke` (person-invoked only)
+- maintenance: `skill-stocktake`, `run-retro`
+- research: `source-evaluation`, `provenance-notes`, `research-synthesis`

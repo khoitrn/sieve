@@ -3,7 +3,7 @@
 // Usage: node scripts/validate-skill.mjs <path-to-SKILL.md> [more...]
 //        node scripts/validate-skill.mjs --all        (validates every skill in skills/)
 //        add --strict to also enforce Sieve's skill standard (templates/skill.md):
-//        required sections, trigger-phrases, invocation, semver, dates, no em dashes,
+//        required sections, trigger-phrases, disable-model-invocation, semver, dates, no em dashes,
 //        body under 150 lines. The shipped catalog must pass --strict; user and
 //        external skills only need the lenient check.
 // Exit code 0 means all valid, 1 means at least one failure. This is the
@@ -21,7 +21,6 @@ const STRICT_MAX_BODY_LINES = 150;
 const REQUIRED_SECTIONS = ["When to use", "Procedure", "Exit criteria", "Red flags", "Forbidden actions", "Used by"];
 const SEMVER_RE = /^\d+\.\d+\.\d+$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-const INVOCATIONS = ["user", "model"];
 
 function strictErrors(fm, body) {
   const errors = [];
@@ -31,7 +30,8 @@ function strictErrors(fm, body) {
   }
   if ("triggers" in fm) errors.push("use trigger-phrases, not triggers (other agents read triggers as invocation control)");
   if (!fm["trigger-phrases"]) errors.push("missing field: trigger-phrases");
-  if ("invocation" in fm && !INVOCATIONS.includes(fm.invocation)) errors.push(`invocation must be one of: ${INVOCATIONS.join(", ")}`);
+  if ("invocation" in fm) errors.push("invocation is not read by any agent; use disable-model-invocation: true for person-only skills");
+  if ("disable-model-invocation" in fm && !["true", "false"].includes(fm["disable-model-invocation"])) errors.push("disable-model-invocation must be true or false");
   if (!SEMVER_RE.test(fm.version || "")) errors.push("version must be semver, e.g. 1.2.0");
   if (!DATE_RE.test(fm.last_reviewed || "")) errors.push("last_reviewed must be YYYY-MM-DD");
   if (!fm.origin) errors.push("missing field: origin");

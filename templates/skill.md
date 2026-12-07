@@ -11,7 +11,7 @@ last_reviewed: <YYYY-MM-DD>
 origin: <sieve | community | a name>
 # optional:
 # allowed-tools: Read, Grep, Glob      tools the skill may use without a prompt
-# invocation: user                      only a person may start it (deploys, anything outward-facing)
+# disable-model-invocation: true        only a person may start it (deploys, anything outward-facing)
 ---
 
 # <Title>

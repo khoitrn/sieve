@@ -79,11 +79,14 @@ check("strict allows omitting \"Required from the person\"", r.status === 0, r.s
 r = validate(skill({ fm: { "trigger-phrases": undefined, triggers: "\n  - \"sample this\"" } }));
 check("strict rejects the old triggers field", r.status !== 0 && /trigger-phrases/.test(r.stderr), r.stderr);
 
-r = validate(skill({ fm: { "allowed-tools": "Read, Grep", invocation: "user" } }));
-check("strict accepts allowed-tools and invocation: user", r.status === 0, r.stderr);
+r = validate(skill({ fm: { "allowed-tools": "Read, Grep", "disable-model-invocation": "true" } }));
+check("strict accepts allowed-tools and disable-model-invocation: true", r.status === 0, r.stderr);
 
-r = validate(skill({ fm: { invocation: "anyone" } }));
-check("strict rejects an unknown invocation value", r.status !== 0 && /invocation/.test(r.stderr), r.stderr);
+r = validate(skill({ fm: { "disable-model-invocation": "yes" } }));
+check("strict rejects a non-boolean disable-model-invocation", r.status !== 0 && /disable-model-invocation/.test(r.stderr), r.stderr);
+
+r = validate(skill({ fm: { invocation: "user" } }));
+check("strict rejects the unread invocation field", r.status !== 0 && /disable-model-invocation/.test(r.stderr), r.stderr);
 
 r = validate(skill({ fm: { version: "1.0" } }));
 check("strict rejects a non-semver version", r.status !== 0 && /version/.test(r.stderr), r.stderr);
