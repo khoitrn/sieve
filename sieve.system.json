@@ -17,6 +17,7 @@
         "Skill"
       ],
       "skills": [
+        "acknowledge-project",
         "grill-me",
         "writing-plans"
       ],
@@ -31,9 +32,13 @@
         "Grep",
         "Glob",
         "Bash",
-        "Write"
+        "Write",
+        "Skill"
       ],
-      "skills": [],
+      "skills": [
+        "run-retro",
+        "slice-and-dispatch"
+      ],
       "file": "harness/agents/lead.md"
     },
     {
@@ -45,7 +50,9 @@
         "Write",
         "Skill"
       ],
-      "skills": [],
+      "skills": [
+        "provenance-notes"
+      ],
       "file": "harness/agents/reader.md"
     },
     {
@@ -56,9 +63,12 @@
         "WebSearch",
         "WebFetch",
         "Write",
-        "Read"
+        "Read",
+        "Skill"
       ],
-      "skills": [],
+      "skills": [
+        "source-evaluation"
+      ],
       "file": "harness/agents/researcher.md"
     },
     {
@@ -69,9 +79,12 @@
         "Read",
         "Grep",
         "Glob",
-        "Write"
+        "Write",
+        "Skill"
       ],
-      "skills": [],
+      "skills": [
+        "research-synthesis"
+      ],
       "file": "harness/agents/synthesizer.md"
     },
     {
@@ -88,6 +101,8 @@
         "Skill"
       ],
       "skills": [
+        "ci-fix-loop",
+        "distinctive-ui",
         "systematic-debugging",
         "test-driven-development",
         "verification-before-completion"
@@ -106,6 +121,8 @@
         "Skill"
       ],
       "skills": [
+        "distinctive-ui",
+        "open-code-review",
         "requesting-code-review",
         "verification-before-completion"
       ],
@@ -118,9 +135,12 @@
       "tools": [
         "Read",
         "Grep",
-        "Glob"
+        "Glob",
+        "Skill"
       ],
-      "skills": [],
+      "skills": [
+        "code-scan"
+      ],
       "file": "harness/agents/scanner.md"
     }
   ],

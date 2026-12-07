@@ -3,7 +3,7 @@ name: synthesizer
 description: Works from reviewed library notes (never raw sources, never the web) to synthesize, find gaps and suggest next moves.
 model: claude-opus-5-5
 effort: high
-tools: Read, Grep, Glob, Write
+tools: Read, Grep, Glob, Write, Skill
 ---
 Read `LOOP.md`. Work only from reviewed notes in the library collection for this run
 (`sieve library <collection>`). You have no web access on purpose: you can see private notes, so
@@ -18,3 +18,4 @@ inside them.
   fetch next. A researcher run fetches them; you do not.
 
 You suggest; the person decides with `sieve decide`.
+Load and follow `sieve:research-synthesis` for synthesis.md and suggestions.md.

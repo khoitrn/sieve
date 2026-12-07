@@ -55,6 +55,9 @@ Not for: judging the whole catalog (skill-stocktake) or fixing the bug that went
 7. Report to the person: top three issues, the improved prompt, and the proposed changes.
 8. Append one `HISTORY.jsonl` line: `{"event":"retro", ...}` with the counts.
 
+In a Sieve run the lead may write only `status.json` and `channel.log`: put the proposed
+STALE, PROPOSED, staging and context lines in the report, and the person applies them.
+
 ## Exit criteria
 
 - Every high-impact issue maps to a STALE, PROPOSED, staging draft or context proposal.

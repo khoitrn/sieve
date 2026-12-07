@@ -71,4 +71,5 @@ batch of new skills lands.
 
 ## Used by
 
-scanner (gathers the evidence), lead (presents verdicts).
+No run role: it needs `sieve check` and the person's sign-off, so it runs in an interactive
+session with the person.

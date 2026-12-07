@@ -65,16 +65,17 @@ Keep each skill under 150 lines. Specific commands are welcome; over-specifying 
 | Role | Skills |
 | --- | --- |
 | interviewer | grill-me, writing-plans, acknowledge-project |
-| lead | slice-and-dispatch, writing-plans, run-retro |
+| lead | slice-and-dispatch, run-retro (reports proposed changes; lead writes only status.json and channel.log) |
 | researcher | source-evaluation |
 | reader | provenance-notes |
 | synthesizer | research-synthesis |
 | builder | test-driven-development, systematic-debugging, ci-fix-loop, verification-before-completion, distinctive-ui |
 | (no role) | deploy-and-smoke: person-invoked in interactive sessions only; run builders never deploy |
-| verifier | requesting-code-review, verification-before-completion, open-code-review |
-| scanner | code-scan, skill-stocktake |
+| verifier | requesting-code-review, verification-before-completion, open-code-review, distinctive-ui |
+| scanner | code-scan (returns the report as a reply; no write access) |
+| (no role) | skill-stocktake: needs `sieve check` and the person's sign-off, interactive only |
 
-Catalog goes from 9 to 17 skills.
+Catalog goes from 9 to 18 skills (distinctive-ui added at the owner's request).
 
 ## 5. Site design
 

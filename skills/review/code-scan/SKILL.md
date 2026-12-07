@@ -51,8 +51,9 @@ a builder task from the plan).
    low), confidence (confirmed or suspected), and a one-line suggested fix.
 5. Start every finding in state **open**. The person or lead moves it to **assigned**,
    **fixed** or **dismissed**.
-6. Write the report to the run's output path (or reply, in a plain session): the question,
-   scope, counts by impact, then findings sorted by impact.
+6. Return the report as your reply (the scanner role has no write access; a role that can
+   write puts it at the task's output path): the question, scope, counts by impact, then
+   findings sorted by impact.
 
 ## Exit criteria
 

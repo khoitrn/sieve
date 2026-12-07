@@ -12,3 +12,5 @@ Commit small checkpoints so another worker can resume. When your task is verifie
 `sieve:verification-before-completion` done), push it: `git push`, or `git push origin <branch>`
 for a new branch. Push only after verification, one branch at a time, and say in your report what
 you pushed. Never force-push, never deploy, never try to change remotes or git config.
+When a pushed branch fails CI, use `sieve:ci-fix-loop` (three attempts, then stop and report).
+For any visible UI work, follow `sieve:distinctive-ui`: the project's existing design system comes first.

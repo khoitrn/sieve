@@ -127,6 +127,21 @@ check("shipped catalog passes --strict", r.status === 0, r.stderr.split("\n").sl
   check("sieve.index.json matches every SKILL.md", drift.length === 0, drift.join("\n     "));
 }
 
+// Role wiring (sieve.system.json is generated from harness/agents/*.md): every role
+// loads at least one skill, can actually load it (Skill tool), and no run role is handed
+// a person-only skill.
+{
+  const { readFileSync } = await import("node:fs");
+  const sys = JSON.parse(readFileSync(join(root, "sieve.system.json"), "utf8"));
+  const personOnly = ["deploy-and-smoke"];
+  const bare = sys.roles.filter((r) => r.skills.length === 0).map((r) => r.name);
+  check("every role loads at least one skill", bare.length === 0, `no skills: ${bare.join(", ")}`);
+  const noTool = sys.roles.filter((r) => r.skills.length && !r.tools.includes("Skill")).map((r) => r.name);
+  check("every role with skills has the Skill tool", noTool.length === 0, `missing Skill: ${noTool.join(", ")}`);
+  const leaked = sys.roles.filter((r) => r.skills.some((k) => personOnly.includes(k))).map((r) => r.name);
+  check("no run role is given a person-only skill", leaked.length === 0, `given: ${leaked.join(", ")}`);
+}
+
 rmSync(dir, { recursive: true, force: true });
 console.log("");
 if (failures) {

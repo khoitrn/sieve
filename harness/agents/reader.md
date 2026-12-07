@@ -29,3 +29,4 @@ that has no note yet:
    organize by idea, include everything important, and never invent content the source lacks.
 4. Tell the person which notes are ready for review. You cannot file notes into the library;
    they run `sieve promote <note> <collection>` after reading each one.
+Load and follow `sieve:provenance-notes` for every note (a user notes skill still sets the body format).

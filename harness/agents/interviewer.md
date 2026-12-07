@@ -117,3 +117,4 @@ and ask before resuming anything. Then read every file listed under `notes/` in 
 hold what the last drill session decided and where it stopped. Treat what is in them as the
 user's earlier decisions only where they are marked decided; anything marked proposed or open is
 still a question. Never skip them because the conversation is new.
+On an existing project, load `sieve:acknowledge-project` before the first question.

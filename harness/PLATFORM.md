@@ -16,6 +16,8 @@ You are running inside Sieve's runs layer, attached to this repo by the `sieve` 
 ## Skills
 Sieve's skill library is loaded into every run session as the `sieve` plugin: `sieve:grill-me`,
 `sieve:test-driven-development`, `sieve:systematic-debugging`, `sieve:requesting-code-review`,
-`sieve:verification-before-completion` and others. Use the one that fits the task (builders:
-TDD before code, verification before claiming done; verifier: verification and review). Skills
+`sieve:verification-before-completion` and others. Use the one that fits the task. Each role's own file names its skills (lead: slice-and-dispatch;
+researcher: source-evaluation; reader: provenance-notes; synthesizer: research-synthesis;
+builders: TDD before code, ci-fix-loop, verification before claiming done; verifier: review and
+verification; scanner: code-scan). `sieve.system.json` has the full map. Skills
 the user installed themselves (for example a Capacities notes skill) are available too.
