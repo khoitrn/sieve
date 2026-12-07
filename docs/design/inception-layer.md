@@ -1,6 +1,6 @@
 # Devin-style engineering layer, deeper skills, and sieve.khoitrn.com
 
-Status: draft plan, awaiting owner sign-off (2026-12-07).
+Status: signed off 2026-12-07 (owner answers in PROGRESS decision log). M1 to M4 and M6 done on branches; M7 deploys wait for the owner.
 Scope: three repos. `sieve` (this repo, `~/code/sieve-system`), `sieve-dashboard`
 (serves sieve.khoitrn.com), `sievekit-site` (serves sievekit.khoitrn.com).
 `~/projects/sieve` is an older checkout of this repo at 2026-07-31; do not work there.

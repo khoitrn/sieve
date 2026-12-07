@@ -32,3 +32,10 @@ the next pieces, roughly in order. Security items refer to `docs/design/runs-sec
   root-owned prefix, plus bubblewrap for the sandbox.
 - Publish a new `sievekit` version to npm with provenance and 2FA (S13), so the npm page
   matches this README.
+
+## 6. Community skill hub (sievekit.khoitrn.com)
+- A place where people publish skills for each other. Needs its own grill first: a skill is
+  instructions agents with shell and git access will follow, so an uploaded skill is a
+  prompt-injection supply chain. At minimum: the registry's security scan, `--strict`
+  validation, a visible "unverified" label, review before anything is curated, and per-user
+  rate limits. sievekit.khoitrn.com redirects to sieve.khoitrn.com until then.
