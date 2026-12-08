@@ -8,17 +8,16 @@ Inception layer, merged to `main`. The skill library is rebuilt to a strict stan
 
 ## Last completed
 
-- Deterministic-first planning: new `deterministic-first` skill (seven-rung ladder, Guarantees table); writing-plans, grill-me, design-doc template, AGENTS.md ("Corrections become checks"), interviewer and builder wired to it; tests enforce all of it.
+- Deterministic-first planning (intro copy deployed to sieve.khoitrn.com 2026-12-08): new `deterministic-first` skill (seven-rung ladder, Guarantees table); writing-plans, grill-me, design-doc template, AGENTS.md ("Corrections become checks"), interviewer and builder wired to it; tests enforce all of it.
 - Strict skill standard (`validate --strict`, `templates/skill.md`, tests in `scripts/test-skill-standard.mjs`). The nine existing skills rewritten to it (v2.0.0); nine new ones added (18 total, seven pillars, new `research` pillar). `triggers` renamed `trigger-phrases`; person-only skills use `disable-model-invocation: true`.
 - Every role wired to its skills with the Skill tool; tests enforce it. `sieve bridge` mirrors skills to `.agents/skills/` for Devin, Codex and others, never overwriting a folder Sieve did not make.
 - sieve-dashboard (branch `inception-layer`): intro page at `/`, app at `/app/*` with 301s from old paths, Library shows run roles, version, review date and a stale badge. sievekit-site (branch `redirect-to-sieve`): every path 301s to sieve.khoitrn.com. Both verified locally, neither deployed.
 
 ## Next up
 
-1. sieve-dashboard `intro-v3` has an unpushed commit (`104730a`) adding deterministic-first copy to the intro; push and deploy when the owner says.
-2. Owner: review the intro mockup (claude.ai artifact "sieve.khoitrn.com intro page mockup") and the built page; then approve pushing the three branches.
-3. Owner: create the Cloudflare Access application for `sieve.khoitrn.com/app*`, policy Allow, email khoitrnn@gmail.com (the wrangler token has no Access scope). Then deploy sieve-dashboard and check `/app/library` redirects to `cloudflareaccess.com` while `/` is 200.
-4. Deploy the sievekit-site redirect; then a supervised drill in herdr to confirm each role loads its new skills (`sieve:<name>`).
+1. Owner: review the intro mockup (claude.ai artifact "sieve.khoitrn.com intro page mockup") and the built page; then approve pushing the three branches.
+2. Owner: create the Cloudflare Access application for `sieve.khoitrn.com/app*`, policy Allow, email khoitrnn@gmail.com (the wrangler token has no Access scope). Then deploy sieve-dashboard and check `/app/library` redirects to `cloudflareaccess.com` while `/` is 200.
+3. Deploy the sievekit-site redirect; then a supervised drill in herdr to confirm each role loads its new skills (`sieve:<name>`).
 
 ## Open questions
 
