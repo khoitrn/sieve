@@ -279,7 +279,48 @@ check("plain sessions still cannot touch the ledger from the shell", gmsg("cat ~
   check("SIEVE_TRUST cannot raise the level", (() => { const other = join(HOME, "Projects", "other-proj"); cli(["new", "other-proj"]); return spawnSync("node", [join(root, "harness/guard.mjs")], { input: JSON.stringify({ tool_name: "Bash", tool_input: { command: "rm -rf build" }, cwd: other }), env: { ...baseEnv, SIEVE_ROLE: "builder", SIEVE_TRUST: "owner" } }).status === 2; })());
   appendFileSync(ledger, "{tampered\n");
   check("a tampered ledger falls back to guarded", gpush("rm -rf build") === 2);
+  if (hasPy) {
+    cli(["new", "trust-broken"]);
+    mkdirSync(join(HOME, "fakebin-b"), { recursive: true }); writeFileSync(join(HOME, "fakebin-b", "claude"), "#!/bin/sh\nexit 0\n", { mode: 0o755 });
+    const br = spawnSync("node", [join(root, "bin/cli.js"), "drill"], { cwd: join(HOME, "Projects", "trust-broken"), env: { ...baseEnv, PATH: `${join(HOME, "fakebin-b")}:${process.env.PATH}` }, encoding: "utf8", input: "" });
+    check("a drill with a broken ledger warns instead of crashing", br.status === 0 && /ledger fails verification/.test(br.stderr));
+  }
+  writeFileSync(ledger, readFileSync(ledger, "utf8").split("\n").filter((l) => l && l !== "{tampered").join("\n") + "\n");
 }
+
+// ---- sieve drill asks the trust level once, at the start, in the person's terminal
+if (hasPy) {
+  const core = await import(join(root, "harness/core.mjs"));
+  const fakeBin = join(HOME, "fakebin"); mkdirSync(fakeBin, { recursive: true });
+  writeFileSync(join(fakeBin, "claude"), "#!/bin/sh\nexit 0\n", { mode: 0o755 });
+  const tEnv = { ...baseEnv, PATH: `${fakeBin}:${process.env.PATH}` };
+  const drillAs = (dir, answer) => spawnSync("python3", ["-c", `
+import os, pty, sys, time
+pid, fd = pty.fork()
+if pid == 0:
+    os.chdir(${JSON.stringify(dir)}); os.execvpe("node", ["node", ${JSON.stringify(join(root, "bin/cli.js"))}, "drill"], os.environ)
+time.sleep(1.2); os.write(fd, (${JSON.stringify(answer)} + "\\n").encode())
+out = b""
+while True:
+    try:
+        d = os.read(fd, 4096)
+        if not d: break
+        out += d
+    except OSError: break
+_, st = os.waitpid(pid, 0); sys.stdout.write(out.decode(errors="replace")); sys.exit(os.waitstatus_to_exitcode(st))
+`], { env: tEnv, encoding: "utf8" });
+  cli(["new", "trust-ask"]); const ta = join(HOME, "Projects", "trust-ask");
+  const first = drillAs(ta, "2");
+  check("first drill asks how much the builder should own", /how much should the builder own/i.test(first.stdout) && first.status === 0);
+  const tl = () => core.trustLevel(join(HOME, ".sieve", "state", "ledger.jsonl"), core.project(ta).id, {});
+  check("answering 2 sets owner in the ledger", tl() === "owner");
+  const second = drillAs(ta, "");
+  check("later drills show the level instead of asking again", !/how much should the builder own/i.test(second.stdout) && /owner/.test(second.stdout));
+  cli(["new", "trust-quiet"]); const tq = join(HOME, "Projects", "trust-quiet");
+  const quiet = spawnSync("node", [join(root, "bin/cli.js"), "drill"], { cwd: tq, env: tEnv, encoding: "utf8", input: "" });
+  check("a drill without a terminal does not ask and stays guarded", quiet.status === 0 && core.trustLevel(join(HOME, ".sieve", "state", "ledger.jsonl"), core.project(tq).id, {}) === "guarded");
+}
+check("agents may read the trust level but not set it", gpush("sieve trust") === 0 && gpush("sieve trust owner") === 2);
 
 check("repo still clean after everything", execSync("git status --porcelain", { cwd: proj }).toString().trim() === "?? main.py");
 const pr = cli(["profiles"]);

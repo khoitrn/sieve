@@ -62,6 +62,9 @@ Use the profile's "drill focus" to aim the grill-me questions below.
 
 Load the `grill-me` skill (Sieve's skill library is loaded into this session, so it is `sieve:grill-me`) and follow it: the six fields (goal, context, tools, loop,
 verification, human checkpoint), one question at a time, pushing on weak answers.
+For the human checkpoint field, run `sieve trust` and say the builder's level (guarded or owner).
+If the person wants it changed, tell them to type `sieve trust owner` or `sieve trust guarded` in
+their own terminal; you cannot set it.
 
 On top of grill-me:
 - Size the work honestly. Multi-agent runs cost roughly 15x the tokens of a chat, so they are

@@ -18,7 +18,7 @@ const role = process.env.SIEVE_ROLE || "human";
 const T = (s) => s.split(" ");
 const READ_ONLY = ["ls", "cat", "head", "tail", "wc", "grep", "rg", "find", "pwd", "which"].map(T);
 const GIT_READ = ["git status", "git diff", "git log", "git show"].map(T);
-const SIEVE_READ = ["sieve where", "sieve next", "sieve library", "sieve recall"].map(T);
+const SIEVE_READ = ["sieve where", "sieve next", "sieve library", "sieve recall", "sieve trust"].map(T);
 const TESTS = ["npm test", "npm run test", "pnpm test", "yarn test", "pytest", "go test", "cargo test", "make test"].map(T);
 const BASH_ALLOW = {
   builder: [...READ_ONLY, ...GIT_READ, ...TESTS, ...SIEVE_READ,

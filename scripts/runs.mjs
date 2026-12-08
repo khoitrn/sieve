@@ -147,6 +147,28 @@ function buildSkillPlugin() {
   return { dir, names };
 }
 
+// Asked once per project, at the first drill, in the person's own terminal. The answer goes in
+// the ledger, so later drills only show it. Without a terminal nothing is asked: guarded stays.
+async function askTrustOnce() {
+  const v = verifyLedger(P.ledger);
+  if (!v.ok) { console.error(`warning: the ledger fails verification (${v.error}); the builder stays guarded. Check it with \`sieve ledger\`.`); return; }
+  const set = v.entries.some((e) => e.type === "trust" && e.project_id === P.project.id);
+  const now = trustLevel(P.ledger, P.project.id);
+  if (set) { console.log(`Builder trust for ${P.project.label}: ${now} (change it with \`sieve trust ${now === "owner" ? "guarded" : "owner"}\`)`); return; }
+  if (!process.stdin.isTTY || !process.stdout.isTTY) return;
+  const rl = createInterface({ input: process.stdin, output: process.stdout });
+  let a;
+  try {
+    a = (await rl.question(`Before we start: how much should the builder own ${P.project.label}?
+  1) guarded  one allowlisted command at a time; anything else is blocked with a reason (default)
+  2) owner    any command inside its sandbox, pushes straight to main; credentials, force-push and approvals stay off
+Choose 1 or 2 [1]: `)).trim();
+  } finally { rl.close(); }
+  const level = a === "2" || a.toLowerCase() === "owner" ? "owner" : "guarded";
+  appendLedger(P.ledger, { type: "trust", project_id: P.project.id, project_label: P.project.label, level, by: process.env.USER, ts: new Date().toISOString() });
+  console.log(`Builder trust: ${level}. Change it any time with \`sieve trust\`.\n`);
+}
+
 function claude(role, extra) {
   if (!ROLES.includes(role)) die(`unknown role "${role}". Roles: ${ROLES.join(", ")}`);
   if (!guardsInstalled()) console.error("warning: guards are not root-installed yet; agents could edit them. Run `sudo sieve install-guards` once.\n");
@@ -360,6 +382,7 @@ switch (cmd) {
   case "drill": {
     const hint = PROFILES.includes(args[0]) ? args.shift() : null;
     if (hint === "client" && !process.env.SIEVE_CLIENT) die("client work needs its own home: sieve drill client --client <client-name>");
+    await askTrustOnce();
     const opener = `Start a Sieve drill.${hint ? ` Profile hint: ${hint} (a starting guess).` : " Work out the profile from the conversation."}`;
     claude("interviewer", ["--model", "claude-opus-5-5", ...args, opener]);
     break;
