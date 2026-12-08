@@ -15,9 +15,10 @@ Inception layer, merged to `main`. The skill library is rebuilt to a strict stan
 
 ## Next up
 
-1. Owner: review the intro mockup (claude.ai artifact "sieve.khoitrn.com intro page mockup") and the built page; then approve pushing the three branches.
-2. Owner: create the Cloudflare Access application for `sieve.khoitrn.com/app*`, policy Allow, email khoitrnn@gmail.com (the wrangler token has no Access scope). Then deploy sieve-dashboard and check `/app/library` redirects to `cloudflareaccess.com` while `/` is 200.
-3. Deploy the sievekit-site redirect; then a supervised drill in herdr to confirm each role loads its new skills (`sieve:<name>`).
+1. sieve-dashboard `intro-v3` has an unpushed commit (`104730a`) adding deterministic-first copy to the intro; push and deploy when the owner says.
+2. Owner: review the intro mockup (claude.ai artifact "sieve.khoitrn.com intro page mockup") and the built page; then approve pushing the three branches.
+3. Owner: create the Cloudflare Access application for `sieve.khoitrn.com/app*`, policy Allow, email khoitrnn@gmail.com (the wrangler token has no Access scope). Then deploy sieve-dashboard and check `/app/library` redirects to `cloudflareaccess.com` while `/` is 200.
+4. Deploy the sievekit-site redirect; then a supervised drill in herdr to confirm each role loads its new skills (`sieve:<name>`).
 
 ## Open questions
 
