@@ -76,6 +76,7 @@ switch (cmd) {
   case "library":
   case "next":
   case "decide":
+  case "trust":
   case "promote":
   case "ledger":
   case "doctor":
@@ -107,6 +108,8 @@ Multi-agent runs (Claude Code in herdr; state in ~/.sieve, never in your repo):
                        profile is detected (research, ideas, client, startup) or hinted
   approve <run-id>     A person approves the frozen plan; --check <run-id> to verify
   decide "<choice>"    A person records the decision for the current run (in the ledger)
+  trust [guarded|owner]  Show or (you only) set how much the builder may do in this project:
+                       guarded = allowlisted commands; owner = anything inside its sandbox, main included
   promote <note> <collection>  A person reviews a quarantined note and moves it into the library
   ledger [head]        Verify the whole ledger chain, or print its head to anchor elsewhere
   agent <role>         Open a worker with the runs layer attached

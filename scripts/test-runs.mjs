@@ -241,6 +241,46 @@ const sbx = settings("builder").sandbox;
 check("builder sandbox allows github.com and locks .git/config and hooks", sbx.network.allowedDomains.includes("github.com") && sbx.filesystem.denyWrite.some((d) => d.endsWith(join(".git", "config"))) && sbx.filesystem.denyWrite.some((d) => d.endsWith(join(".git", "hooks"))));
 check("only the builder gets github.com", !settings("researcher").sandbox.network.allowedDomains.includes("github.com") && !settings("reader").sandbox.network.allowedDomains.includes("github.com"));
 
+// ---- every block says what to do instead
+const gmsg = (cmd, role = "builder", dir = pushDir) => spawnSync("node", [join(root, "harness/guard.mjs")], { input: JSON.stringify({ tool_name: "Bash", tool_input: { command: cmd }, cwd: dir }), env: { ...baseEnv, ...(role ? { SIEVE_ROLE: role } : {}) }, encoding: "utf8" });
+{
+  const cases = [["ls | head"], ["rm build/x"], ["curl https://example.com"], ["docker ps"], ["git push --force origin main"], ["sieve approve run-1", null], ["cat ~/.ssh/id_ed25519"]];
+  const bare = cases.map(([c, r = "builder"]) => [c, gmsg(c, r)]).filter(([, r]) => r.status !== 2 || !/\nInstead: \S/.test(r.stderr)).map(([c]) => c);
+  check("every block tells the agent what to do instead", bare.length === 0);
+  if (bare.length) console.error("     no 'Instead:' for: " + bare.join(" | "));
+  check("guarded builder blocks point to sieve trust owner", /sieve trust owner/.test(gmsg("ls | head").stderr) && /sieve trust owner/.test(gmsg("rm build/x").stderr));
+}
+// ---- plain sessions are not blocked for merely mentioning ~/.claude
+check("plain sessions may read Claude Code memory from the shell", gmsg("cat ~/.claude/projects/x/memory/MEMORY.md", null).status === 0);
+check("plain sessions still cannot touch the ledger from the shell", gmsg("cat ~/.sieve/state/ledger.jsonl", null).status === 2);
+
+// ---- trust levels: guarded (default) or owner, set only by a person, recorded in the ledger
+{
+  const core = await import(join(root, "harness/core.mjs"));
+  const ledger = join(HOME, ".sieve", "state", "ledger.jsonl");
+  const pid = core.project(pushDir).id;
+  spawnSync("git", ["remote", "set-url", "--push", "origin", "https://github.com/khoitrn/push-proj.git"], { cwd: pushDir });
+  check("sieve trust shows guarded by default", /guarded/.test(cli(["trust"], { cwd: pushDir }).stdout));
+  check("sieve trust owner refuses piped input", cli(["trust", "owner"], { cwd: pushDir, input: "owner\n" }).status !== 0);
+  check("agents cannot run sieve trust owner", gpush("sieve trust owner") === 2 && gmsg("sieve trust owner", null).status === 2);
+  check("guarded builder: rm and pipes are blocked", gpush("rm -rf build") === 2 && gpush("npm test && git push origin main") === 2);
+  core.appendLedger(ledger, { type: "trust", project_id: pid, level: "owner", by: "test", ts: new Date().toISOString() });
+  check("sieve trust shows owner after a person sets it", /owner/.test(cli(["trust"], { cwd: pushDir }).stdout));
+  const freeCmds = ["rm -rf build", "npm test && git push origin main", "ls | head -5", "docker ps", "node -e 1", "FOO=1 npm run build", "git push --tags", "mv a b"];
+  const stillBlocked = freeCmds.filter((c) => gpush(c) !== 0);
+  check("owner builder: any command inside the sandbox runs without a prompt", stillBlocked.length === 0);
+  if (stillBlocked.length) console.error("     blocked: " + stillBlocked.join(" | "));
+  const floor = ["cat ~/.ssh/id_ed25519", "git push --force origin main", "git push -f", "git push origin +main", "git push --delete origin main", "git push origin :main", "sieve approve run-1", "sudo ls", "claude --dangerously-skip-permissions -p x", "echo x >> ~/.sieve/state/ledger.jsonl", "ls; cat ~/.aws/credentials", "git -c core.hooksPath=x commit", "git push evil main"];
+  const leaked = floor.filter((c) => gpush(c) !== 2);
+  check("owner builder: the floor still holds (credentials, force-push, approvals, sudo, ledger, git config, other remotes)", leaked.length === 0);
+  if (leaked.length) console.error("     allowed: " + leaked.join(" | "));
+  check("owner applies to the builder only", gpush("rm -rf build", "verifier") === 2);
+  check("SIEVE_TRUST=guarded can force the strict level (used by doctor)", spawnSync("node", [join(root, "harness/guard.mjs")], { input: JSON.stringify({ tool_name: "Bash", tool_input: { command: "rm -rf build" }, cwd: pushDir }), env: { ...baseEnv, SIEVE_ROLE: "builder", SIEVE_TRUST: "guarded" } }).status === 2);
+  check("SIEVE_TRUST cannot raise the level", (() => { const other = join(HOME, "Projects", "other-proj"); cli(["new", "other-proj"]); return spawnSync("node", [join(root, "harness/guard.mjs")], { input: JSON.stringify({ tool_name: "Bash", tool_input: { command: "rm -rf build" }, cwd: other }), env: { ...baseEnv, SIEVE_ROLE: "builder", SIEVE_TRUST: "owner" } }).status === 2; })());
+  appendFileSync(ledger, "{tampered\n");
+  check("a tampered ledger falls back to guarded", gpush("rm -rf build") === 2);
+}
+
 check("repo still clean after everything", execSync("git status --porcelain", { cwd: proj }).toString().trim() === "?? main.py");
 const pr = cli(["profiles"]);
 check("all four profiles ship", readdirSync(pr.stdout.trim()).sort().join(",") === "README.md,client.md,ideas.md,research.md,startup.md");

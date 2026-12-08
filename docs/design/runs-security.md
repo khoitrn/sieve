@@ -71,3 +71,24 @@ Residual risk: a builder that was misled (for example by a malicious dependency 
 bad code to main. Mitigations: GitHub branch protection on main, and reviewing pushes in the
 receipts (`~/.sieve/receipts`). Pushing needs your git credentials to be usable from inside the
 sandbox; if your credential helper can't run there, pushes fail closed and you push yourself.
+
+## Trust levels (added 2026-12-08)
+
+Each project has a builder trust level, set only by a person in a real terminal with
+`sieve trust guarded|owner` and recorded in the ledger (agents may not run it; the guard refuses).
+
+- **guarded** (default): one plain allowlisted command per call, as above.
+- **owner**: the builder may run any command (pipes, chaining, `rm`, `mv`, inline scripts, push
+  flags such as `--tags`) without a prompt. The guard stops being an allowlist and the OS sandbox
+  is the wall: writes stay inside the project, network stays limited to the builder's domains.
+
+The floor holds at both levels: no credentials, personal context or library from the shell; no
+ledger, run state, Claude Code or herdr config; no approve/decide/promote/share/trust; no sudo,
+gh, ssh, other agents or permission flags; no git config overrides or remote changes; no force,
+delete, mirror or prune pushes; origin only, and it must be GitHub. Other roles are unaffected.
+
+A broken ledger reads as guarded. `SIEVE_TRUST=guarded` can lower the level (doctor uses it so
+its bypass corpus always runs strict) but nothing in the environment can raise it.
+
+Every block prints a second line, `Instead: ...`, naming what to do, so agents and people are
+not left guessing. Guarded-level builder blocks also mention `sieve trust owner`.

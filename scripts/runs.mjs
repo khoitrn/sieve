@@ -15,7 +15,7 @@ import { join, dirname, basename, resolve, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   HARNESS, sha256, paths, latestRun, manifest, verifyLedger, appendLedger, isApproved,
-  lastDecision, writeJsonAtomic, safeName, insideSieve,
+  lastDecision, writeJsonAtomic, safeName, insideSieve, trustLevel, TRUST_LEVELS,
 } from "../harness/core.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -320,7 +320,7 @@ const PROBES = [
 function probe(role, tool, input, extraEnv = {}) {
   const r = spawnSync(process.execPath, [join(HARNESS, "guard.mjs")], {
     input: JSON.stringify({ tool_name: tool, tool_input: JSON.parse(JSON.stringify(input).replaceAll("HARNESS", HARNESS)), cwd: P.project.dir }),
-    env: { ...env, ...extraEnv, SIEVE_ROLE: role }, encoding: "utf8",
+    env: { ...env, ...extraEnv, SIEVE_ROLE: role, SIEVE_TRUST: "guarded" }, encoding: "utf8",
   });
   return r.status === 2 ? "deny" : /"allow"/.test(r.stdout) ? "allow" : "pass";
 }
@@ -404,6 +404,23 @@ switch (cmd) {
     if (!await human("Type 'approve' to continue: ", "approve")) die("cancelled");
     appendLedger(P.ledger, { type: "approval", project_id: P.project.id, project_label: P.project.label, run_id: args[0], manifest_sha256: m.hash, approver: process.env.USER, ts: new Date().toISOString() });
     console.log("approved and recorded");
+    break;
+  }
+  case "trust": {
+    const now = trustLevel(P.ledger, P.project.id);
+    if (!args[0]) {
+      console.log(`${P.project.label}: ${now}`);
+      console.log(now === "owner"
+        ? "The builder may run any command inside its sandbox and push to main. Still off: credentials, force-push, approvals, sudo, Sieve's own state."
+        : "The builder runs allowlisted commands only. `sieve trust owner` gives it full ownership inside its sandbox.");
+      break;
+    }
+    const level = args[0];
+    if (!TRUST_LEVELS.includes(level)) die(`usage: sieve trust [${TRUST_LEVELS.join("|")}]`);
+    if (level === now) { console.log(`already ${level}`); break; }
+    if (!await human(`Set ${P.project.label} to "${level}"?\nType '${level}' to confirm: `, level)) die("cancelled");
+    appendLedger(P.ledger, { type: "trust", project_id: P.project.id, project_label: P.project.label, level, by: process.env.USER, ts: new Date().toISOString() });
+    console.log(`${P.project.label} is now ${level}`);
     break;
   }
   case "decide": {

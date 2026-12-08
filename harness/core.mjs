@@ -165,6 +165,18 @@ export function lastDecision(file, projectId, runId) {
   return d.length ? d[d.length - 1].text : null;
 }
 
+// Trust level for a project: "guarded" (default) or "owner", set only by a person with
+// `sieve trust`, recorded in the ledger. A broken ledger, or SIEVE_TRUST=guarded, means guarded:
+// the environment can lower the level, never raise it.
+export const TRUST_LEVELS = ["guarded", "owner"];
+export function trustLevel(file, projectId, env = process.env) {
+  if (env.SIEVE_TRUST === "guarded") return "guarded";
+  const v = verifyLedger(file);
+  if (!v.ok) return "guarded";
+  const t = v.entries.filter((e) => e.type === "trust" && e.project_id === projectId && TRUST_LEVELS.includes(e.level));
+  return t.length ? t[t.length - 1].level : "guarded";
+}
+
 export function writeJsonAtomic(file, obj) {
   const tmp = `${file}.tmp-${process.pid}`;
   writeFileSync(tmp, JSON.stringify(obj, null, 2) + "\n");
