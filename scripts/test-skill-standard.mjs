@@ -158,6 +158,9 @@ check("shipped catalog passes --strict", r.status === 0, r.stderr.split("\n").sl
   check("grill-me asks which rung enforces each goal", /deterministic-first/.test(read("skills/planning/grill-me/SKILL.md")));
   check("design-doc template lists checks by rung", /Guarantees/.test(read("templates/design-doc.md")));
   check("AGENTS.md turns corrections into checks", /Corrections become checks/.test(read("AGENTS.md")));
+  const agentsLines = read("AGENTS.md").split("\n").length - 1;
+  check("AGENTS.md stays within 100 lines (same limit as CI)", agentsLines <= 100,
+    `${agentsLines} lines: move detail into a skill or a referenced file`);
   const sys = JSON.parse(read("sieve.system.json"));
   const role = (n) => sys.roles.find((r) => r.name === n)?.skills || [];
   check("interviewer and builder load deterministic-first",

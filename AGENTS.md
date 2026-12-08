@@ -41,10 +41,7 @@ Do not skip these without explicit user approval. If a task seems to require goi
 - **test-driven-development**: write a failing test, watch it fail, write minimal code, watch it pass, commit.
 - **requesting-code-review**: review against the plan between tasks. Critical issues block progress.
 - **verification-before-completion**: verify with evidence before declaring anything done. Do not claim success you have not checked.
-
-## Corrections become checks
-
-When the person corrects you, or a plan promises a behavior, push it into code before prose: a better API or type, a lint rule with a fix-naming error, a test, a proof, a runtime check, a CI gate. Write a rule or skill only when no tool can decide it, and give it an eval. Ban a bad pattern and remove its existing copies in the same change. Load `deterministic-first` for the ladder and the Guarantees table every plan carries.
+- **Corrections become checks**: when the person corrects you, or a plan promises a behavior, push it into code before prose (a better API or type, a lint rule whose error names the fix, a test, a proof, a runtime check, a CI gate). Write a rule or skill only when no tool can decide it, and give it an eval. Ban a bad pattern and remove its existing copies in the same change. Load `deterministic-first` for the ladder and the Guarantees table every plan carries.
 
 ## Approval gate
 
