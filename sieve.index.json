@@ -11,8 +11,8 @@
       "category": "planning",
       "tier": "catalog",
       "tags": ["planning", "requirements", "discovery"],
-      "version": "2.0.0",
-      "last_reviewed": "2026-12-07",
+      "version": "2.1.0",
+      "last_reviewed": "2026-12-08",
       "status": "active"
     },
     {
@@ -83,8 +83,20 @@
       "category": "planning",
       "tier": "catalog",
       "tags": ["planning", "execution"],
-      "version": "2.0.0",
-      "last_reviewed": "2026-12-07",
+      "version": "2.1.0",
+      "last_reviewed": "2026-12-08",
+      "status": "active"
+    },
+    {
+      "name": "deterministic-first",
+      "type": "skill-md",
+      "description": "Push each promised behavior and each correction into code (types, lint, tests, proofs, runtime checks) before prose rules.",
+      "url": "skills/planning/deterministic-first/SKILL.md",
+      "category": "planning",
+      "tier": "catalog",
+      "tags": ["planning", "verification", "quality"],
+      "version": "1.0.0",
+      "last_reviewed": "2026-12-08",
       "status": "active"
     },
     {

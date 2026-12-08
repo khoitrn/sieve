@@ -142,6 +142,28 @@ check("shipped catalog passes --strict", r.status === 0, r.stderr.split("\n").sl
   check("no run role is given a person-only skill", leaked.length === 0, `given: ${leaked.join(", ")}`);
 }
 
+// Deterministic-first planning: plans push each guarantee to the highest enforceable rung
+// (codebase shape, static analysis, tests, formal, runtime, feedback loop) before prose.
+{
+  const { readFileSync, existsSync } = await import("node:fs");
+  const read = (p) => (existsSync(join(root, p)) ? readFileSync(join(root, p), "utf8") : "");
+  const index = JSON.parse(read("sieve.index.json"));
+  check("deterministic-first is indexed", index.skills.some((s) => s.name === "deterministic-first"));
+  const rungs = ["Codebase shape", "Static analysis", "Testing", "Formal methods", "Runtime", "Feedback loop", "Agent judgment"];
+  const skill = read("skills/planning/deterministic-first/SKILL.md");
+  const missing = rungs.filter((r) => !skill.includes(r));
+  check("deterministic-first names all seven rungs", skill && missing.length === 0, `missing: ${missing.join(", ")}`);
+  const plans = read("skills/planning/writing-plans/SKILL.md");
+  check("writing-plans requires a Guarantees table", /deterministic-first/.test(plans) && /Guarantees/.test(plans));
+  check("grill-me asks which rung enforces each goal", /deterministic-first/.test(read("skills/planning/grill-me/SKILL.md")));
+  check("design-doc template lists checks by rung", /Guarantees/.test(read("templates/design-doc.md")));
+  check("AGENTS.md turns corrections into checks", /Corrections become checks/.test(read("AGENTS.md")));
+  const sys = JSON.parse(read("sieve.system.json"));
+  const role = (n) => sys.roles.find((r) => r.name === n)?.skills || [];
+  check("interviewer and builder load deterministic-first",
+    role("interviewer").includes("deterministic-first") && role("builder").includes("deterministic-first"));
+}
+
 rmSync(dir, { recursive: true, force: true });
 console.log("");
 if (failures) {

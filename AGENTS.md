@@ -42,6 +42,10 @@ Do not skip these without explicit user approval. If a task seems to require goi
 - **requesting-code-review**: review against the plan between tasks. Critical issues block progress.
 - **verification-before-completion**: verify with evidence before declaring anything done. Do not claim success you have not checked.
 
+## Corrections become checks
+
+When the person corrects you, or a plan promises a behavior, push it into code before prose: a better API or type, a lint rule with a fix-naming error, a test, a proof, a runtime check, a CI gate. Write a rule or skill only when no tool can decide it, and give it an eval. Ban a bad pattern and remove its existing copies in the same change. Load `deterministic-first` for the ladder and the Guarantees table every plan carries.
+
 ## Approval gate
 
 Two conditions require an explicit ask before proceeding:
@@ -88,7 +92,7 @@ Hand-authored personal skills and connected sources' own skills are free-form, o
 
 Skills live in `skills/<category>/<name>/SKILL.md`. Reference them, do not paste their contents here. Every one passes `sieve validate --strict` (format: `templates/skill.md`).
 
-- planning: `grill-me`, `acknowledge-project`, `writing-plans`, `slice-and-dispatch`
+- planning: `grill-me`, `acknowledge-project`, `writing-plans`, `slice-and-dispatch`, `deterministic-first`
 - testing: `test-driven-development`
 - review: `requesting-code-review`, `open-code-review`, `code-scan`, `distinctive-ui`
 - debugging: `systematic-debugging`, `ci-fix-loop`

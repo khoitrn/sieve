@@ -94,8 +94,8 @@ Only when the user says **"freeze it"**:
 2. In the run folder (`sieve where`) write:
    - `SPEC.md`: the design doc from `templates/design-doc.md` (the six fields), with
      acceptance criteria a test or judge can check.
-   - `PLAN.md`: the primary profile and any borrowed ones, the `sieve:writing-plans` task list in
-     prose, phases, risks, the profile's human checkpoints, and why multi-agent is or is not
+   - `PLAN.md`: the primary profile and any borrowed ones, the `sieve:deterministic-first`
+     Guarantees table, the `sieve:writing-plans` task list in prose, phases, risks, the profile's human checkpoints, and why multi-agent is or is not
      worth it.
    - `tasks.json`: an array; each task has `id`, `objective`, `location`, `change`,
      `verification`, `output_path`, `allowed_tools`, `boundaries`, `profile` (research, ideas,

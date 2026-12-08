@@ -118,13 +118,13 @@ Every `sieve drill`, `sieve agent` and `sieve resume` session loads the library 
 
 | Role | Skills it is told to use |
 |---|---|
-| interviewer (drill) | `sieve:grill-me` for the six-field drill; `sieve:writing-plans` when freezing the plan |
-| builder | `sieve:test-driven-development`, `sieve:systematic-debugging`, `sieve:verification-before-completion` |
+| interviewer (drill) | `sieve:grill-me` for the six-field drill; `sieve:writing-plans` and `sieve:deterministic-first` (Guarantees table) when freezing the plan |
+| builder | `sieve:test-driven-development`, `sieve:systematic-debugging`, `sieve:verification-before-completion`, `sieve:deterministic-first` for corrections and workarounds |
 | verifier | `sieve:verification-before-completion`, `sieve:requesting-code-review` |
 | reader | your own notes skill, if installed (for example `capacities-notes`) |
 | any role | any other `sieve:` skill or skill you installed yourself, when the task calls for it |
 
-The library in this repo: planning (`grill-me`, `acknowledge-project`, `writing-plans`), testing (`test-driven-development`), review (`requesting-code-review`, `open-code-review`), debugging (`systematic-debugging`), verification (`verification-before-completion`), maintenance (`skill-stocktake`). Add a skill under `skills/` and every agent gets it at its next launch.
+The library in this repo: planning (`grill-me`, `acknowledge-project`, `writing-plans`, `deterministic-first`), testing (`test-driven-development`), review (`requesting-code-review`, `open-code-review`), debugging (`systematic-debugging`), verification (`verification-before-completion`), maintenance (`skill-stocktake`). Add a skill under `skills/` and every agent gets it at its next launch.
 
 ## Projects stay separate
 

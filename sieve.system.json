@@ -18,6 +18,7 @@
       ],
       "skills": [
         "acknowledge-project",
+        "deterministic-first",
         "grill-me",
         "writing-plans"
       ],
@@ -102,6 +103,7 @@
       ],
       "skills": [
         "ci-fix-loop",
+        "deterministic-first",
         "distinctive-ui",
         "systematic-debugging",
         "test-driven-development",

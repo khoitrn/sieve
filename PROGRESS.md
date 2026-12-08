@@ -4,10 +4,11 @@ Keep this short. It is read at the start of every session. Push detail into refe
 
 ## Current phase
 
-Inception layer, on branch `inception-layer` (not pushed). The skill library is rebuilt to a strict standard and every run role now loads skills; sieve.khoitrn.com has a public intro page with the app moved under `/app`. Plan and research: `docs/design/inception-layer.md`.
+Inception layer, merged to `main`. The skill library is rebuilt to a strict standard and every run role now loads skills; sieve.khoitrn.com has a public intro page with the app moved under `/app`. Plan and research: `docs/design/inception-layer.md`.
 
 ## Last completed
 
+- Deterministic-first planning: new `deterministic-first` skill (seven-rung ladder, Guarantees table); writing-plans, grill-me, design-doc template, AGENTS.md ("Corrections become checks"), interviewer and builder wired to it; tests enforce all of it.
 - Strict skill standard (`validate --strict`, `templates/skill.md`, tests in `scripts/test-skill-standard.mjs`). The nine existing skills rewritten to it (v2.0.0); nine new ones added (18 total, seven pillars, new `research` pillar). `triggers` renamed `trigger-phrases`; person-only skills use `disable-model-invocation: true`.
 - Every role wired to its skills with the Skill tool; tests enforce it. `sieve bridge` mirrors skills to `.agents/skills/` for Devin, Codex and others, never overwriting a folder Sieve did not make.
 - sieve-dashboard (branch `inception-layer`): intro page at `/`, app at `/app/*` with 301s from old paths, Library shows run roles, version, review date and a stale badge. sievekit-site (branch `redirect-to-sieve`): every path 301s to sieve.khoitrn.com. Both verified locally, neither deployed.
@@ -69,3 +70,4 @@ Inception layer, on branch `inception-layer` (not pushed). The skill library is 
 - 2026-12-07: sieve.khoitrn.com becomes public intro plus owner-only `/app` (Cloudflare Access, khoitrnn@gmail.com); sievekit.khoitrn.com redirects there and is reserved for a future community hub. Intro keeps the dashboard's existing look, as the owner chose.
 - 2026-12-07: `deploy-and-smoke` and `skill-stocktake` assigned to no run role: run builders never deploy, and the stocktake needs `sieve check` and the person's sign-off.
 - 2026-12-07: site repositioned as a multi-agent system and toolkit, not Claude Code only: bring your own agent (protocol and skills in any agent; supervised runs on Claude Code today). /docs is a public start page; app docs stay private at /app/docs.
+- 2026-12-08: plans push every guarantee and every correction into code before prose (codebase shape, static analysis, tests, formal methods, runtime, feedback loop; agent judgment last and eval'd). Added `deterministic-first`; the Verification field now holds a Guarantees table. Owner asked for this after Lauren Tan's AI Engineer talk.

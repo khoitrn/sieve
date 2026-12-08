@@ -5,14 +5,14 @@ description: >
   agent can execute without drifting. Use after a design doc or SPEC is signed off, when
   the person says "make a plan", "break this down", "plan the implementation", or before
   any build bigger than one change. Not for one-step fixes.
-version: 2.0.0
+version: 2.1.0
 trigger-phrases:
   - "make a plan"
   - "break this down"
   - "plan the implementation"
   - "slice this up"
 tags: [planning, execution]
-last_reviewed: 2026-12-07
+last_reviewed: 2026-12-08
 origin: sieve (slicing rules informed by Devin's published best practices)
 ---
 
@@ -41,21 +41,27 @@ grill-me).
    - **Location**: exact file paths to create or change.
    - **Change**: what to add or modify, concrete enough that there is nothing to guess.
    - **Check**: the command whose output proves it is done (`npm test -- auth`, `curl -sI
-     <url>`), or the file to open and what it must contain.
-4. Order slices like a stack: each one builds on the merged state of those before it and
+     <url>`), or the file to open and what it must contain. Tag it with its rung from
+     `deterministic-first` (shape, static, test, formal, runtime, loop, judgment).
+4. Add the Guarantees table from `deterministic-first` at the top of the plan: every
+   behavior and every past correction, its rung and its check. Prefer a slice that adds a
+   type, lint rule or test over a slice that adds prose; a rung 7 row names its eval.
+5. Order slices like a stack: each one builds on the merged state of those before it and
    never on a later one. Mark slices with no dependency on each other as parallel.
-5. Make each slice backwards compatible: after it lands, the project still builds and every
+6. Make each slice backwards compatible: after it lands, the project still builds and every
    existing test still passes, even if the feature is not finished.
-6. Mark the human checkpoints: anything outward-facing (deploy, publish, push to a shared
+7. Mark the human checkpoints: anything outward-facing (deploy, publish, push to a shared
    branch, sending messages, spending money) gets its own slice that ends with "ask the
    person".
-7. Read the list once as the worker would. Wherever you would need to ask a question,
+8. Read the list once as the worker would. Wherever you would need to ask a question,
    answer it in the task text.
 
 ## Exit criteria
 
 - Every behavior in the design maps to a task, and every task maps back to the design.
-- Every task has location, change and a runnable check.
+- Every task has location, change and a runnable check tagged with its rung.
+- The plan opens with a Guarantees table; nothing sits on rung 7 that a higher rung could
+  enforce.
 - No task depends on a later task; parallel tasks are marked.
 - Outward-facing actions sit in their own tasks that end in a person's approval.
 
@@ -68,6 +74,8 @@ grill-me).
   and its expected content.
 - Wide-and-deep slices (a whole new subsystem in one task): reliability drops fast with size;
   cut it into thin, shallow slices instead.
+- A slice whose only output is a rule, comment or AGENTS.md line: check `deterministic-first`
+  for a lint rule, type or test that does the same job.
 - You are adding a task the design never asked for: that is a return to the grill, not a task.
 
 ## Forbidden actions

@@ -14,3 +14,5 @@ for a new branch. Push only after verification, one branch at a time, and say in
 you pushed. Never force-push, never deploy, never try to change remotes or git config.
 When a pushed branch fails CI, use `sieve:ci-fix-loop` (three attempts, then stop and report).
 For any visible UI work, follow `sieve:distinctive-ui`: the project's existing design system comes first.
+If you reach for a workaround and a comment explaining it, or a task carries a correction, follow
+`sieve:deterministic-first`: fix the root cause, or add the lint rule, type or test that bans the pattern.

@@ -24,7 +24,13 @@ How the work repeats: plan, execute, verify, retry. Where it stops.
 
 ## 5. Verification
 
-How success is checked by a process with no context except the output and the criteria. Testable, not judged. List the concrete checks.
+How success is checked by a process with no context except the output and the criteria. Testable, not judged. Fill the Guarantees table, pushing each row to the highest rung that can enforce it (see the `deterministic-first` skill): 1 codebase shape, 2 static analysis, 3 testing, 4 formal methods, 5 runtime, 6 feedback loop, 7 agent judgment (rules and skills, each with an eval).
+
+### Guarantees
+
+| Behavior | Rung | Check (file or command) | Fails how |
+|---|---|---|---|
+| <what must hold> | <1-7> | <command or file> | <error the agent sees, naming the fix> |
 
 ## 6. Human checkpoint
 

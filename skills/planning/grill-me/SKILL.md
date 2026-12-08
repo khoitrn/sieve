@@ -5,14 +5,14 @@ description: >
   is left to guess. Use when starting a new idea or feature, when the person says "grill
   me", "grill my idea", "stress-test this", or when a request is underspecified enough
   that building now would mean guessing.
-version: 2.0.0
+version: 2.1.0
 trigger-phrases:
   - "grill me"
   - "grill my idea"
   - "stress-test this"
   - "new idea"
 tags: [planning, requirements, discovery]
-last_reviewed: 2026-12-07
+last_reviewed: 2026-12-08
 origin: sieve
 ---
 
@@ -40,7 +40,9 @@ systematic-debugging).
       licenses, accounts)?
    4. **Loop**: how does work repeat (plan, execute, verify, retry) and where does it stop?
    5. **Verification**: how is success checked by someone who sees only the output and the
-      criteria? Make it a test or a command, not a judgment.
+      criteria? Make it a test or a command, not a judgment. For each goal, ask which rung of
+      `deterministic-first` enforces it (types, lint, tests, formal, runtime, CI) and push
+      it as high as it will go; prose rules are the last resort.
    6. **Human checkpoint**: where does a person approve before work continues? Scope by risk:
       anything outward-facing or irreversible gets one.
 3. Push on each weak answer once with a concrete alternative ("by 'fast' do you mean under
@@ -51,7 +53,7 @@ systematic-debugging).
 ## Exit criteria
 
 - All six fields are filled with answers a stranger could act on.
-- Verification is a runnable check for every goal.
+- Verification is a runnable check for every goal, filled in as a Guarantees table.
 - Open questions are listed, each with who decides.
 - The person said yes to the doc in words, not just "ok continue" to a different question.
 
