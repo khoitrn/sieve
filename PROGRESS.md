@@ -24,7 +24,7 @@ Inception layer, merged to `main`. The skill library is rebuilt to a strict stan
 
 ## Open questions
 
-- Community skill hub on sievekit.khoitrn.com: needs its own grill (moderation, security scan, unverified labels) before any build. See NEXT.md.
+- Community skill hub on sievekit.khoitrn.com: needs its own grill (moderation, security scan, unverified labels) before any build. See docs/roadmap.md.
 - Candidate curated registry sources for UI taste: `Leonxlnx/taste-skill` (MIT), `funboy322/avoid-ai-design` (MIT). Owner decision; not added.
 
 ## Resolved
@@ -83,3 +83,4 @@ Inception layer, merged to `main`. The skill library is rebuilt to a strict stan
 - 2026-12-21: owner asked for a lean organization: teams share a job board instead of long messages, each job is read back and checked by someone else, and the job decides the model. The board script lives in `docs/teams/`; run commands don't use it yet. Leftover herdr wording removed from the package text, help and roadmap; the guard still protects herdr's settings.
 - 2026-12-21: owner asked for Sieve to be vendor neutral and portable. The team layer is now plain files plus one Node script with no packages; vendor names live only in `team/models.md` (a test enforces it). Supervised runs stay Claude Code only, because hooks and per-role sandboxes have no common standard. The Python board was replaced by the Node one, so there is a single board.
 - 2026-12-22: merged the security tamper check into main; split the docs by reader (team, supervised runs, skills, what works).
+- 2026-12-22: owner asked for a repo overhaul: docs grouped into guides, reference, images and archive; roadmap moved to docs/roadmap.md; CI tests Node 18 to 22 and macOS.

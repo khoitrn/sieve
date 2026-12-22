@@ -46,7 +46,7 @@ export function buildManifest() {
     version: pkg.version,
     roles,
     profiles,
-    files: { loop: "harness/LOOP.md", platform: "harness/PLATFORM.md", readme: "README.md", next: "NEXT.md", security: "docs/design/runs-security.md", skills: "sieve.index.json" },
+    files: { loop: "harness/LOOP.md", platform: "harness/PLATFORM.md", readme: "README.md", next: "docs/roadmap.md", security: "docs/design/runs-security.md", skills: "sieve.index.json" },
   };
 }
 

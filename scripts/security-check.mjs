@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Fails when the files that enforce Sieve's security change, or when a basic rule is broken.
-// See docs/SECURITY.md. `--update` records an intentional change; the owner reviews that diff.
+// See docs/reference/security-checks.md. `--update` records an intentional change; the owner reviews that diff.
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";

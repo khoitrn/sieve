@@ -2,7 +2,7 @@
 
 Reusable instructions for coding agents. You can use them without the team or the runs.
 
-[All docs](README.md)
+[All docs](../README.md)
 
 ## Add them to a project
 
@@ -27,4 +27,4 @@ Add a skill at `skills/<category>/<name>/SKILL.md` (categories: `planning`, `tes
 sieve validate --strict skills/<category>/<name>/SKILL.md
 ```
 
-Run agents pick it up as `sieve:<name>` on next launch. See [CONTRIBUTING.md](../CONTRIBUTING.md) for details.
+Run agents pick it up as `sieve:<name>` on next launch. See [CONTRIBUTING.md](../../CONTRIBUTING.md) for details.

@@ -1,5 +1,5 @@
 # Changes to the files that enforce security need the owner's review.
-# This only blocks a merge once branch protection requires code owner review (docs/SECURITY.md).
+# This only blocks a merge once branch protection requires code owner review (docs/reference/security-checks.md).
 /.github/        @khoitrn
 /harness/        @khoitrn
 /scripts/        @khoitrn
