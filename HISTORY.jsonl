@@ -49,3 +49,7 @@
 {"ts":"2026-12-08T17:00:00Z","repo":"sieve-dashboard","event":"deployed","note":"intro copy for deterministic-first (104730a) live on sieve.khoitrn.com; /app still behind Access"}
 {"ts":"2026-12-08T19:00:00Z","repo":"sieve","event":"task_done","note":"guard: Instead lines on every block, human sessions may mention ~/.claude, sieve trust guarded|owner (person-only, ledger); 14 new runs checks, npm test green"}
 {"ts":"2026-12-22T02:43:00Z","repo":"sieve","event":"task_done","note":"sales run profile added (find, discover, prove, close); profile test updated first, npm test green"}
+{"ts":"2026-12-22T03:02:17Z","repo":"sieve","event":"task_done","note":"README rewritten around the teams; herdr removed from it; dispatcher parked in NEXT.md"}
+{"ts":"2026-12-22T03:41:29Z","repo":"sieve","event":"task_done","note":"README shows Master plan recommending the smallest team; teams talk directly"}
+{"ts":"2026-12-22T04:02:21Z","repo":"sieve","event":"task_done","note":"README and docs/teams: one door, job board, model table; leftover herdr wording removed"}
+{"ts":"2026-12-22T04:07:43Z","repo":"sieve","event":"task_done","note":"sieve team and sieve board: vendor-neutral team for any AI tool or terminal"}
