@@ -1,22 +1,24 @@
 # Sieve
 
-Sieve is a personal multi-agent system for Claude Code, run inside the [herdr](https://herdr.dev) terminal, with a built-in skill library that every agent uses.
+Sieve is a personal multi-agent system. You tell one agent what you want, it starts the right team, and nobody grades their own work.
 
-You talk an idea through with a planning agent first. It freezes a plan, you approve it, and worker agents (reader, researcher, synthesizer, builder, verifier) each work in their own herdr pane, following Sieve's skills: grill-me for planning, test-first for building, verification before anything is called done. Everything they produce is a file under `~/.sieve`, so you can close herdr, come back days later and pick up where you stopped.
+It has two halves. **Planning chats** in a Claude project decide, research, sell and judge. **This repo** is the hands-on half: roles, skills, run profiles and safety guards for [Claude Code](https://code.claude.com) on your own machine.
 
-It's built for five kinds of work and works out which one you mean from the conversation: deep research, new ideas, client builds, startup ideas and sales. They can mix.
+It handles five kinds of work and works out which one you mean from the conversation: deep research, new ideas, client builds, startup ideas and sales. They can mix.
 
 ![npm version](https://img.shields.io/npm/v/sievekit)
 ![status](https://img.shields.io/badge/status-alpha-orange)
 ![node](https://img.shields.io/badge/node-%3E%3D18-green)
 ![license](https://img.shields.io/badge/license-MIT-blue)
 
-**Status.** Supervised use only. You open each agent pane yourself; nothing yet starts agents or passes work between them on its own (that dispatcher is the next piece). Don't leave runs unattended.
+**Status.** Alpha, supervised use only. The planning chats pass work to each other. On your machine you still start each Claude Code agent yourself, so don't leave runs unattended.
 
 ## Contents
 
+- [How the teams work](#how-the-teams-work)
+- [The sales team](#the-sales-team)
 - [Quick start](#quick-start)
-- [Working in herdr](#working-in-herdr)
+- [How a run works](#how-a-run-works)
 - [How agents use the skill library](#how-agents-use-the-skill-library)
 - [Projects stay separate](#projects-stay-separate)
 - [Run commands](#run-commands)
@@ -26,9 +28,57 @@ It's built for five kinds of work and works out which one you mean from the conv
 - [Creating a skill](#creating-a-skill)
 - [Related projects](#related-projects)
 
+## How the teams work
+
+```mermaid
+flowchart TD
+    You([You]) -->|any request| MP[Master plan<br/>picks the team, starts the work]
+    MP -->|result, and any decision needed| You
+    MP <-->|question / sourced finding| R[Research<br/>finds and checks evidence]
+    MP <-->|sales ticket / drafts| S[Sales<br/>prepares every step]
+    MP <-->|test ticket / verdict| T[Technical<br/>writes prompts, judges results]
+    R <-->|evidence, needs, matches| S
+    T <-->|one prompt / raw evidence| C[Claude Code<br/>the only builder]
+```
+
+| You say | Who starts |
+|---|---|
+| "Make me a CRM list" | Sales, at Find |
+| "Has anyone done this?" | Research |
+| "Cook a new offer from these papers" | Research and Sales together |
+| "Test whether this really works" | Technical, then Claude Code |
+
+- **One door.** You prompt Master plan. It picks the team and fills small gaps with a sensible default.
+- **One builder.** Only Claude Code writes and runs code. Technical sets out the work and judges the raw output.
+- **Tickets, not chatter.** Each handoff has one goal, links to the original files and a check someone else can repeat.
+- **Freedom inside, a person at the edge.** Agents read, write and pass work along without asking. Contacting anyone, publishing, spending and signing wait for you.
+
+The planning chats are set up in a Claude project and their prompts are not in this repo. The matching roles here are:
+
+| Planning chat | Roles in this repo |
+|---|---|
+| Master plan | interviewer (the drill), lead |
+| Research | researcher, reader, synthesizer |
+| Technical | verifier |
+| Claude Code | builder, scanner |
+| Sales | the `sales` profile, which reuses the roles above |
+
+## The sales team
+
+The sales profile covers the first four stages. Agents prepare everything; you run the calls, send the messages, set the price and sign.
+
+| Stage | Agents make | Moves on when |
+|---|---|---|
+| Find | A list of companies, each with a reason and a link | the fit and the signal survive a skeptical check |
+| Discover | A one-page brief and open questions | the buyer described the problem and agreed to a next step |
+| Prove | A one-pager and sample report built from verified results | the buyer agrees what a passed test would show them |
+| Close | Scope, price and follow-ups, as drafts | you have a signed scope |
+
+Find is shared with research. Papers fill an evidence table, buyers and standards fill a needs table, and a match between the two can become a new offer. Details: `harness/profiles/sales.md`.
+
 ## Quick start
 
-You need macOS, Node 18+, git, [Claude Code](https://code.claude.com) and, ideally, herdr. On Linux the run commands work, but `install-guards` only knows macOS paths so far, so runs there go without the root-owned guard; Windows is not supported. What is planned next: `NEXT.md`.
+You need macOS, Node 18+, git and [Claude Code](https://code.claude.com). On Linux the run commands work, but `install-guards` only knows macOS paths so far, so runs there go without the root-owned guard; Windows is not supported. What is planned next: `NEXT.md`.
 
 ```sh
 git clone https://github.com/khoitrn/sieve.git ~/Code/sieve-system
@@ -49,35 +99,18 @@ sieve drill          # talk it through
 
 Update later with `cd ~/Code/sieve-system && git pull`.
 
-## Working in herdr
+## How a run works
 
-One herdr workspace per project. The left pane is yours; open a pane on the right for each agent the run needs. Agents never talk to each other directly: they read and write files in the run folder, and you move work forward.
+This is the half that runs on your machine, in any terminal. Start with the drill, then open one more terminal for each agent the run needs. These agents don't talk to each other: they read and write files in the run folder, and you move the work forward.
 
-```
-herdr workspace: my-idea
-+------------------------------------+-------------------------------------+
-| YOU  (plain shell)                 | sieve agent reader      (Sonnet)    |
-|                                    |   reads   run/inbox/*               |
-|  sieve new my-idea                 |   writes  inbox/processed/ (notes)  |
-|  cd ~/Projects/my-idea             |   no web, no library, no shell      |
-|  sieve drill        <- talk first  +-------------------------------------+
-|    paste papers, notes, links      | sieve agent researcher  (Sonnet)    |
-|  sieve next         <- what now?   |   web search + fetch                |
-|  sieve promote ...  <- accept note |   writes  inbox/ (new sources)      |
-|  sieve approve ...  <- ok the plan |   cannot read library or context    |
-|  sieve decide  ...  <- choose      +-------------------------------------+
-|  sieve recall       <- after a     | sieve agent synthesizer (Opus)      |
-|                        break       |   reads   ~/.sieve/library          |
-|  only you can run promote,         |   writes  synthesis.md,             |
-|  approve, decide and share         |           suggestions.md            |
-|                                    +-------------------------------------+
-|                                    | sieve agent builder     (Sonnet)    |
-|                                    |   only after approve; uses sieve:   |
-|                                    |   TDD, debugging, verification      |
-|                                    |   writes  ~/Projects/my-idea only   |
-|                                    |   commits, pushes to origin; no web |
-+------------------------------------+-------------------------------------+
-```
+| Agent | Model | Reads | Writes | Limits |
+|---|---|---|---|---|
+| `sieve drill` | Opus | your context and this run | the run's plan and inbox | never carries out the plan |
+| `sieve agent researcher` | Sonnet | the web | new sources in `inbox/` | can't read your library or context |
+| `sieve agent reader` | Sonnet | `inbox/` | one note per source | no web, no shell |
+| `sieve agent synthesizer` | Opus | notes you accepted | `synthesis.md`, `suggestions.md` | no web |
+| `sieve agent builder` | Sonnet | the approved plan | your project, then pushes | only after you approve; no web |
+| `sieve agent verifier` | Opus | the plan and the result | its verdict | never edits |
 
 How one run moves (every arrow is a file on disk, so `sieve recall` can rebuild it):
 
@@ -108,9 +141,8 @@ Where things live:
 
 - **Start with `sieve drill`**, not plain `claude`. The `sieve` commands launch Claude Code with each role's instructions, the skill library, the sandbox and the guard. Plain `claude` is fine for ordinary work, including work on Sieve itself.
 - **Paste sources into the drill** (papers, transcripts, notes). They're saved one file per source to the run's `inbox/`. The reader turns each into a note in your note format (for example a Capacities notes skill you installed) in `inbox/processed/`. You review them, accept the good ones with `sieve promote`, and copy them into Capacities yourself.
-- **`sieve next`** tells you the next step from what's on disk. **`sieve recall`** after closing herdr shows every run, its notes, the drill's pickup notes and the exact `sieve resume` line for each pane.
+- **`sieve next`** tells you the next step from what's on disk. **`sieve recall`** after a break shows every run, its notes, the drill's pickup notes and the exact `sieve resume` line for each agent.
 - **Only you** can run `approve`, `decide`, `promote` and `share`. They need a real keyboard, and the guard refuses them from any agent.
-- Agents never touch herdr itself: the guard blocks the `herdr` command and Sieve removes herdr's socket path from every agent's environment.
 
 ## How agents use the skill library
 
@@ -140,7 +172,7 @@ Your projects are their own git repos under `~/Projects` (`sieve new <name>`, or
 |---|---|
 | `runs install` | Create `~/.sieve` and build the skill plugin (agents are passed per session, never linked globally) |
 | `install-guards` | (sudo, once) Root-own the guard and write Claude Code managed settings |
-| `doctor` | Run the guard bypass probes and check the ledger, sandbox, skill plugin, Claude Code and herdr |
+| `doctor` | Run the guard bypass probes and check the ledger, sandbox, skill plugin, and Claude Code |
 | `new <name>` | Create a project outside Sieve: `~/Projects/<name>` as an empty git repo |
 | `context [--show]` | This project's own context file, created from a template |
 | `drill [profile]` | Talk first with the interviewer (it can write only to the run folder); detects the profile (research, ideas, client, startup, sales) or takes a hint |
@@ -163,7 +195,7 @@ Every run follows one knowledge loop: sources go into the inbox, the reader turn
 ## Safety
 
 - **Approvals you can check.** Approval covers a manifest of the plan, every agent definition and the Sieve version, recorded in a hash-chained ledger that only you write to and that is verified end to end.
-- **A guard on every tool call.** It fails closed, with a per-role allowlist of shell commands (one plain command per call) and per-role write scopes. `gh`, `curl`, `sudo`, `herdr` and `claude` are refused for agents.
+- **A guard on every tool call.** It fails closed, with a per-role allowlist of shell commands (one plain command per call) and per-role write scopes. `gh`, `curl`, `sudo` and `claude` are refused for agents.
 - **Builders push, with limits.** A builder may commit and run `git push` (or `git push [-u] origin <branch>`), `main` included, so finished work reaches GitHub without you. It may only push to the project's existing `origin`, which must be a GitHub repo; force-pushes, deletes, `--mirror`, tags and refspec tricks are refused; and builders can't change remotes, `.git/config` or git hooks. Other roles can't push. Protect `main` on GitHub (Settings, then Branches) if you want a review step there.
 - **You choose how much a builder owns.** The first `sieve drill` in a project asks you (guarded or owner) before the interviewer starts. `sieve trust` shows the level; `sieve trust owner` (typed by you) lets the builder run any command inside its sandbox, pipes, deletes and push flags included, with no prompts. Credentials, force-pushes, approvals and Sieve's own state stay off at every level. Every block says what to do instead.
 - **The OS sandbox for every role**, with no unsandboxed fallback. Only the builder's sandbox reaches `github.com`.

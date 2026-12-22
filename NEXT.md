@@ -9,7 +9,8 @@ the next pieces, roughly in order. Security items refer to `docs/design/runs-sec
 - Confirm the skill plugin loads (`--plugin-dir`): in a drill, ask which `sieve:` skills it has.
 - Confirm the sandbox blocks writes outside the project and non-registry network access.
 
-## 2. The dispatcher (`sieve run <id>`)
+## 2. The dispatcher (`sieve run <id>`), parked
+- Parked 2026-12-21: the owner dropped herdr from the plan. Kept here for reference.
 - Starts worker panes in herdr for an approved plan, hands each its task, and collects results,
   so agents work without you opening every pane. Nothing should run unattended before this
   and items 3 and 4 exist.
