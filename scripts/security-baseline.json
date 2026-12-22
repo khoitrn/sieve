@@ -1,6 +1,6 @@
 {
   ".github/CODEOWNERS": "178ec5185bbb431eed77e47b31bc20044108fc1c1d92dc7be76d4c6e89acf4de",
-  ".github/workflows/publish.yml": "99469db07c9ad669a265a2c4e551222bdbb96584b3d09c64b4725822de760644",
+  ".github/workflows/publish.yml": "c3ac52a6c5a1525521710e4c0310ef013655fdf154e4be01bfec7736a1cd4da6",
   ".github/workflows/validate.yml": "cca56e4a89811fd91938da6b1d408707e8e8527793b45f7078d3859cb56bf1a2",
   "harness/core.mjs": "615ecb7486b464bc1ad52654a89710df9417c8d4c993001ad604a60dbffcf793",
   "harness/guard.mjs": "9a3793613e9e8e196cd1dd88c2d8cd72cd3f18e351a2c9de4d74d8a5d7529d7b",
