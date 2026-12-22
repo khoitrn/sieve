@@ -6,7 +6,7 @@ Reusable instructions for coding agents. You can use them without the team or th
 
 ## Add them to a project
 
-The copy on npm (`sievekit` 0.1.0, from July) is older than this repo. To get what is here, use `npx github:khoitrn/sieve init`.
+`npx sievekit init` installs the last [release](https://github.com/khoitrn/sieve/releases). `npx github:khoitrn/sieve init` installs the newest code.
 
 Run `npx github:khoitrn/sieve init` in any repo to copy `AGENTS.md`, `sieve.index.json`, `skills/`, and `templates/`, seed `PROGRESS.md` and `HISTORY.jsonl`, and write thin pointer files (`CLAUDE.md`, `GEMINI.md`, `.cursor/rules/sieve.mdc`, `.windsurfrules`, `.github/copilot-instructions.md`).
 
