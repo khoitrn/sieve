@@ -12,7 +12,7 @@ const baselineFile = "scripts/security-baseline.json";
 const workflows = readdirSync(join(root, ".github/workflows")).sort().map((f) => `.github/workflows/${f}`);
 const protectedFiles = [
   ".github/CODEOWNERS", ...workflows,
-  "harness/core.mjs", "harness/guard.mjs", "harness/handoff.mjs", "harness/install-guards.sh",
+  "harness/core.mjs", "harness/guard.mjs", "harness/handoff.mjs", "harness/install-guards.sh", "harness/project-guard.mjs", "scripts/test-project-guard.mjs",
   "scripts/security-check.mjs", "scripts/security-scan.mjs", "scripts/test-security.mjs", "scripts/test-runs.mjs",
   "templates/team/hooks/pre-commit",
 ];

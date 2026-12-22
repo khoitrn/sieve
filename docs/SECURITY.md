@@ -28,3 +28,14 @@ require review from code owners, require the `validate-skills` check, and block 
 
 `sudo sieve install-guards` turns on `allowManagedHooksOnly` for every Claude Code session on that
 Mac, so hooks defined inside a project do not run there.
+
+To run one folder's own guard anyway, opt it in. The scripts are copied to the protected Sieve
+folder and run as managed hooks, only for sessions in that folder:
+
+    sudo sieve project-guard add ~/code/my-project --pre .claude/hooks/guard.py \
+      --stop .claude/hooks/on_stop.py --with scripts/helpers.py
+
+Read the scripts first, because they are what you are trusting. Run `add` again after they change.
+`sudo sieve project-guard remove <folder>` undoes it. Limits: a session started outside the folder
+that only reaches into it with a command is not covered, and nor is a worktree kept elsewhere.
+The block on a timeout needs Claude Code 2.1.295 or newer.

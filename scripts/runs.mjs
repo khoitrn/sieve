@@ -529,5 +529,9 @@ switch (cmd) {
     const r = spawnSync("bash", [join(HARNESS, "install-guards.sh"), process.execPath, ...args], { stdio: "inherit", env });
     process.exit(r.status ?? 1);
   }
+  case "project-guard": {
+    const r = spawnSync(process.execPath, [join(HARNESS, "project-guard.mjs"), ...args], { stdio: "inherit", env });
+    process.exit(r.status ?? 1);
+  }
   default: die(`unknown runs command: ${cmd}`);
 }
