@@ -96,7 +96,7 @@ switch (cmd) {
   case undefined:
     console.log(`sieve <command>
 
-Multi-agent runs (Claude Code in herdr; state in ~/.sieve, never in your repo):
+Multi-agent runs (Claude Code in any terminal; state in ~/.sieve, never in your repo):
 
   runs install         Create ~/.sieve (and remove agent links from older versions)
   install-guards       (sudo) Root-own the guard and write Claude Code managed settings

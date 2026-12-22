@@ -51,3 +51,4 @@
 {"ts":"2026-12-22T02:43:00Z","repo":"sieve","event":"task_done","note":"sales run profile added (find, discover, prove, close); profile test updated first, npm test green"}
 {"ts":"2026-12-22T03:02:17Z","repo":"sieve","event":"task_done","note":"README rewritten around the teams; herdr removed from it; dispatcher parked in NEXT.md"}
 {"ts":"2026-12-22T03:41:29Z","repo":"sieve","event":"task_done","note":"README shows Master plan recommending the smallest team; teams talk directly"}
+{"ts":"2026-12-22T04:02:21Z","repo":"sieve","event":"task_done","note":"README and docs/teams: one door, job board, model table; leftover herdr wording removed"}

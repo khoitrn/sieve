@@ -30,44 +30,45 @@ It handles five kinds of work and works out which one you mean from the conversa
 
 ## How the teams work
 
-You don't set up every team. You ask for one thing, and Master plan picks who is needed:
+You ask for one thing at one door. Master plan picks the smallest team that can finish it, and everyone else sleeps.
 
-```mermaid
-flowchart LR
-    You([You]) -->|"Make me a CRM list"| MP[Master plan<br/>recommends the smallest team]
-    MP ==>|starts| S[Sales]
-    S ==>|the list| You
-    MP -.-|not needed| R[Research]
-    MP -.-|not needed| T[Technical]
-    MP -.-|not needed| C[Claude Code]
-    classDef off fill:#e3e7e8,stroke:#9aa5a8,color:#6b7679
-    class R,T,C off
-```
+![You ask Master plan for a CRM list. It wakes Sales. Research, Technical and Claude Code stay asleep.](docs/teams/team.png)
 
-| You say | It picks | Not needed |
+| Who | Their job | What they never do |
 |---|---|---|
-| "What's next this week?" | No team, Master plan answers | Everyone |
-| "Make me a CRM list" | Sales, at Find | Research, Technical |
-| "Has anyone done this?" | Research | Sales, Technical |
-| "Test whether this really works" | Technical, then Claude Code | Research, Sales |
-| "Cook a new offer from these papers" | Research and Sales together | Technical, until there is something to test |
+| Master plan | Picks the team, sets the goal, decides what's next | Do the work itself |
+| Research | Finds and checks facts, papers and who else is building this | Change the plan |
+| Sales | Finds buyers, prepares calls, proof and offers | Contact a customer |
+| Technical | Writes the test, judges the raw results | Build it |
+| Claude Code | Builds and runs everything | Grade its own work |
+| You | Talk to customers, spend, sign, publish | Carry messages between teams |
 
-How it decides:
+A second team joins only if the first can't finish without it. A team you've never used is a recommendation until you say yes. When the job is done, the team stands down.
 
-1. If Master plan can answer alone, no team starts.
-2. Otherwise it picks one team, the one that makes what you asked for.
-3. A second team joins only if the first can't finish without it, and Master plan names what it will hand over.
-4. A team you already use starts at once. A team you've never used is a recommendation until you say yes.
-5. When you have the result, the team stands down.
+### One job, one card
 
-How teams work together:
+![A job card moves along a belt: ask, say it back, do it, check it, done. One more line is ticked at each stop.](docs/teams/board.png)
 
-- **They talk directly.** A team asks the one that knows, early, without going through you.
-- **They close the loop.** The receiver repeats the ask, delivers, and hears "accepted" or what is missing.
-- **They warn first.** Before changing something another team uses, they tell that team. Bad news comes first.
-- **They answer every point.** Disagreement is open, once each, with evidence. Then the owner decides.
-- **One builder.** Only Claude Code writes and runs code. Technical sets out the work and judges the raw output.
-- **Freedom inside, a person at the edge.** Contacting anyone, publishing, spending and signing wait for you.
+Teams share state on a board, one small JSON file per job, instead of passing long messages around.
+
+- **The sender sets the intent:** the goal, the finish line, the limits and a budget. The owner decides how.
+- **The owner says it back** before starting, so a misunderstanding shows up early.
+- **Someone else checks it** before it's done: a script if one can decide, otherwise a member who didn't do the work.
+- **Little work in progress.** Finish before you start.
+
+[`docs/teams/board.py`](docs/teams/board.py) makes, lists and checks the cards. To use it, copy it into `shared/board/` in your project and run `python3 shared/board/board.py`.
+
+### Small brain first
+
+| Job | Claude model |
+|---|---|
+| Find and sort | Haiku |
+| Clear task | Sonnet |
+| Build across files | Opus |
+| Plan, check, safety | Opus, thinking harder |
+| Truly stuck | Fable |
+
+Two failures move a job up a step. Three clean results mean trying the step below. [`docs/teams/models.md`](docs/teams/models.md) has the criteria and the matching picks for Codex and Antigravity. The run commands below still use the model set in each role's file.
 
 The planning chats are set up in a Claude project and their prompts are not in this repo. The matching roles here are:
 
@@ -284,6 +285,7 @@ The optional [sieve-dashboard](https://github.com/khoitrn/sieve-dashboard) shows
 - `skills/<category>/<name>/SKILL.md`: the skill library, used by run agents and by `init`.
 - `AGENTS.md`, `sieve.index.json`, `templates/`: the protocol and catalog for single-project mode, plus note, context and design templates.
 - `bin/cli.js`: the `sieve` / `npx sievekit` entry point; `scripts/*.mjs`: one script per skill-library command.
+- `docs/teams/`: the job board script, the model table and the diagrams.
 - `docs/design/`: design and security notes. `PROGRESS.md`, `HISTORY.jsonl`: continuity log.
 
 ## Creating a skill

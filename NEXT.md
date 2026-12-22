@@ -1,6 +1,6 @@
 # What is next for Sieve
 
-Sieve works today for supervised runs: you open each agent pane in herdr yourself. These are
+Sieve works today for supervised runs: you open a terminal for each agent yourself. These are
 the next pieces, roughly in order. Security items refer to `docs/design/runs-security.md`.
 
 ## 1. Prove it on real machines
@@ -10,9 +10,9 @@ the next pieces, roughly in order. Security items refer to `docs/design/runs-sec
 - Confirm the sandbox blocks writes outside the project and non-registry network access.
 
 ## 2. The dispatcher (`sieve run <id>`), parked
-- Parked 2026-12-21: the owner dropped herdr from the plan. Kept here for reference.
-- Starts worker panes in herdr for an approved plan, hands each its task, and collects results,
-  so agents work without you opening every pane. Nothing should run unattended before this
+- Parked 2026-12-21: it was designed around the herdr terminal, which the owner dropped. It needs a new design.
+- Starts workers for an approved plan, hands each its task, and collects results,
+  so agents work without you opening every terminal. Nothing should run unattended before this
   and items 3 and 4 exist.
 
 ## 3. Stronger boundaries for unattended runs
