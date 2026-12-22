@@ -8,6 +8,7 @@ Inception layer, merged to `main`. The skill library is rebuilt to a strict stan
 
 ## Last completed
 
+- Docs restructure (2026-12-22): streamlined `README.md` into a concise landing page linking to `docs/README.md`, consolidating the vendor-neutral team docs (`sieve team`, `sieve board`, `sales` profile, `docs/teams/*.png`), SVG architecture figures (`docs/figures/*.svg`), run commands, and standalone skill library reference.
 - Teams (2026-12-21): `sieve team` adds a vendor-neutral team to any project: rules, roles, job board, model table and handoff note, from `templates/team/`. `sieve board` runs the project's own board script. Tested in a plain terminal; no AI tool has run a full job this way yet.
 - Sales run profile (`harness/profiles/sales.md`): find, discover, prove and close. Agents prepare, the user contacts, prices and signs. Find shares evidence, needs and matches tables with research.
 - Deterministic-first planning (intro copy deployed to sieve.khoitrn.com 2026-12-08): new `deterministic-first` skill (seven-rung ladder, Guarantees table); writing-plans, grill-me, design-doc template, AGENTS.md ("Corrections become checks"), interviewer and builder wired to it; tests enforce all of it.

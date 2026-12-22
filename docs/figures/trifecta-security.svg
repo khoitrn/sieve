@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 480" width="1100" height="480" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8"/>
+    </marker>
+  </defs>
+
+  <rect width="1100" height="480" rx="16" fill="#0f172a"/>
+  <rect x="1" y="1" width="1098" height="478" rx="15" fill="none" stroke="#1e293b" stroke-width="2"/>
+
+  <text x="36" y="42" fill="#f8fafc" font-size="20" font-weight="700">Figure 2: Security Boundaries — The Trifecta Split</text>
+  <text x="36" y="65" fill="#94a3b8" font-size="13">No single agent can read untrusted input, access private context, and execute/push code at the same time.</text>
+
+  <!-- Zone 1: Untrusted Input -->
+  <rect x="36" y="92" width="310" height="270" rx="12" fill="#1e1b2e" stroke="#fb7185" stroke-width="2"/>
+  <text x="56" y="122" fill="#fda4af" font-size="15" font-weight="700">1. Untrusted Input Zone</text>
+  <text x="56" y="142" fill="#94a3b8" font-size="11.5">Quarantined from library &amp; personal context</text>
+
+  <rect x="56" y="160" width="270" height="72" rx="8" fill="#0f172a" stroke="#fb7185" stroke-width="1"/>
+  <text x="72" y="184" fill="#f8fafc" font-size="13" font-weight="700">researcher</text>
+  <text x="72" y="203" fill="#cbd5e1" font-size="11.5">WebSearch + WebFetch → writes inbox/</text>
+  <text x="72" y="220" fill="#fda4af" font-size="11">Blocked: ~/.sieve/library, CONTEXT.md</text>
+
+  <rect x="56" y="246" width="270" height="72" rx="8" fill="#0f172a" stroke="#fb7185" stroke-width="1"/>
+  <text x="72" y="270" fill="#f8fafc" font-size="13" font-weight="700">reader</text>
+  <text x="72" y="289" fill="#cbd5e1" font-size="11.5">inbox/ → inbox/processed/ (trust: untrusted)</text>
+  <text x="72" y="306" fill="#fda4af" font-size="11">Blocked: web, shell, library, CONTEXT.md</text>
+
+  <text x="56" y="346" fill="#fda4af" font-size="11" font-weight="600">✗ Cannot promote, approve, or push code</text>
+
+  <!-- Zone 2: Private Brain -->
+  <rect x="394" y="92" width="312" height="270" rx="12" fill="#172554" stroke="#60a5fa" stroke-width="2"/>
+  <text x="414" y="122" fill="#93c5fd" font-size="15" font-weight="700">2. Private Brain Zone</text>
+  <text x="414" y="142" fill="#94a3b8" font-size="11.5">Reads promoted notes &amp; project context</text>
+
+  <rect x="414" y="160" width="272" height="60" rx="8" fill="#0f172a" stroke="#60a5fa" stroke-width="1"/>
+  <text x="430" y="182" fill="#f8fafc" font-size="13" font-weight="700">interviewer (drill)</text>
+  <text x="430" y="201" fill="#cbd5e1" font-size="11">Reads CONTEXT.md · writes SPEC &amp; PLAN</text>
+
+  <rect x="414" y="232" width="272" height="60" rx="8" fill="#0f172a" stroke="#60a5fa" stroke-width="1"/>
+  <text x="430" y="254" fill="#f8fafc" font-size="13" font-weight="700">synthesizer</text>
+  <text x="430" y="273" fill="#cbd5e1" font-size="11">No web · reads reviewed library only</text>
+
+  <rect x="414" y="304" width="272" height="44" rx="8" fill="#0f172a" stroke="#60a5fa" stroke-width="1"/>
+  <text x="430" y="330" fill="#f8fafc" font-size="12.5" font-weight="700">lead</text>
+  <text x="472" y="330" fill="#cbd5e1" font-size="11">Tracks approved tasks (never edits code)</text>
+
+  <!-- Zone 3: Sandboxed Code -->
+  <rect x="754" y="92" width="310" height="270" rx="12" fill="#064e3b" stroke="#34d399" stroke-width="2"/>
+  <text x="774" y="122" fill="#6ee7b7" font-size="15" font-weight="700">3. Sandboxed Code Zone</text>
+  <text x="774" y="142" fill="#a7f3d0" font-size="11.5">OS Sandbox + PreToolUse Guard</text>
+
+  <rect x="774" y="160" width="270" height="76" rx="8" fill="#0f172a" stroke="#34d399" stroke-width="1"/>
+  <text x="790" y="184" fill="#f8fafc" font-size="13" font-weight="700">builder</text>
+  <text x="790" y="203" fill="#cbd5e1" font-size="11">Writes project repo only · TDD</text>
+  <text x="790" y="220" fill="#6ee7b7" font-size="10.5">GitHub origin push only (no force/hooks)</text>
+
+  <rect x="774" y="248" width="270" height="54" rx="8" fill="#0f172a" stroke="#34d399" stroke-width="1"/>
+  <text x="790" y="270" fill="#f8fafc" font-size="13" font-weight="700">verifier</text>
+  <text x="790" y="288" fill="#cbd5e1" font-size="11">Fresh context · checks SPEC with evidence</text>
+
+  <rect x="774" y="314" width="270" height="36" rx="8" fill="#0f172a" stroke="#34d399" stroke-width="1"/>
+  <text x="790" y="336" fill="#f8fafc" font-size="12" font-weight="700">scanner</text>
+  <text x="854" y="336" fill="#cbd5e1" font-size="11">Read-only triage &amp; summaries</text>
+
+  <!-- Arrows between zones through Human Gate -->
+  <line x1="346" y1="227" x2="388" y2="227" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="706" y1="227" x2="748" y2="227" stroke="#94a3b8" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Human Gate Bar -->
+  <rect x="36" y="384" width="1028" height="72" rx="12" fill="#451a03" stroke="#f59e0b" stroke-width="2"/>
+  <text x="56" y="410" fill="#fcd34d" font-size="14" font-weight="700">HUMAN-ONLY GATES (Refused from any agent — requires real terminal)</text>
+  <text x="56" y="435" fill="#fffbeb" font-size="12.5" font-family="ui-monospace, monospace">
+    sieve promote (untrusted → library)  ·  sieve approve (freeze → build)  ·  sieve decide (ledger)  ·  sieve share (private repo)  ·  sieve trust (guarded|owner)
+  </text>
+</svg>
