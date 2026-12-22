@@ -3,6 +3,7 @@
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
+import { existsSync } from "node:fs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = join(__dirname, "..");
@@ -40,6 +41,22 @@ switch (cmd) {
     const scriptArgs = rest.filter((a) => a !== "--all" && a !== "--offline");
     run(skipOnboard ? "scripts/init.mjs" : "scripts/onboard.mjs", scriptArgs);
     break;
+  }
+
+  case "team":
+    // Put the vendor-neutral team (rules, roles, job board, handoff) into a project.
+    run("scripts/team.mjs", rest);
+    break;
+
+  case "board": {
+    // The project's own copy, so the board also works where Sieve isn't installed.
+    const board = join(process.cwd(), "team", "board.mjs");
+    if (!existsSync(board)) {
+      console.error("no team/board.mjs here. Run `sieve team` in this folder first.");
+      process.exit(1);
+    }
+    const r = spawnSync("node", [board, ...rest], { stdio: "inherit" });
+    process.exit(r.status ?? 1);
   }
 
   case "check":
@@ -95,6 +112,11 @@ switch (cmd) {
   case "--help":
   case undefined:
     console.log(`sieve <command>
+
+Team for any AI tool or a plain terminal (files live in your project):
+
+  team [dir]           Add the team rules, roles, job board and handoff note; keeps your own files
+  board [...]          Show the job board; also: new, set, brief <job>, check
 
 Multi-agent runs (Claude Code in any terminal; state in ~/.sieve, never in your repo):
 

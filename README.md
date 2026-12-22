@@ -2,7 +2,7 @@
 
 Sieve is a personal multi-agent system. You tell one agent what you want, and it recommends the smallest team that can finish the job. Everyone else stays off, and nobody grades their own work.
 
-It has two halves. **Planning chats** in a Claude project decide, research, sell and judge. **This repo** is the hands-on half: roles, skills, run profiles and safety guards for [Claude Code](https://code.claude.com) on your own machine.
+It has two layers. **The team** is plain files and one script, so it works in any AI coding tool or a bare terminal. **Supervised runs** add sandboxing, approvals and guards on top, and need [Claude Code](https://code.claude.com).
 
 It handles five kinds of work and works out which one you mean from the conversation: deep research, new ideas, client builds, startup ideas and sales. They can mix.
 
@@ -11,13 +11,14 @@ It handles five kinds of work and works out which one you mean from the conversa
 ![node](https://img.shields.io/badge/node-%3E%3D18-green)
 ![license](https://img.shields.io/badge/license-MIT-blue)
 
-**Status.** Alpha, supervised use only. The planning chats pass work to each other. On your machine you still start each Claude Code agent yourself, so don't leave runs unattended.
+**Status.** Alpha, supervised use only. You still start each agent yourself, so don't leave runs unattended.
 
 ## Contents
 
+- [Use it anywhere](#use-it-anywhere)
 - [How the teams work](#how-the-teams-work)
 - [The sales team](#the-sales-team)
-- [Quick start](#quick-start)
+- [Quick start: supervised runs in Claude Code](#quick-start-supervised-runs-in-claude-code)
 - [How a run works](#how-a-run-works)
 - [How agents use the skill library](#how-agents-use-the-skill-library)
 - [Projects stay separate](#projects-stay-separate)
@@ -28,11 +29,42 @@ It handles five kinds of work and works out which one you mean from the conversa
 - [Creating a skill](#creating-a-skill)
 - [Related projects](#related-projects)
 
+## Use it anywhere
+
+You need Node 18 or newer. In any project folder, new or old:
+
+```sh
+npx github:khoitrn/sieve team     # adds the team; keeps the files you already have
+node team/board.mjs               # see open jobs, in any terminal
+```
+
+Then open the folder in your AI tool and ask for one thing. What it adds:
+
+| File | What it is |
+|---|---|
+| `AGENTS.md` | The one entry point. `CLAUDE.md` and `GEMINI.md` only point to it |
+| `team/START.md`, `team/roles/` | The rules, and one short file per role. Add a file to add a role |
+| `team/board.mjs`, `team/jobs/` | The job board: one script with no packages, one small file per job |
+| `team/models.md` | Which model for which job. The only file that names vendors |
+| `HANDOFF.md` | Where the work stands, so another person or AI can take over |
+
+No tool that reads `AGENTS.md`? `node team/board.mjs brief T-1` prints the rules, the role and the job as one text to paste into any AI.
+
+**What isn't the same everywhere**
+
+| In Claude Code runs | Everywhere else |
+|---|---|
+| Hooks block a forbidden command before it runs | The rules ask, and `git config core.hooksPath team/hooks` checks the board at each commit |
+| Each role gets its own sandbox and tools | Use your tool's own sandbox and permission settings |
+| Approvals go in a ledger that only you write to | Protect `main` on GitHub so a person approves |
+
+**What has been tested.** The setup, the board and the brief are tested in a plain terminal, in a new folder and in an existing project. That [Codex](https://learn.chatgpt.com/docs/agent-configuration/agents-md) and [Antigravity](https://antigravity.google/docs/customization-discovery/) read `AGENTS.md` comes from their docs. No AI tool has run a full job this way yet. For Copilot, Cursor and Windsurf, `sieve bridge` writes pointer files, but it replaces ones you already have.
+
 ## How the teams work
 
 You ask for one thing at one door. Master plan picks the smallest team that can finish it, and everyone else sleeps.
 
-![You ask Master plan for a CRM list. It wakes Sales. Research, Technical and Claude Code stay asleep.](docs/teams/team.png)
+![You ask Master plan for a CRM list. It wakes Sales. Research, Technical and Builder stay asleep.](docs/teams/team.png)
 
 | Who | Their job | What they never do |
 |---|---|---|
@@ -40,7 +72,7 @@ You ask for one thing at one door. Master plan picks the smallest team that can 
 | Research | Finds and checks facts, papers and who else is building this | Change the plan |
 | Sales | Finds buyers, prepares calls, proof and offers | Contact a customer |
 | Technical | Writes the test, judges the raw results | Build it |
-| Claude Code | Builds and runs everything | Grade its own work |
+| Builder | Writes and runs the code | Grade its own work |
 | You | Talk to customers, spend, sign, publish | Carry messages between teams |
 
 A second team joins only if the first can't finish without it. A team you've never used is a recommendation until you say yes. When the job is done, the team stands down.
@@ -56,28 +88,34 @@ Teams share state on a board, one small JSON file per job, instead of passing lo
 - **Someone else checks it** before it's done: a script if one can decide, otherwise a member who didn't do the work.
 - **Little work in progress.** Finish before you start.
 
-[`docs/teams/board.py`](docs/teams/board.py) makes, lists and checks the cards. To use it, copy it into `shared/board/` in your project and run `python3 shared/board/board.py`.
+```sh
+node team/board.mjs new "Find 20 buyers" sales "20 rows with links" "no contact" "1 hour"
+node team/board.mjs set T-1 status=working readback="20 buyers, each with a link"
+node team/board.mjs set T-1 status=done key_findings+="verified: 19 found" checked_by=skeptic
+```
+
+The script refuses a change that breaks a rule, and says what to fix.
 
 ### Small brain first
 
-| Job | Claude model |
+| Job | What it needs |
 |---|---|
-| Find and sort | Haiku |
-| Clear task | Sonnet |
-| Build across files | Opus |
-| Plan, check, safety | Opus, thinking harder |
-| Truly stuck | Fable |
+| Find and sort | Speed and low cost |
+| Clear task | Steady work with a clear scope |
+| Build across files | Good judgment over many steps |
+| Plan, check, safety | The fewest mistakes |
+| Truly stuck | The deepest thinking, once |
 
-Two failures move a job up a step. Three clean results mean trying the step below. [`docs/teams/models.md`](docs/teams/models.md) has the criteria and the matching picks for Codex and Antigravity. The run commands below still use the model set in each role's file.
+Two failures move a job up a step. Three clean results mean trying the step below. [`team/models.md`](templates/team/models.md) has the criteria and the picks for Claude, Codex and Antigravity. The Claude Code runs below use the model set in each role's own file.
 
-The planning chats are set up in a Claude project and their prompts are not in this repo. The matching roles here are:
+In supervised Claude Code runs, the same jobs are split into finer roles:
 
-| Planning chat | Roles in this repo |
+| Team | Run roles |
 |---|---|
 | Master plan | interviewer (the drill), lead |
 | Research | researcher, reader, synthesizer |
 | Technical | verifier |
-| Claude Code | builder, scanner |
+| Builder | builder, scanner |
 | Sales | the `sales` profile, which reuses the roles above |
 
 ## The sales team
@@ -93,7 +131,7 @@ The sales profile covers the first four stages. Agents prepare everything; you r
 
 Find is shared with research. Papers fill an evidence table, buyers and standards fill a needs table, and a match between the two can become a new offer. Details: `harness/profiles/sales.md`.
 
-## Quick start
+## Quick start: supervised runs in Claude Code
 
 You need macOS, Node 18+, git and [Claude Code](https://code.claude.com). On Linux the run commands work, but `install-guards` only knows macOS paths so far, so runs there go without the root-owned guard; Windows is not supported. What is planned next: `NEXT.md`.
 
@@ -285,7 +323,7 @@ The optional [sieve-dashboard](https://github.com/khoitrn/sieve-dashboard) shows
 - `skills/<category>/<name>/SKILL.md`: the skill library, used by run agents and by `init`.
 - `AGENTS.md`, `sieve.index.json`, `templates/`: the protocol and catalog for single-project mode, plus note, context and design templates.
 - `bin/cli.js`: the `sieve` / `npx sievekit` entry point; `scripts/*.mjs`: one script per skill-library command.
-- `docs/teams/`: the job board script, the model table and the diagrams.
+- `templates/team/`: what `sieve team` puts in a project; `scripts/test-team.mjs` tests it. `docs/teams/`: the diagrams.
 - `docs/design/`: design and security notes. `PROGRESS.md`, `HISTORY.jsonl`: continuity log.
 
 ## Creating a skill

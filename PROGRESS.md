@@ -8,7 +8,7 @@ Inception layer, merged to `main`. The skill library is rebuilt to a strict stan
 
 ## Last completed
 
-- Teams (2026-12-21): README and `docs/teams/` describe one door, the smallest team, the job board (`board.py`, with tests) and the model table for Claude, Codex and Antigravity.
+- Teams (2026-12-21): `sieve team` adds a vendor-neutral team to any project: rules, roles, job board, model table and handoff note, from `templates/team/`. `sieve board` runs the project's own board script. Tested in a plain terminal; no AI tool has run a full job this way yet.
 - Sales run profile (`harness/profiles/sales.md`): find, discover, prove and close. Agents prepare, the user contacts, prices and signs. Find shares evidence, needs and matches tables with research.
 - Deterministic-first planning (intro copy deployed to sieve.khoitrn.com 2026-12-08): new `deterministic-first` skill (seven-rung ladder, Guarantees table); writing-plans, grill-me, design-doc template, AGENTS.md ("Corrections become checks"), interviewer and builder wired to it; tests enforce all of it.
 - Strict skill standard (`validate --strict`, `templates/skill.md`, tests in `scripts/test-skill-standard.mjs`). The nine existing skills rewritten to it (v2.0.0); nine new ones added (18 total, seven pillars, new `research` pillar). `triggers` renamed `trigger-phrases`; person-only skills use `disable-model-invocation: true`.
@@ -80,3 +80,4 @@ Inception layer, merged to `main`. The skill library is rebuilt to a strict stan
 - 2026-12-21: owner dropped herdr from the plan. README now leads with the teams (Master plan, Research, Sales, Technical, Claude Code as only builder); the dispatcher in NEXT.md is parked. herdr code paths and guard rules are unchanged.
 - 2026-12-21: owner found the team diagram read as if every team gets onboarded. README now shows Master plan recommending the smallest team, with the rest off, and adds rules for teams talking directly. Agents and guard are unchanged.
 - 2026-12-21: owner asked for a lean organization: teams share a job board instead of long messages, each job is read back and checked by someone else, and the job decides the model. The board script lives in `docs/teams/`; run commands don't use it yet. Leftover herdr wording removed from the package text, help and roadmap; the guard still protects herdr's settings.
+- 2026-12-21: owner asked for Sieve to be vendor neutral and portable. The team layer is now plain files plus one Node script with no packages; vendor names live only in `team/models.md` (a test enforces it). Supervised runs stay Claude Code only, because hooks and per-role sandboxes have no common standard. The Python board was replaced by the Node one, so there is a single board.

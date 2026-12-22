@@ -1,0 +1,3 @@
+#!/bin/sh
+# Turn on with: git config core.hooksPath team/hooks
+exec node "$(git rev-parse --show-toplevel)/team/board.mjs" check

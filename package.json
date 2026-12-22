@@ -1,7 +1,7 @@
 {
   "name": "sievekit",
   "version": "0.1.0",
-  "description": "Personal multi-agent system for Claude Code: one door, the smallest team, drill, approved plans, role-scoped agents, recall from disk. Also ships a portable skill library.",
+  "description": "Personal multi-agent system for any AI coding tool or a plain terminal: one door, the smallest team, a job board. For Claude Code: drill, approved plans, role-scoped agents, recall from disk. Also ships a portable skill library.",
   "type": "module",
   "bin": {
     "sieve": "bin/cli.js"
@@ -22,9 +22,9 @@
   "scripts": {
     "validate": "node scripts/validate-skill.mjs --all",
     "init": "node scripts/init.mjs",
-    "test": "node scripts/test-cli.mjs && node scripts/test-skill-standard.mjs && node scripts/test-runs.mjs && node scripts/system-manifest.mjs --check",
+    "test": "node scripts/test-cli.mjs && node scripts/test-skill-standard.mjs && node scripts/test-team.mjs && node scripts/test-runs.mjs && node scripts/system-manifest.mjs --check",
     "manifest": "node scripts/system-manifest.mjs",
-    "prepublishOnly": "node scripts/test-cli.mjs && node scripts/test-runs.mjs"
+    "prepublishOnly": "node scripts/test-cli.mjs && node scripts/test-team.mjs && node scripts/test-runs.mjs"
   },
   "keywords": [
     "multi-agent",
