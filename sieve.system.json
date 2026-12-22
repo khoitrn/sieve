@@ -166,6 +166,12 @@
       "file": "harness/profiles/research.md"
     },
     {
+      "name": "sales",
+      "title": "sales",
+      "summary": "For taking a company from unknown to a signed scope. Agents prepare; the user talks to people.",
+      "file": "harness/profiles/sales.md"
+    },
+    {
       "name": "startup",
       "title": "startup",
       "summary": "For nurturing the user's own startup idea across many sessions.",

@@ -4,7 +4,7 @@ Sieve is a personal multi-agent system for Claude Code, run inside the [herdr](h
 
 You talk an idea through with a planning agent first. It freezes a plan, you approve it, and worker agents (reader, researcher, synthesizer, builder, verifier) each work in their own herdr pane, following Sieve's skills: grill-me for planning, test-first for building, verification before anything is called done. Everything they produce is a file under `~/.sieve`, so you can close herdr, come back days later and pick up where you stopped.
 
-It's built for four kinds of work and works out which one you mean from the conversation: deep research, new ideas, client builds and startup ideas. They can mix.
+It's built for five kinds of work and works out which one you mean from the conversation: deep research, new ideas, client builds, startup ideas and sales. They can mix.
 
 ![npm version](https://img.shields.io/npm/v/sievekit)
 ![status](https://img.shields.io/badge/status-alpha-orange)
@@ -143,7 +143,7 @@ Your projects are their own git repos under `~/Projects` (`sieve new <name>`, or
 | `doctor` | Run the guard bypass probes and check the ledger, sandbox, skill plugin, Claude Code and herdr |
 | `new <name>` | Create a project outside Sieve: `~/Projects/<name>` as an empty git repo |
 | `context [--show]` | This project's own context file, created from a template |
-| `drill [profile]` | Talk first with the interviewer (it can write only to the run folder); detects the profile (research, ideas, client, startup) or takes a hint |
+| `drill [profile]` | Talk first with the interviewer (it can write only to the run folder); detects the profile (research, ideas, client, startup, sales) or takes a hint |
 | `next` | What the run should do next: collect, note, promote, synthesize, suggest or decide |
 | `agent <role>` | Open a worker (reader, researcher, synthesizer, builder, verifier, lead, scanner) |
 | `promote <note> <collection>` | (you only) Move a reviewed note into the library |
@@ -226,7 +226,7 @@ The optional [sieve-dashboard](https://github.com/khoitrn/sieve-dashboard) shows
 
 - `harness/`: the multi-agent layer
   - `agents/`: one file per role
-  - `profiles/`: research, ideas, client, startup
+  - `profiles/`: research, ideas, client, startup, sales
   - `LOOP.md`, `PLATFORM.md`: the knowledge loop and platform rules every agent gets
   - `guard.mjs`: the PreToolUse guard
   - `core.mjs`: ledger, manifest, project identity

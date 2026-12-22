@@ -8,6 +8,7 @@ Inception layer, merged to `main`. The skill library is rebuilt to a strict stan
 
 ## Last completed
 
+- Sales run profile (`harness/profiles/sales.md`): find, discover, prove and close. Agents prepare, the user contacts, prices and signs. Find shares evidence, needs and matches tables with research.
 - Deterministic-first planning (intro copy deployed to sieve.khoitrn.com 2026-12-08): new `deterministic-first` skill (seven-rung ladder, Guarantees table); writing-plans, grill-me, design-doc template, AGENTS.md ("Corrections become checks"), interviewer and builder wired to it; tests enforce all of it.
 - Strict skill standard (`validate --strict`, `templates/skill.md`, tests in `scripts/test-skill-standard.mjs`). The nine existing skills rewritten to it (v2.0.0); nine new ones added (18 total, seven pillars, new `research` pillar). `triggers` renamed `trigger-phrases`; person-only skills use `disable-model-invocation: true`.
 - Every role wired to its skills with the Skill tool; tests enforce it. `sieve bridge` mirrors skills to `.agents/skills/` for Devin, Codex and others, never overwriting a folder Sieve did not make.
@@ -74,3 +75,4 @@ Inception layer, merged to `main`. The skill library is rebuilt to a strict stan
 - 2026-12-08: researched coding-agent pain points (docs/research/pain-points-2026-12.md); nine feature candidates ranked, top three test-tamper check, budget enforcement, `sieve eval`. Positioning: Sieve is the layer above any harness (dsh included), not a competitor. Nothing built yet; owner picks.
 - 2026-12-08: guard is less strict and explains itself: every block prints `Instead: ...`; plain sessions may mention ~/.claude in shell commands; per-project builder trust levels (`sieve trust guarded|owner`, person-only, in the ledger). Owner drops the allowlist, keeps the floor (credentials, force-push, approvals, sudo, Sieve state); the sandbox is the wall. Owner asked for full ownership including pushing main. The root-installed guard copy needs `sudo sieve install-guards` to pick this up.
 - 2026-12-08: the first `sieve drill` in a project asks the builder trust level in the person's terminal and records it; later drills only show it; no terminal or a broken ledger means guarded. Agents may read `sieve trust`; the interviewer states the level at the human-checkpoint field.
+- 2026-12-21: owner asked for a sales team focused on find, discover, prove and close, sharing find with research. Added as a fifth profile reusing the existing roles, not new agents; no outreach by agents.

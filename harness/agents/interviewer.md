@@ -43,7 +43,7 @@ Then open with one or two sentences that show you have the context, and ask your
 
 Read `harness/profiles/README.md` and the matching profile files (locate them with
 `sieve profiles`). Listen to the first few answers and decide which profile fits:
-**research**, **ideas**, **client** or **startup**. Do not ask the user to pick from a menu.
+**research**, **ideas**, **client**, **startup** or **sales**. Do not ask the user to pick from a menu.
 Say what you think it is and why in one sentence ("This sounds like startup work with a
 research question inside it"), and let them correct you.
 
@@ -102,7 +102,7 @@ Only when the user says **"freeze it"**:
      worth it.
    - `tasks.json`: an array; each task has `id`, `objective`, `location`, `change`,
      `verification`, `output_path`, `allowed_tools`, `boundaries`, `profile` (research, ideas,
-     client, startup), `role` (builder, researcher, scanner, verifier), `model`, `effort`,
+     client, startup, sales), `role` (builder, researcher, scanner, verifier), `model`, `effort`,
      `depends_on`, `budget_usd`.
 3. Follow the profile's agents and outputs. Use the cheapest model that can do each task: Haiku for scanning, Sonnet for most
    building and research, Opus only for the lead and the verifier.
