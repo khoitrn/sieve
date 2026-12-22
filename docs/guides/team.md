@@ -2,7 +2,7 @@
 
 Plain files and one Node script. This is the easiest way to start, and it needs no macOS or Claude Code.
 
-[All docs](README.md)
+[All docs](../README.md)
 
 ## Set it up
 
@@ -41,7 +41,7 @@ To check the board at every commit, run `git config core.hooksPath team/hooks` i
 
 You ask for one thing at one door. Master plan picks the smallest team that can finish it, and everyone else sleeps.
 
-![You ask Master plan for a CRM list. It wakes Sales. Research, Technical and Builder stay asleep.](teams/team.png)
+![You ask Master plan for a CRM list. It wakes Sales. Research, Technical and Builder stay asleep.](../images/smallest-team.png)
 
 | Who | Their job | What they never do |
 |---|---|---|
@@ -56,7 +56,7 @@ A second team joins only if the first can't finish without it. A team you've nev
 
 ## One job, one card
 
-![A job card moves along a belt: ask, say it back, do it, check it, done. One more line is ticked at each stop.](teams/board.png)
+![A job card moves along a belt: ask, say it back, do it, check it, done. One more line is ticked at each stop.](../images/job-card.png)
 
 Teams share state on a board, one small JSON file per job, instead of passing long messages around.
 
@@ -87,7 +87,7 @@ Write what you finished, what is half done and the next step in `HANDOFF.md`, th
 | Plan, check, safety | The fewest mistakes |
 | Truly stuck | The deepest thinking, once |
 
-Two failures move a job up a step. Three clean results mean trying the step below. [`templates/team/models.md`](../templates/team/models.md) has the criteria and the picks for Claude, Codex, and Antigravity. Supervised Claude Code runs use the model set in each role's own file.
+Two failures move a job up a step. Three clean results mean trying the step below. [`templates/team/models.md`](../../templates/team/models.md) has the criteria and the picks for Claude, Codex, and Antigravity. Supervised Claude Code runs use the model set in each role's own file.
 
 | Team | Supervised run roles |
 |---|---|
@@ -108,4 +108,4 @@ The `sales` profile covers the first four stages. Agents prepare everything; you
 | Prove | A one-pager and sample report built from verified results | the buyer agrees what a passed test would show them |
 | Close | Scope, price, and follow-ups, as drafts | you have a signed scope |
 
-Find is shared with research. Papers fill an evidence table, buyers and standards fill a needs table, and a match between the two can become a new offer. Details: [`harness/profiles/sales.md`](../harness/profiles/sales.md).
+Find is shared with research. Papers fill an evidence table, buyers and standards fill a needs table, and a match between the two can become a new offer. Details: [`harness/profiles/sales.md`](../../harness/profiles/sales.md).

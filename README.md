@@ -1,46 +1,74 @@
 # Sieve
 
-A vendor-neutral multi-agent system that starts with the smallest team needed for the job.
+### Your AI says "done". Sieve asks who checked.
 
-[Docs](docs/README.md) · [What works](docs/status.md) · [Security](docs/SECURITY.md) · [Roadmap](NEXT.md)
+A small team for your coding agent: one request, the fewest roles that can finish it, and a job board
+that will not close a job nobody checked. Plain files and one script, for any AI tool or a bare terminal.
 
-![npm version](https://img.shields.io/npm/v/sievekit)
+[![validate](https://github.com/khoitrn/sieve/actions/workflows/validate.yml/badge.svg)](https://github.com/khoitrn/sieve/actions/workflows/validate.yml)
 ![status](https://img.shields.io/badge/status-alpha-orange)
 ![node](https://img.shields.io/badge/node-%3E%3D18-green)
+![dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)
 ![license](https://img.shields.io/badge/license-MIT-blue)
 
-Ask one agent for what you want. It recommends the smallest team that can finish the work, keeps the rest off, and makes sure nobody grades their own work.
+[Website](https://sieve.khoitrn.com) · [Docs](docs/README.md) · [What works](docs/reference/status.md) · [Roadmap](docs/roadmap.md) · [Security](.github/SECURITY.md)
 
-Two layers share the same model: **the team** is plain files and a single Node script that works in any AI coding tool or bare terminal; **supervised runs** add OS sandboxing, approvals, and guards on top using [Claude Code](https://code.claude.com). It supports five kinds of work: research, ideas, client builds, startup ideas, and sales.
+![You ask Master plan for a list. It wakes one team and the others stay asleep.](docs/images/smallest-team.png)
 
-> **Status:** Alpha, supervised use only. You still start each agent yourself. [What is and isn't tested](docs/status.md).
-
-## Highlights
-
-- **Vendor-neutral teams.** `sieve team` drops plain rules, roles, and a zero-dependency job board into any repo. Only `team/models.md` names model vendors.
-- **Smallest team first.** Master plan wakes only the roles a request needs. A second team joins only when the first cannot finish without it.
-- **Job board instead of chatter.** One small JSON card per job (`node team/board.mjs`). Each job is read back before starting and checked by someone else before closing.
-- **Enforced gates for runs.** Supervised Claude Code runs add a macOS sandbox, a fail-closed PreToolUse guard, scoped GitHub pushes for builders, and a hash-chained approval ledger.
-- **State on disk.** Jobs and notes are files (`team/jobs/`, `HANDOFF.md`, `~/.sieve/`), so another person or AI can read where you stopped.
-
-## Try it (Node 18+)
+## Try it in 30 seconds
 
 ```sh
 cd your-project
 npx github:khoitrn/sieve team     # adds team/, AGENTS.md and HANDOFF.md; keeps your files
-node team/board.mjs               # see open jobs
 ```
 
-Then open the folder in your AI tool and ask for one thing.
+Open the folder in your AI tool and ask for one thing. Jobs land on a board you can read anywhere.
+The board refuses a shortcut:
 
-## Choose your path
+```console
+$ node team/board.mjs new "Find 20 buyers" sales "20 rows with links" "no contact" "1 hour"
+saved T-1
+$ node team/board.mjs set T-1 status=done
+repeat the goal and done_when in readback before you start
+done needs key_findings
+someone or something other than the owner must check it (checked_by)
+```
 
-| You want to | Read |
+## Why Sieve
+
+| A plain agent session | With Sieve |
 |---|---|
-| Set up the team, and learn how it works | [Use the team](docs/team.md) |
-| Add sandboxing and approvals (macOS, Claude Code) | [Supervised runs](docs/supervised-runs.md) |
-| Use only the skills | [Skill library](docs/skills.md) |
+| One agent plans, builds and approves itself | Each job is checked by a script or someone who did not do it |
+| Every request gets the same big setup | The smallest team that can finish it |
+| Context dies with the chat | Jobs and handoff notes are files in your repo |
+| Rules live in one vendor's memory | Plain Markdown that any tool can read |
 
-## Contributing and license
+## Three ways in
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). MIT, see [LICENSE](LICENSE).
+| You want to | Start here | Needs |
+|---|---|---|
+| Run a small team | [Use the team](docs/guides/team.md) | Node 18+ |
+| Add a sandbox, a guard and your sign-off | [Supervised runs](docs/guides/supervised-runs.md) | macOS, Claude Code |
+| Borrow the skills only | [Skill library](docs/guides/skills.md) | Node 18+ |
+
+## What is in the box
+
+```text
+templates/team/   the team: rules, roles, job board, handoff note
+harness/          supervised runs: agents, guard, ledger, profiles
+skills/           reusable instructions, grouped by purpose
+scripts/  bin/    the sieve command and its tests
+docs/             guides, reference, design notes
+```
+
+## Honest status
+
+Sieve is alpha. You start each agent yourself, and no AI tool has yet run a full job from start to
+finish with the team files. [What is and isn't tested](docs/reference/status.md) says the rest.
+
+## Contributing
+
+The most useful contribution is a good skill: see [CONTRIBUTING.md](CONTRIBUTING.md). Found a
+security hole? Please report it [privately](.github/SECURITY.md).
+
+MIT, see [LICENSE](LICENSE).

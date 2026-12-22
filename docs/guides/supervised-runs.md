@@ -2,7 +2,7 @@
 
 Adds a sandbox, a guard, approvals and a record of decisions on top of the team. It is alpha: watch it while it works.
 
-[All docs](README.md)
+[All docs](../README.md)
 
 ## Before you start
 
@@ -39,7 +39,7 @@ sieve recall                # after a break: where everything stands
 
 In supervised runs, Sieve applies a **trifecta split** so no single agent can read untrusted web content, access your private context, and execute or push code at the same time:
 
-![Figure 2: Security Boundaries — The Trifecta Split](figures/trifecta-security.svg)
+![Figure 2: Security Boundaries — The Trifecta Split](../images/trifecta-security.svg)
 
 | Role | Purpose | Web | Writes To | Core Skills |
 |---|---|---|---|---|
@@ -101,7 +101,7 @@ Every `sieve` session loads `skills/` as a session-only Claude Code plugin (`--p
 - **Scoped Builder Push:** `builder` may commit and `git push` to the project's existing GitHub `origin` (including `main`), but cannot force-push, delete, change remotes, or edit `.git/config` or hooks.
 - **Tamper-Evident Ledger:** `approve`, `decide`, and `trust` write to a hash-chained `ledger.jsonl` verified end-to-end.
 
-Full threat model and open items: [design/runs-security.md](design/runs-security.md).
+Full threat model and open items: [design/runs-security.md](../design/runs-security.md).
 
 ## How it fits together
 
@@ -109,14 +109,14 @@ Full threat model and open items: [design/runs-security.md](design/runs-security
 
 Every supervised run starts with `sieve drill` (detecting **research**, **ideas**, **client**, **startup**, or **sales** work) and flows through two loops anchored by **human-only checkpoints**:
 
-![Figure 1: How Sieve Works — Two Loops & Human Gates](figures/sieve-architecture.svg)
+![Figure 1: How Sieve Works — Two Loops & Human Gates](../images/sieve-architecture.svg)
 
 - **No agent-to-agent chatter:** Agents communicate strictly through files on disk. Run `sieve next` to see what to do now, or `sieve recall` after a break to get exact `sieve resume` commands.
 - **Quarantined untrusted input:** Raw web pages and pasted notes stay quarantined until you explicitly run `sieve promote`.
 
 ### Two Ways to Use Sieve
 
-![Figure 3: Two Ways to Use Sieve](figures/two-modes.svg)
+![Figure 3: Two Ways to Use Sieve](../images/two-modes.svg)
 
 ## Turn the guard off
 
@@ -135,4 +135,4 @@ sudo rm -r "/Library/Application Support/Sieve"
 | `Sieve guard blocked this` | Read the `Instead:` line under it |
 | Your own Claude Code hooks stopped running | Expected after `install-guards`; see "Turn the guard off" |
 | `sieve doctor` says a hash does not match | Run `install-guards` again after checking what changed |
-| `install-guards` says the settings file already exists | Another tool wrote it. Merge by hand, see [the security design](design/runs-security.md) |
+| `install-guards` says the settings file already exists | Another tool wrote it. Merge by hand, see [the security design](../design/runs-security.md) |
