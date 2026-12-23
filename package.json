@@ -1,6 +1,6 @@
 {
   "name": "sievekit",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Personal multi-agent system for any AI coding tool or a plain terminal: one door, the smallest team, a job board. For Claude Code: drill, approved plans, role-scoped agents, recall from disk. Also ships a portable skill library.",
   "type": "module",
   "bin": {
@@ -17,7 +17,8 @@
     "sieve.index.json",
     "sieve.system.json",
     "LICENSE",
-    "CONTRIBUTING.md"
+    "CONTRIBUTING.md",
+    "CHANGELOG.md"
   ],
   "scripts": {
     "validate": "node scripts/validate-skill.mjs --all",

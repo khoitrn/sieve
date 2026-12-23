@@ -37,3 +37,15 @@ Two files capture signals from real sessions: `PROPOSED.md` (a skill the catalog
 ## Reporting issues
 
 Open an issue describing the problem, the agent and version you used, and a reproduction if you have one.
+
+## Releasing (maintainer)
+
+1. In a pull request, raise `version` in `package.json`, run `npm run manifest`, and add the
+   notes to `CHANGELOG.md`. Use a patch number (0.2.1) for fixes and a minor one (0.3.0) for
+   new features.
+2. After it merges, create a GitHub release tagged `v` plus that version, and publish it.
+3. The `publish` workflow tests the code and publishes it to npm. No token is stored.
+
+One-time setup on npmjs.com: open the `sievekit` package, then Settings, Trusted publishing,
+GitHub Actions. Enter `khoitrn`, `sieve` and `publish.yml`, and allow `npm publish`. The first
+publish has to happen within two days of saving.

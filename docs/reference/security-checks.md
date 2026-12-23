@@ -39,3 +39,14 @@ Read the scripts first, because they are what you are trusting. Run `add` again 
 `sudo sieve project-guard remove <folder>` undoes it. Limits: a session started outside the folder
 that only reaches into it with a command is not covered, and nor is a worktree kept elsewhere.
 The block on a timeout needs Claude Code 2.1.295 or newer.
+
+A notification script (one that only tells you something) uses `--on` instead, for
+`UserPromptSubmit`, `Notification` or `Stop`:
+
+    sudo sieve project-guard add ~/code/my-project \
+      --on UserPromptSubmit=.claude/hooks/notify.py \
+      --on Notification:permission_prompt=.claude/hooks/notify.py \
+      --on Stop=.claude/hooks/notify.py
+
+It runs in the background, can never block Claude, and runs only while the project's file still
+matches what you approved. `sieve project-guard list` shows a file that changed.

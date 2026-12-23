@@ -74,6 +74,37 @@ check("adding again replaces, not duplicates", ours().length === 1);
 check("list shows the project", cli("list").stdout.includes(project));
 check("remove undoes it", cli("remove", project).status === 0 && ours().length === 0 && !cli("list").stdout.includes(project));
 
+// Notification hooks: --on runs only the approved content and never blocks.
+const notes = join(tmp, "notes"), log = join(tmp, "sent.log");
+const script = `import json, os, sys
+if sys.argv[1:]: raise SystemExit("unexpected arguments")
+event = json.load(sys.stdin)["hook_event_name"]
+if event == "crash": sys.exit(2)
+with open(${JSON.stringify(log)}, "a") as f: f.write(event + " " + os.path.basename(os.environ["CLAUDE_PROJECT_DIR"]) + "\\n")
+`;
+put(join(notes, "notify.py"), script);
+const on = ["UserPromptSubmit", "Notification:permission_prompt", "Stop"].flatMap((e) => ["--on", `${e}=notify.py`]);
+r = cli("add", notes, ...on);
+const added = (event) => (settings().hooks[event] || []).filter((e) => e.hooks[0].command.includes("/projects/"));
+check("a notification script can opt in on three events", r.status === 0 && ["UserPromptSubmit", "Notification", "Stop"].every((e) => added(e).length === 1), r.stderr);
+check("the matcher is kept", added("Notification")[0].matcher === "permission_prompt");
+check("it adds no tool guard", added("PreToolUse").length === 0);
+check("Sieve's own Stop hook stays", settings().hooks.Stop.some((e) => e.hooks[0].command.includes("handoff.mjs")));
+const fire = (event, dir = notes, name = event) => spawnSync("/bin/sh", ["-c", added(event)[0].hooks[0].command], { cwd: dir, env: { ...env, CLAUDE_PROJECT_DIR: dir }, input: JSON.stringify({ hook_event_name: name }), encoding: "utf8" });
+const sent = () => existsSync(log) ? readFileSync(log, "utf8") : "";
+for (const e of ["UserPromptSubmit", "Notification", "Stop"]) fire(e);
+check("the approved script runs on each event", sent() === "UserPromptSubmit notes\nNotification notes\nStop notes\n", sent());
+check("it stays quiet in other folders", fire("Stop", elsewhere).status === 0 && sent().split("\n").length === 4);
+check("a failing script never blocks", fire("Stop", notes, "crash").status === 1);
+writeFileSync(join(notes, "notify.py"), script + "# changed\n");
+r = fire("Stop");
+check("a changed copy is refused", r.status === 1 && r.stderr.includes("changed since it was approved") && sent().split("\n").length === 4, r.stderr);
+check("list says it changed", cli("list").stdout.includes("changed since approved: notify.py"));
+rmSync(join(notes, "notify.py"));
+check("a deleted script does not block either", fire("Stop").status === 1);
+check("other events are refused", cli("add", notes, "--on", "PreToolUse=notify.py").status === 1);
+check("remove clears every event", cli("remove", notes).status === 0 && ["UserPromptSubmit", "Notification", "Stop"].every((e) => added(e).length === 0) && !settings().hooks.Notification);
+
 rmSync(tmp, { recursive: true, force: true });
 if (failed) process.exit(1);
 console.log("\nAll project guard tests passed.");
