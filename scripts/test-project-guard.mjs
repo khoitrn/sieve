@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Project guards: a project's own hooks, run as managed hooks from protected copies.
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -64,6 +64,7 @@ r = hook(project, "sneak");
 check("importing an uncopied project file is blocked", r.status === 2 && r.stderr.includes("--with"), r.stderr);
 install();
 check("running install-guards again keeps project guards", ours().length === 1 && denied(hook(project, "docker run x")));
+check("and leaves their folders readable by you", (statSync(join(prefix, "projects")).mode & 0o777) === 0o755);
 
 symlinkSync(join(tmp, "elsewhere"), join(project, "link.py"));
 check("a symlink is refused", cli("add", project, "--pre", "link.py").status === 1);
@@ -104,6 +105,10 @@ rmSync(join(notes, "notify.py"));
 check("a deleted script does not block either", fire("Stop").status === 1);
 check("other events are refused", cli("add", notes, "--on", "PreToolUse=notify.py").status === 1);
 check("remove clears every event", cli("remove", notes).status === 0 && ["UserPromptSubmit", "Notification", "Stop"].every((e) => added(e).length === 0) && !settings().hooks.Notification);
+
+// Through the CLI, from a Sieve checkout: the folder argument matters, not where you stand.
+r = spawnSync(process.execPath, [join(root, "bin", "cli.js"), "project-guard", "list"], { cwd: root, env, encoding: "utf8" });
+check("sieve project-guard works from inside a Sieve checkout", r.status === 0, r.stderr);
 
 rmSync(tmp, { recursive: true, force: true });
 if (failed) process.exit(1);
