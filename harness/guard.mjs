@@ -143,7 +143,7 @@ try {
     const sieveState = ["ledger.jsonl", ".sieve/state", ".sieve-clients", "managed-settings", "application support/sieve", "sieve-project-id"].some((s) => lower.includes(s));
     // Claude Code and herdr config: off limits to workers; a plain session you watch may read it.
     const agentConfig = ["/.claude/", "/.claude ", ".config/herdr"].some((s) => lower.includes(s)) || lower.endsWith("/.claude");
-    const humanOnly = /\bsieve\s+(?:(?:approve(?!\s+--check\s+\S+\s*$)|decide|promote|share|install-guards)\b|trust\s+\S)/.test(cmd);
+    const humanOnly = /\bsieve\s+(?:(?:approve(?!\s+--check\s+\S+\s*$)|decide|promote|share|install-guards|project-guard)\b|trust\s+\S)/.test(cmd);
     if (role === "human") {
       if (humanOnly) out("deny", "approve, decide, promote, share and trust must be typed by you in your own terminal, not run by Claude", `type it yourself: \`${cmd.trim()}\``);
       if (sieveState) out("deny", "that reads or changes Sieve's ledger or run state directly", "use the sieve CLI: `sieve where`, `sieve recall`, `sieve ledger`");

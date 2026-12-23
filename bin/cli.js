@@ -98,6 +98,7 @@ switch (cmd) {
   case "ledger":
   case "doctor":
   case "install-guards":
+  case "project-guard":
     // Runs layer: drill -> frozen plan -> human approval -> agents -> recall.
     // State lives in ~/.sieve, never inside the project repo.
     run("scripts/runs.mjs", [cmd, ...rest]);
@@ -122,6 +123,7 @@ Multi-agent runs (Claude Code in any terminal; state in ~/.sieve, never in your 
 
   runs install         Create ~/.sieve (and remove agent links from older versions)
   install-guards       (sudo) Root-own the guard and write Claude Code managed settings
+  project-guard        (sudo) Run one folder's own guard scripts as managed hooks: add, remove, list
   doctor               Probe the guard, ledger, sandbox settings and install before unattended runs
   new <name>           Create a project folder OUTSIDE Sieve (~/Projects/<name>, or $SIEVE_PROJECTS), empty git repo
   share [name]         (you only) Create a PRIVATE GitHub repo for this project and push it; --invite a,b adds collaborators. Never public.

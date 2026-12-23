@@ -9,6 +9,8 @@ The first release since July. Sieve grew from a skill library into a small team 
 coding agent.
 
 ### Added
+- `sieve project-guard` (macOS): let one folder's own hook scripts run, approved by you, while
+  other project hooks stay off.
 - `sieve team` and `sieve board`: roles and a job board as plain files, for any AI tool or
   terminal. The board will not close a job without a named checker.
 - Supervised runs for Claude Code: an interview, a plan you approve, then agents with limited
