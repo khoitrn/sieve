@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Project guards: a project's own hooks, run as managed hooks from protected copies.
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -64,6 +64,7 @@ r = hook(project, "sneak");
 check("importing an uncopied project file is blocked", r.status === 2 && r.stderr.includes("--with"), r.stderr);
 install();
 check("running install-guards again keeps project guards", ours().length === 1 && denied(hook(project, "docker run x")));
+check("and leaves their folders readable by you", (statSync(join(prefix, "projects")).mode & 0o777) === 0o755);
 
 symlinkSync(join(tmp, "elsewhere"), join(project, "link.py"));
 check("a symlink is refused", cli("add", project, "--pre", "link.py").status === 1);

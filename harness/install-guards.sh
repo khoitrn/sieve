@@ -48,10 +48,11 @@ cat > "$MANAGED" <<EOF
 }
 EOF
 
-if [ "$(id -u)" = "0" ]; then
-  chown -R 0:0 "$PREFIX" "$MANAGED"
-  chmod 755 "$PREFIX"; chmod 644 "$PREFIX"/* "$MANAGED"
-fi
+# Folders need the search bit, including the ones project guards live in.
+find "$PREFIX" -type d -exec chmod 755 {} +
+find "$PREFIX" -type f -exec chmod 644 {} +
+chmod 644 "$MANAGED"
+if [ "$(id -u)" = "0" ]; then chown -R 0:0 "$PREFIX" "$MANAGED"; fi
 # Folders the owner opted in with `sieve project-guard add` keep their guards.
 SIEVE_GUARD_PREFIX="$PREFIX" SIEVE_MANAGED_SETTINGS="$MANAGED" "$NODE" "$HARNESS/project-guard.mjs" apply
 echo "Guards installed in $PREFIX (root-owned) and managed settings written to $MANAGED."
