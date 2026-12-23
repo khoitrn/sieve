@@ -105,6 +105,10 @@ check("a deleted script does not block either", fire("Stop").status === 1);
 check("other events are refused", cli("add", notes, "--on", "PreToolUse=notify.py").status === 1);
 check("remove clears every event", cli("remove", notes).status === 0 && ["UserPromptSubmit", "Notification", "Stop"].every((e) => added(e).length === 0) && !settings().hooks.Notification);
 
+// Through the CLI, from a Sieve checkout: the folder argument matters, not where you stand.
+r = spawnSync(process.execPath, [join(root, "bin", "cli.js"), "project-guard", "list"], { cwd: root, env, encoding: "utf8" });
+check("sieve project-guard works from inside a Sieve checkout", r.status === 0, r.stderr);
+
 rmSync(tmp, { recursive: true, force: true });
 if (failed) process.exit(1);
 console.log("\nAll project guard tests passed.");

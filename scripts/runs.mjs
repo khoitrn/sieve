@@ -31,7 +31,7 @@ if (ci >= 0) { process.env.SIEVE_CLIENT = argv[ci + 1]; argv.splice(ci, 2); }
 const [cmd, ...args] = argv;
 // Commands that need no project run from anywhere (including a Sieve checkout) against a
 // scratch directory. Every other command refuses to run when the project is inside Sieve.
-const NO_PROJECT = ["new", "install", "install-guards", "profiles", "library", "ledger", "doctor"];
+const NO_PROJECT = ["new", "install", "install-guards", "project-guard", "profiles", "library", "ledger", "doctor"];
 let P;
 try {
   P = paths(process.env, NO_PROJECT.includes(cmd) ? tmpdir() : undefined);
