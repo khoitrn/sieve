@@ -100,6 +100,18 @@
       "status": "active"
     },
     {
+      "name": "ai-fit-check",
+      "type": "skill-md",
+      "description": "Decide, step by step, which parts of a workflow should use AI, plain software, or a person.",
+      "url": "skills/planning/ai-fit-check/SKILL.md",
+      "category": "planning",
+      "tier": "catalog",
+      "tags": ["planning", "scoping", "discovery"],
+      "version": "1.0.0",
+      "last_reviewed": "2026-12-27",
+      "status": "active"
+    },
+    {
       "name": "verification-before-completion",
       "type": "skill-md",
       "description": "Verify work with evidence before declaring anything done. A guardrail, active by default.",

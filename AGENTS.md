@@ -89,7 +89,7 @@ Hand-authored personal skills and connected sources' own skills are free-form, o
 
 Skills live in `skills/<category>/<name>/SKILL.md`. Reference them, do not paste their contents here. Every one passes `sieve validate --strict` (format: `templates/skill.md`).
 
-- planning: `grill-me`, `acknowledge-project`, `writing-plans`, `slice-and-dispatch`, `deterministic-first`
+- planning: `grill-me`, `acknowledge-project`, `writing-plans`, `slice-and-dispatch`, `deterministic-first`, `ai-fit-check`
 - testing: `test-driven-development`
 - review: `requesting-code-review`, `open-code-review`, `code-scan`, `distinctive-ui`
 - debugging: `systematic-debugging`, `ci-fix-loop`

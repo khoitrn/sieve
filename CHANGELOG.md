@@ -3,6 +3,13 @@
 What changed in each version of `sievekit`. Versions follow
 [semantic versioning](https://semver.org); before 1.0, a minor version may change commands.
 
+## Unreleased
+
+### Added
+- `ai-fit-check` skill: sort each step of a workflow into remove, buy, plain software, AI with
+  approval, AI alone, or a person. The interviewer and synthesizer load it, and the client and sales profiles use it.
+- Sales profile: when to answer or decline a request for proposals.
+
 ## 0.2.0 (December 2026)
 
 The first release since July. Sieve grew from a skill library into a small team for your

@@ -18,6 +18,7 @@
       ],
       "skills": [
         "acknowledge-project",
+        "ai-fit-check",
         "deterministic-first",
         "grill-me",
         "writing-plans"
@@ -84,6 +85,7 @@
         "Skill"
       ],
       "skills": [
+        "ai-fit-check",
         "research-synthesis"
       ],
       "file": "harness/agents/synthesizer.md"

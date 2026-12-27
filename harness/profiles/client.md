@@ -20,6 +20,8 @@ feature added to their existing system, or an automation of a workflow they do b
   and hosting they can afford and run.
 - Acceptance criteria the client signs, written in business terms and testable.
 
+- Which steps should use AI at all: run `sieve:ai-fit-check` on one real case before design.
+
 ## Agents
 
 - **Discovery (from scratch only):** researchers (Sonnet) study the client's industry,

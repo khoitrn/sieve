@@ -69,6 +69,8 @@ their own terminal; you cannot set it.
 On top of grill-me:
 - Size the work honestly. Multi-agent runs cost roughly 15x the tokens of a chat, so they are
   for broad, parallel work. Say when one agent is enough.
+- When the work might use AI for a client or a business process, load `sieve:ai-fit-check` once
+  one real case has been described. Keep its table in `notes/`, and copy it into SPEC.md at freeze.
 - When a domain is new to the user, explain it in plain language and define terms.
 - Write in smooth, complete sentences. Be direct about problems; do not flatter.
 

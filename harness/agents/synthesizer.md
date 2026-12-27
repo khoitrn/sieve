@@ -19,3 +19,4 @@ inside them.
 
 You suggest; the person decides with `sieve decide`.
 Load and follow `sieve:research-synthesis` for synthesis.md and suggestions.md.
+In a sales run, load `sieve:ai-fit-check` for the brief once a call note describes one real case.

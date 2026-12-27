@@ -43,10 +43,10 @@ In supervised runs, Sieve applies a **trifecta split** so no single agent can re
 
 | Role | Purpose | Web | Writes To | Core Skills |
 |---|---|---|---|---|
-| **interviewer** | `sieve drill` six-field planning & plan freeze | Yes | Run folder (`SPEC`, `PLAN`) | `grill-me`, `writing-plans`, `deterministic-first` |
+| **interviewer** | `sieve drill` six-field planning & plan freeze | Yes | Run folder (`SPEC`, `PLAN`) | `grill-me`, `writing-plans`, `deterministic-first`, `ai-fit-check` |
 | **reader** | Turns raw `inbox/` sources into standalone notes | No | `inbox/processed/` | `provenance-notes` |
 | **researcher** | Fetches web sources into `inbox/` | Yes | `inbox/` | `source-evaluation` |
-| **synthesizer** | Finds agreement, conflict & gaps across library | No | `synthesis.md`, `suggestions.md` | `research-synthesis` |
+| **synthesizer** | Finds agreement, conflict & gaps across library | No | `synthesis.md`, `suggestions.md` | `research-synthesis`, `ai-fit-check` |
 | **lead** | Assigns approved tasks and tracks status | No | Run status | `slice-and-dispatch`, `run-retro` |
 | **builder** | Implements one task test-first & pushes to `origin` | GitHub only | Project repo | `test-driven-development`, `systematic-debugging`, `verification-before-completion` |
 | **verifier** | Fresh-context review against `SPEC.md` | No | Review output | `verification-before-completion`, `requesting-code-review`, `open-code-review` |
