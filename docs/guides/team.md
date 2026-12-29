@@ -99,13 +99,15 @@ Two failures move a job up a step. Three clean results mean trying the step belo
 
 ## The sales team
 
-The `sales` profile covers the first four stages. Agents prepare everything; you run the calls, send the messages, set the price, and sign.
+The `sales` profile is the go-to-market (GTM) team. It covers the first four stages. Agents prepare everything; you run the calls, send the messages, set the price, and sign.
 
 | Stage | Agents make | Moves on when |
 |---|---|---|
 | Find | A list of companies, each with a reason and a link | the fit and the signal survive a skeptical check |
-| Discover | A one-page brief and open questions | the buyer described the problem and agreed to a next step |
+| Discover | A one-page brief and open questions | the buyer described the last time it happened and what they did about it, and agreed to a next step |
 | Prove | A one-pager and sample report built from verified results | the buyer agrees what a passed test would show them |
 | Close | Scope, price, and follow-ups, as drafts | you have a signed scope |
+
+Companies are ranked on fit, signal (what changed and for how long) and ability to act. When deals stall, ask for a pipeline check: it names the stage where good-fit companies stop, what to pause, and up to three small tests.
 
 Find is shared with research. Papers fill an evidence table, buyers and standards fill a needs table, and a match between the two can become a new offer. Details: [`harness/profiles/sales.md`](../../harness/profiles/sales.md).
