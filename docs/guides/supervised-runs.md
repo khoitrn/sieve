@@ -59,7 +59,7 @@ Each worker is handed only the skills on the `skills:` line of its role file in 
 ### Daily Run Loop (Claude Code)
 | Command | What it does |
 |---|---|
-| `sieve drill [profile]` | Start the interviewer (`research`, `ideas`, `client`, `startup`, `sales` or auto-detect) |
+| `sieve drill [profile]` | Start the interviewer (`research`, `ideas`, `client`, `startup`, `sales`, `media` or auto-detect) |
 | `sieve next` | Inspect disk state and print the next step (`collect`, `note`, `promote`, `synthesize`, `suggest`, `decide`) |
 | `sieve agent <role>` | Launch a worker (`reader`, `researcher`, `synthesizer`, `builder`, `verifier`, `lead`, `scanner`) |
 | `sieve recall [--all]` | Show active runs, pickup notes, and exact `sieve resume` commands |
@@ -107,7 +107,7 @@ Full threat model and open items: [design/runs-security.md](../design/runs-secur
 
 ### Knowledge & Build Loops
 
-Every supervised run starts with `sieve drill` (detecting **research**, **ideas**, **client**, **startup**, or **sales** work) and flows through two loops anchored by **human-only checkpoints**:
+Every supervised run starts with `sieve drill` (detecting **research**, **ideas**, **client**, **startup**, **sales**, or **media** work) and flows through two loops anchored by **human-only checkpoints**:
 
 ![Figure 1: How Sieve Works — Two Loops & Human Gates](../images/sieve-architecture.svg)
 

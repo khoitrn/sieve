@@ -129,7 +129,7 @@ Multi-agent runs (Claude Code in any terminal; state in ~/.sieve, never in your 
   share [name]         (you only) Create a PRIVATE GitHub repo for this project and push it; --invite a,b adds collaborators. Never public.
   context [--show]     This project's own context file (kept in ~/.sieve, not your repo); created from a template
   drill [profile]      Talk first: Claude Code with the interviewer (grill-me), writes only to the run folder;
-                       profile is detected (research, ideas, client, startup, sales) or hinted
+                       profile is detected (research, ideas, client, startup, sales, media) or hinted
   approve <run-id>     A person approves the frozen plan; --check <run-id> to verify
   decide "<choice>"    A person records the decision for the current run (in the ledger)
   trust [guarded|owner]  Show or (you only) set how much the builder may do in this project:

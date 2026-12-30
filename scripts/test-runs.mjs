@@ -339,7 +339,7 @@ check("agents may read the trust level but not set it", gpush("sieve trust") ===
 
 check("repo still clean after everything", execSync("git status --porcelain", { cwd: proj }).toString().trim() === "?? main.py");
 const pr = cli(["profiles"]);
-check("all five profiles ship", readdirSync(pr.stdout.trim()).sort().join(",") === "README.md,client.md,ideas.md,research.md,sales.md,startup.md");
+check("all six profiles ship", readdirSync(pr.stdout.trim()).sort().join(",") === "README.md,client.md,ideas.md,media.md,research.md,sales.md,startup.md");
 
 rmSync(HOME, { recursive: true, force: true });
 console.log("");

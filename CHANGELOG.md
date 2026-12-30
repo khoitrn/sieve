@@ -3,6 +3,13 @@
 What changed in each version of `sievekit`. Versions follow
 [semantic versioning](https://semver.org); before 1.0, a minor version may change commands.
 
+## Unreleased
+
+### Added
+- A media team (`harness/profiles/media.md`): scout, producer, storyteller, scriptwriter, coach, growth and an editing
+  team, with eight skills in a new `media` category. `sieve team` installs it as a role. Not yet
+  tried on a real run.
+
 ## 0.2.0 (December 2026)
 
 The first release since July. Sieve grew from a skill library into a small team for your

@@ -230,6 +230,102 @@
       "version": "1.0.0",
       "last_reviewed": "2026-12-07",
       "status": "active"
+    },
+    {
+      "name": "content-plan",
+      "type": "skill-md",
+      "description": "Choose what to film and in what order: work back from the goal, find topics only this person can speak to, shape a series, and learn from each post.",
+      "url": "skills/media/content-plan/SKILL.md",
+      "category": "media",
+      "tier": "catalog",
+      "tags": ["media", "planning", "content"],
+      "version": "1.0.0",
+      "last_reviewed": "2026-12-30",
+      "status": "active"
+    },
+    {
+      "name": "footage-review",
+      "type": "skill-md",
+      "description": "Review raw clips as a producer: what story they can tell, which moments to use, which shots are missing, and exactly what to film next.",
+      "url": "skills/media/footage-review/SKILL.md",
+      "category": "media",
+      "tier": "catalog",
+      "tags": ["media", "video", "producing"],
+      "version": "1.0.0",
+      "last_reviewed": "2026-12-30",
+      "status": "active"
+    },
+    {
+      "name": "short-form-script",
+      "type": "skill-md",
+      "description": "Find the angle in a true event and write a short video script with spoken, written and visual hooks.",
+      "url": "skills/media/short-form-script/SKILL.md",
+      "category": "media",
+      "tier": "catalog",
+      "tags": ["media", "video", "writing"],
+      "version": "1.0.0",
+      "last_reviewed": "2026-12-30",
+      "status": "active"
+    },
+    {
+      "name": "on-camera-coaching",
+      "type": "skill-md",
+      "description": "Study how the person speaks and behaves in their own footage and give a few specific fixes, each tied to a moment and with a better line to try.",
+      "url": "skills/media/on-camera-coaching/SKILL.md",
+      "category": "media",
+      "tier": "catalog",
+      "tags": ["media", "coaching", "delivery"],
+      "version": "1.0.0",
+      "last_reviewed": "2026-12-30",
+      "status": "active"
+    },
+    {
+      "name": "edit-plan",
+      "type": "skill-md",
+      "description": "Split a short video edit into small jobs (cut, captions, sound, colour and finish), run them in the right order, and check the export before a person approves it.",
+      "url": "skills/media/edit-plan/SKILL.md",
+      "category": "media",
+      "tier": "catalog",
+      "tags": ["media", "video", "editing"],
+      "version": "1.0.0",
+      "last_reviewed": "2026-12-30",
+      "status": "active"
+    },
+    {
+      "name": "missing-piece-check",
+      "type": "skill-md",
+      "description": "Check a video idea, script, set of clips or cut for the parts a new viewer needs (hook, who, context, stakes, turn, payoff, next step) and say which are missing and how to fill each one.",
+      "url": "skills/media/missing-piece-check/SKILL.md",
+      "category": "media",
+      "tier": "catalog",
+      "tags": ["media", "video", "checklist"],
+      "version": "1.0.0",
+      "last_reviewed": "2026-12-30",
+      "status": "active"
+    },
+    {
+      "name": "footage-scout",
+      "type": "skill-md",
+      "description": "Go through every raw clip, make a full timed transcript, log what is in each one, and prepare separate handoffs for the media team and any other project the person names.",
+      "url": "skills/media/footage-scout/SKILL.md",
+      "category": "media",
+      "tier": "catalog",
+      "tags": ["media", "video", "transcript"],
+      "version": "1.0.0",
+      "last_reviewed": "2026-12-30",
+      "status": "active"
+    },
+    {
+      "name": "account-growth",
+      "type": "skill-md",
+      "description": "Review the person's own social account, starting with Instagram, and say what to repeat, what to stop and what to test next. Read-only.",
+      "url": "skills/media/account-growth/SKILL.md",
+      "category": "media",
+      "tier": "catalog",
+      "tags": ["media", "growth", "instagram"],
+      "version": "1.0.0",
+      "last_reviewed": "2026-12-30",
+      "status": "active"
     }
   ]
 }

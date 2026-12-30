@@ -21,7 +21,7 @@ Run `npx github:khoitrn/sieve init` in any repo to copy `AGENTS.md`, `sieve.inde
 
 ## Create a skill
 
-Add a skill at `skills/<category>/<name>/SKILL.md` (categories: `planning`, `testing`, `review`, `debugging`, `verification`, `maintenance`, `research`) or draft it in `staging/<name>/`, then validate:
+Add a skill at `skills/<category>/<name>/SKILL.md` (categories: `planning`, `testing`, `review`, `debugging`, `verification`, `maintenance`, `research`, `media`) or draft it in `staging/<name>/`, then validate:
 
 ```sh
 sieve validate --strict skills/<category>/<name>/SKILL.md

@@ -73,7 +73,7 @@ The catalog grows by use. When work reveals a gap, capture it instead of letting
 
 ## Pillars
 
-The catalog has seven categories. A new skill should fit one; if none fits, capture that in `PROPOSED.md` rather than force a fit.
+The catalog has eight categories. A new skill should fit one; if none fits, capture that in `PROPOSED.md` rather than force a fit.
 
 - **planning**: shape an idea or project into an agreed plan, and coordinate its execution.
 - **testing**: enforce a test-first discipline on implementation work.
@@ -82,6 +82,7 @@ The catalog has seven categories. A new skill should fit one; if none fits, capt
 - **verification**: confirm work, and deploys, with evidence before calling it done.
 - **maintenance**: keep the catalog healthy and turn finished runs into lessons.
 - **research**: gather sources, note them with provenance, and synthesize reviewed notes.
+- **media**: plan, script, review and edit short videos, and coach the person on camera.
 
 Hand-authored personal skills and connected sources' own skills are free-form, outside this taxonomy.
 
@@ -96,3 +97,4 @@ Skills live in `skills/<category>/<name>/SKILL.md`. Reference them, do not paste
 - verification: `verification-before-completion`, `deploy-and-smoke` (person-invoked only)
 - maintenance: `skill-stocktake`, `run-retro`
 - research: `source-evaluation`, `provenance-notes`, `research-synthesis`
+- media: `footage-scout`, `content-plan`, `missing-piece-check`, `footage-review`, `short-form-script`, `on-camera-coaching`, `edit-plan`, `account-growth`

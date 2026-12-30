@@ -48,6 +48,7 @@ You ask for one thing at one door. Master plan picks the smallest team that can 
 | Master plan | Picks the team, sets the goal, decides what's next | Do the work itself |
 | Research | Finds and checks facts, papers, and who else is building this | Change the plan |
 | Sales | Finds buyers, prepares calls, proof, and offers | Contact a customer |
+| Media | Plans, scripts, reviews and edits short videos, and coaches you on camera | Post for you |
 | Technical | Writes the test, judges the raw results | Build it |
 | Builder | Writes and runs the code | Grade its own work |
 | You | Talk to customers, spend, sign, publish | Carry messages between teams |
@@ -98,6 +99,7 @@ Two failures move a job up a step. Three clean results mean trying the step belo
 | Technical | `verifier` |
 | Builder | `builder`, `scanner` |
 | Sales | the `sales` profile, which reuses the roles above. `sieve team` installs the same file as `team/roles/sales.md` |
+| Media | the `media` profile, installed the same way as `team/roles/media.md` |
 
 ## The sales team
 
@@ -113,3 +115,11 @@ The `sales` profile is the go-to-market (GTM) team. It covers the first four sta
 Companies are ranked on fit, signal (what changed and for how long) and ability to act. Every call note and email draft opens with one "Why them" line for you, with its link; it blocks nothing. After a discovery call, the result is move on, go back, stop, or a different problem, and you decide. When deals stall, ask for a pipeline check: it names the stage where good-fit companies stop, what to pause, and up to three small tests.
 
 Find is shared with research. Papers fill an evidence table, buyers and standards fill a needs table, and a match between the two can become a new offer. Details: [`harness/profiles/sales.md`](../../harness/profiles/sales.md).
+
+## The media team
+
+The `media` profile turns real work into short videos. It has a scout that transcribes every clip, a producer, a storyteller, a scriptwriter, a coach, a growth reviewer that only reads your account, an editing team and a checker. A job wakes only the seats it needs, usually one that makes and one that checks. You film, approve and post. Before filming, editing and posting, the producer checks for seven parts (hook, who, context, stakes, turn, payoff, next) and names what is missing.
+
+The editing team is several small jobs: story cut, captions, sound, colour and finish, then a check by someone who did not edit. The cut is locked first, so the middle jobs can run at the same time, and only one agent changes the editing project. It works with the video editor you already have.
+
+Raw footage and coaching notes stay in the job's private folder. The coaching ideas come from public short-form creators, put in our own words; most rest on opinion, so test them on your own account. Details: [`harness/profiles/media.md`](../../harness/profiles/media.md).

@@ -21,8 +21,10 @@ try {
   for (const f of ["AGENTS.md", "CLAUDE.md", "GEMINI.md", "HANDOFF.md", "team/START.md", "team/models.md", "team/board.mjs", "team/hooks/pre-commit", "team/roles/master-plan.md"]) check(`fresh folder has ${f}`, existsSync(join(fresh, f)));
   for (const f of ["CLAUDE.md", "GEMINI.md"]) check(`${f} is only a pointer to AGENTS.md`, read(fresh, f).includes("AGENTS.md") && read(fresh, f).split("\n").length <= 4);
 
-  check("the Sales role is the sales profile, word for word", read(fresh, "team/roles/sales.md") === readFileSync(join(root, "harness/profiles/sales.md"), "utf8"));
-  check("templates hold no second Sales file", !existsSync(join(root, "templates/team/roles/sales.md")));
+  for (const role of ["sales", "media"]) {
+    check(`the ${role} role is the ${role} profile, word for word`, read(fresh, `team/roles/${role}.md`) === readFileSync(join(root, `harness/profiles/${role}.md`), "utf8"));
+    check(`templates hold no second ${role} file`, !existsSync(join(root, `templates/team/roles/${role}.md`)));
+  }
 
   // Neutral: model and vendor names live only in the model table.
   const vendors = /claude|codex|antigravity|gemini|openai|anthropic|\bgpt|opus|sonnet|haiku/i;

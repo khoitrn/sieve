@@ -20,7 +20,7 @@ import {
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const GUARD_PREFIX = process.env.SIEVE_GUARD_PREFIX || "/Library/Application Support/Sieve";
-const PROFILES = ["research", "ideas", "client", "startup", "sales"];
+const PROFILES = ["research", "ideas", "client", "startup", "sales", "media"];
 const WORKERS = ["lead", "builder", "researcher", "scanner", "verifier", "reader", "synthesizer"];
 const ROLES = ["interviewer", ...WORKERS];
 
