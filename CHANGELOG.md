@@ -7,7 +7,7 @@ What changed in each version of `sievekit`. Versions follow
 
 ### Added
 - A media team (`harness/profiles/media.md`): scout, producer, storyteller, scriptwriter, coach, growth and an editing
-  team, with eight skills in a new `media` category. `sieve team` installs it as a role. Not yet
+  team, with nine skills in a new `media` category. `sieve team` installs it as a role. Not yet
   tried on a real run.
 
 ## 0.2.0 (December 2026)

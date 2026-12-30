@@ -5,7 +5,7 @@ description: >
   can speak to, shape a series, and learn from each post. Use when the person says "plan my
   content", "what should I post", "give me a series", or "why did that video work". Not for
   writing one script (short-form-script).
-version: 1.0.0
+version: 1.1.0
 trigger-phrases:
   - "plan my content"
   - "what should I post"
@@ -48,6 +48,14 @@ Not for: paid ads, or a single script.
    ten. Once ten are in, name one thing to repeat and one to change.
 9. When a video does well, write down the likely reason, then test it: same format with a new
    lesson, or same lesson in a new format.
+
+## The daily card
+
+For a daily plan, give one card the person can film from without asking anything:
+
+- the goal it serves, the hook word for word, and three to five beats
+- the shots, in filming order, and about how long filming takes
+- one thing to work on in delivery
 
 ## Exit criteria
 

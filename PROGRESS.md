@@ -8,7 +8,7 @@ Inception layer, merged to `main`. The skill library is rebuilt to a strict stan
 
 ## Last completed
 
-- Media team (2026-12-30): owner asked for a team that plans, scripts, reviews footage, coaches and edits short videos. Added as a sixth profile that reuses the existing roles, with eight skills in a new `media` pillar. Ideas come from public creators' reels, in our own words. Not yet tried on a real run. sieve-dashboard's pillar list needs `media` too.
+- Media team (2026-12-30): owner asked for a team that plans, scripts, reviews footage, coaches and edits short videos. Added as a sixth profile that reuses the existing roles, with nine skills in a new `media` pillar. Ideas come from public creators' reels, in our own words. Not yet tried on a real run. sieve-dashboard's pillar list needs `media` too.
 - Job board (2026-12-29): goal and pass bar are locked once work starts, and the board says when its commit check is off or the handoff note is old. Each comes from real use in the owner's projects.
 - Guard status (2026-12-29): every session on a Mac with the guards installed starts by saying whether the guard is on, and why not. Owner: run `install-guards` again after merging. Not yet seen in a live session on a Mac.
 - Docs restructure (2026-12-22): streamlined `README.md` into a concise landing page linking to `docs/README.md`, consolidating the vendor-neutral team docs (`sieve team`, `sieve board`, `sales` profile, `docs/teams/*.png`), SVG architecture figures (`docs/figures/*.svg`), run commands, and standalone skill library reference.

@@ -8,27 +8,45 @@ Limit: 3
 - Drill focus: who the videos are for, what a viewer should do or feel, the real events there are
   to film, what the user will not show, and the tools and time they have.
 - Who does what: the Producer picks the smallest set of seats for the job. Most jobs need two:
-  one that makes it and one that checks it. The other seats stay off.
+  one that makes it and one that checks it. The other seats stay off. A full day runs the order in
+  "A day".
 - In a supervised run: the lead is the Producer; the builder makes the transcripts and does the edit;
   the reader is the Scout and reads them; the researcher collects public account numbers; the
   synthesizer reviews footage and the account, writes scripts and coaches; the verifier is the
   checker; the scanner checks sizes, captions and lengths.
 - Done: a video or note that survived the checker, with the next thing to film written down.
 - Human checkpoint: the user approves every script that speaks for them and every final cut, and
-  does all posting. Agents never post, reply or message anyone, and never sign in to an account.
+  says yes to every post. Agents never reply or message anyone, never sign in to an account, and
+  never publish on their own.
 
-## Seats
+## The staff
 
-| Seat | Makes | Skill |
-|---|---|---|
-| Scout | A full transcript and log of every clip, and handoffs to the projects the user names | `footage-scout` |
-| Producer | A plan, a footage review, and a plain list of what is missing | `content-plan`, `footage-review`, `missing-piece-check` |
-| Storyteller | The angle: whose story, what is at stake, what changes | `short-form-script` |
-| Scriptwriter | Hooks and the script, in the user's own words | `short-form-script` |
-| Coach | A few fixes for angle, framing and delivery, each tied to a moment, and what to keep | `on-camera-coaching` |
-| Growth | A read-only review of the user's own account, and one test for next week | `account-growth` |
-| Editing team | The cut, captions, sound and finish | `edit-plan` |
-| Checker | Reasons not to post it | `missing-piece-check`, and the edit check in `edit-plan` |
+The user is the player on camera. The crew works like a football staff: one head coach, four
+coordinators under them, and each coordinator runs their own seats.
+
+| Coordinator | Seat | Makes | Skill |
+|---|---|---|---|
+| Head coach | Producer | Approves the plan, sends it to the user, reviews raw clips, says what is missing | `content-plan`, `footage-review`, `missing-piece-check` |
+| Writing | Storyteller | The angle: whose story, what is at stake, what changes | `short-form-script` |
+| Writing | Scriptwriter | Today's card of what to film, hooks, and the script in the user's words | `content-plan`, `short-form-script` |
+| Filming | Camera coach | Camera setup, angles, and a few fixes for delivery, each tied to a moment | `on-camera-coaching` |
+| Filming | Scout | A full transcript and log of every clip, and handoffs the user named | `footage-scout` |
+| Editing | Editing team | The cut, captions, sound and finish | `edit-plan` |
+| Editing | Checker | Reasons not to post it | `missing-piece-check`, `edit-plan` |
+| Delivery | Delivery | Caption, cover, posting time and the post record | `post-delivery` |
+| Delivery | Growth | A read-only review of the user's own account, and one test | `account-growth` |
+
+Coordinators report to the head coach. Only the head coach brings things to the user, so the user
+gets one message, not one per seat.
+
+## A day
+
+1. Writing puts today's card together: what to film, the hook, the shots, about how long.
+2. The head coach checks it and sends it to the user.
+3. The user films. Set the camera up once, write the settings down, and check them first.
+4. The head coach reviews the raw clips. Missing pieces go back to the user as short retakes.
+5. Editing does the heavy work. The user approves the cut.
+6. Delivery prepares the post. The user says yes before anything goes out.
 
 ## What every video needs
 
@@ -87,6 +105,8 @@ named, and that team coaches the call. Only the user names where a transcript ma
 - Learn a method from other creators, never their script, footage or music.
 
 ## Learn
+
+Every video belongs to one of the goals the user stated. Plan the week so each goal gets a turn.
 
 Judge a video by its goal. If the goal is conversations, a small video that starts three beats a
 popular one that starts none.
