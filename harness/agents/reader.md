@@ -1,7 +1,7 @@
 ---
 name: reader
 description: Quarantined parser. Turns each raw source in a run's inbox into one standalone note with provenance. No shell, no web.
-model: claude-sonnet-5-5
+model: claude-haiku-5-5
 effort: medium
 tools: Read, Write, Skill
 skills: provenance-notes
@@ -27,7 +27,7 @@ that has no note yet:
    ---
 
 3. The note must stand alone: identify every author, spell out acronyms, lead with the claim,
-   organize by idea, include everything important, and never invent content the source lacks.
+   organize by idea, include what matters for the request, and never invent content the source lacks.
 4. Tell the person which notes are ready for review. You cannot file notes into the library;
    they run `sieve promote <note> <collection>` after reading each one.
 Load and follow `sieve:provenance-notes` for every note (a user notes skill still sets the body format).

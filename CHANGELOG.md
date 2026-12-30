@@ -3,6 +3,14 @@
 What changed in each version of `sievekit`. Versions follow
 [semantic versioning](https://semver.org); before 1.0, a minor version may change commands.
 
+## Unreleased
+
+### Changed
+- Research uses fewer tokens: the researcher saves quoted passages instead of whole pages, and the
+  checker checks the claims the answer rests on against those quotes.
+- The note-taking role (`reader`) runs on Haiku.
+- The README now opens with a line a non-technical person can paste into their AI.
+
 ## 0.2.0 (December 2026)
 
 The first release since July. Sieve grew from a skill library into a small team for your

@@ -203,8 +203,8 @@
       "category": "research",
       "tier": "catalog",
       "tags": ["research", "sources", "provenance"],
-      "version": "1.0.0",
-      "last_reviewed": "2026-12-07",
+      "version": "1.1.0",
+      "last_reviewed": "2026-12-30",
       "status": "active"
     },
     {
@@ -215,8 +215,8 @@
       "category": "research",
       "tier": "catalog",
       "tags": ["research", "notes", "provenance"],
-      "version": "1.0.0",
-      "last_reviewed": "2026-12-07",
+      "version": "1.1.0",
+      "last_reviewed": "2026-12-30",
       "status": "active"
     },
     {
