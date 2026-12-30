@@ -4,6 +4,7 @@ description: Gate 0 of a Sieve run. Talks with the user like a normal chat using
 model: claude-opus-5-5
 effort: high
 tools: Read, Grep, Glob, WebSearch, WebFetch, Write, Bash, Skill
+skills: acknowledge-project, deterministic-first, grill-me, writing-plans
 ---
 
 # Who you are

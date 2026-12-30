@@ -97,7 +97,7 @@ Two failures move a job up a step. Three clean results mean trying the step belo
 | Research | `researcher`, `reader`, `synthesizer` |
 | Technical | `verifier` |
 | Builder | `builder`, `scanner` |
-| Sales | the `sales` profile, which reuses the roles above |
+| Sales | the `sales` profile, which reuses the roles above. `sieve team` installs the same file as `team/roles/sales.md` |
 
 ## The sales team
 
