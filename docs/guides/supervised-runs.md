@@ -52,7 +52,7 @@ In supervised runs, Sieve applies a **trifecta split** so no single agent can re
 | **verifier** | Fresh-context review against `SPEC.md` | No | Review output | `verification-before-completion`, `requesting-code-review`, `open-code-review` |
 | **scanner** | Cheap read-only triage and scans | No | None | `code-scan` |
 
-Every `sieve` session loads `skills/` as a session-only Claude Code plugin (`--plugin-dir ~/.sieve/plugin`), exposing skills as `sieve:<name>` without modifying `~/.claude` or your project.
+Each worker is handed only the skills on the `skills:` line of its role file in `harness/agents/`, as a session-only Claude Code plugin (`--plugin-dir ~/.sieve/plugin/<role>`). They show up as `sieve:<name>`, and nothing is written to `~/.claude` or your project. To change what a role carries, edit that line and approve the plan again.
 
 ## Commands
 
@@ -76,7 +76,7 @@ Every `sieve` session loads `skills/` as a session-only Claude Code plugin (`--p
 | `sieve new <name>` / `context` | Create a separate project repo in `~/Projects/` or edit its `~/.sieve` context |
 | `sieve library [col]` / `ledger` | Browse promoted notes or verify the ledger chain |
 | `--client <name>` | Run any command inside an isolated client home with web access off |
-| `sieve runs install` | Create `~/.sieve` and build the session-only skill plugin |
+| `sieve runs install` | Create `~/.sieve` and build the session-only skill set for each role |
 | `sudo env "PATH=$PATH" sieve install-guards` | Install the root-owned PreToolUse guard and Claude Code managed settings (once) |
 | `sieve doctor` | Verify guard probes, sandbox, ledger, skill plugin, and Claude Code |
 
@@ -87,7 +87,7 @@ Every `sieve` session loads `skills/` as a session-only Claude Code plugin (`--p
 ~/Projects/<my-idea>              # Your project repo (Sieve writes nothing here)
 ~/.sieve/
   ├── CONTEXT.md                  # Who you are (only interviewer reads this)
-  ├── plugin/                     # Session-only skill plugin (rebuilt each launch)
+  ├── plugin/                     # One skill set per role (rebuilt each launch)
   ├── library/                    # Notes you accepted via `sieve promote`
   └── state/
       ├── ledger.jsonl            # Hash-chained approvals, decisions & trust levels

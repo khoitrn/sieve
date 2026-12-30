@@ -55,3 +55,4 @@
 {"ts":"2026-12-22T04:07:43Z","repo":"sieve","event":"task_done","note":"sieve team and sieve board: vendor-neutral team for any AI tool or terminal"}
 {"ts":"2026-12-22T17:27:00Z","repo":"sieve","event":"task_done","note":"Streamlined README.md and consolidated vendor-neutral team docs, sales profile, diagrams, and run reference into docs/README.md"}
 {"ts":"2026-12-29T23:45:04Z","repo":"sieve","event":"task_done","note":"sales (GTM) profile: ranking, demand evidence and pipeline check added"}
+{"ts":"2026-12-29T19:50:00-06:00","repo":"sieve","event":"task_done","note":"skills handed per role (test-enforced); one Sales file shared by team and runs"}

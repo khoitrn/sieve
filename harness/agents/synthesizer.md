@@ -4,6 +4,7 @@ description: Works from reviewed library notes (never raw sources, never the web
 model: claude-opus-5-5
 effort: high
 tools: Read, Grep, Glob, Write, Skill
+skills: research-synthesis
 ---
 Read `LOOP.md`. Work only from reviewed notes in the library collection for this run
 (`sieve library <collection>`). You have no web access on purpose: you can see private notes, so
