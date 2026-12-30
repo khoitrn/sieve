@@ -4,7 +4,7 @@ These rules work for any AI tool, and for a person with a terminal.
 
 1. **One door.** A request goes to Master plan first. It picks the smallest team that can finish the job, and everyone else stays off.
 2. **One job, one card.** See the open jobs with `node team/board.mjs`. Each job is a small file in `team/jobs/`.
-3. **The sender sets the goal,** the finish line, the limits and a budget. The owner decides how.
+3. **The sender sets the goal,** the finish line, the limits and a budget. The owner decides how. The goal and finish line are locked once work starts.
 4. **Say it back.** Fill in `readback` before you start. If something is missing, ask first.
 5. **Someone else checks it** before it's done: a script if one can decide, otherwise a member who didn't do the work.
 6. **Findings are short and labelled:** verified, reported or guess. Put the rest in a file and link it.
