@@ -106,6 +106,52 @@ check("a deleted script does not block either", fire("Stop").status === 1);
 check("other events are refused", cli("add", notes, "--on", "PreToolUse=notify.py").status === 1);
 check("remove clears every event", cli("remove", notes).status === 0 && ["UserPromptSubmit", "Notification", "Stop"].every((e) => added(e).length === 0) && !settings().hooks.Notification);
 
+// Every session starts with one line: is the guard on here, and if not, why.
+/** The message a session started in `dir` shows, as Claude Code would run the installed hook. */
+function start(dir) {
+  const entry = (settings().hooks.SessionStart || [])[0]?.hooks[0];
+  if (!entry) return "";
+  const r = spawnSync("/bin/sh", ["-c", entry.command], { cwd: dir, env: { ...env, HOME: tmp, CLAUDE_PROJECT_DIR: dir }, input: JSON.stringify({ hook_event_name: "SessionStart", source: "startup", cwd: dir }), encoding: "utf8" });
+  const said = r.status === 0 && JSON.parse(r.stdout);
+  return said && said.hookSpecificOutput.hookEventName === "SessionStart" && said.hookSpecificOutput.additionalContext === said.systemMessage ? said.systemMessage : "";
+}
+const labs = join(tmp, "labs"), lab = join(labs, "my lab");
+const wire = (script) => ({ hooks: [{ type: "command", command: "python3", args: ["${CLAUDE_PROJECT_DIR}/" + script] }] });
+const wired = (hooks) => put(join(lab, ".claude", "settings.json"), JSON.stringify({ hooks }));
+put(join(lab, "guard.py"), "import json, sys\njson.load(sys.stdin)\n");
+put(join(lab, "note.py"), "");
+wired({ PreToolUse: [wire("guard.py")] });
+mkdirSync(join(lab, "src"));
+r = start(elsewhere);
+check("a plain folder: Sieve's guard is on, nothing else", r === "Sieve guard: on.", r);
+r = start(lab);
+check("a project whose own guard is locked out is told so, with the fix", r.includes("guard: OFF") && r.includes(lab) && r.includes("sudo sieve project-guard add"), r);
+check("also from a folder inside it", start(join(lab, "src")).includes("guard: OFF"));
+check("the lab opts in", cli("add", lab, "--pre", "guard.py").status === 0);
+r = start(lab);
+check("then its guard is on", r.includes("guard: on") && !r.includes("OFF"), r);
+check("also from a folder inside it", !start(join(lab, "src")).includes("OFF"));
+r = start(labs);
+check("a session started one folder above is told the guard is off, and where to start", r.includes("guard: OFF") && r.includes(`cd '${lab}'`), r);
+check("a session somewhere else hears nothing about it", start(elsewhere) === "Sieve guard: on.");
+wired({ PreToolUse: [wire("guard.py")], StopFailure: [wire("note.py")] });
+r = start(lab);
+check("a hook that was not opted in is named", r.includes("guard: on") && r.includes("OFF: StopFailure"), r);
+writeFileSync(join(lab, "guard.py"), "# new\n");
+r = start(lab);
+check("an approved copy older than the project's file is named", r.includes("guard.py changed since you approved it"), r);
+writeFileSync(join(lab, ".claude", "settings.json"), "{ broken");
+check("settings that can't be read are not called fine", start(lab).includes("can't be read"));
+install();
+check("running install-guards again keeps one start line", settings().hooks.SessionStart.length === 1 && start(lab).includes("guard: on"));
+const copy = join(prefix, "guard.mjs");
+chmodSync(copy, 0o644);
+writeFileSync(copy, readFileSync(copy, "utf8") + "\n");
+r = start(elsewhere);
+check("a changed guard file is not called on", r.includes("Sieve guard: OFF or changed") && r.includes("sieve doctor"), r);
+install();
+check("removing the lab leaves the start line", cli("remove", lab).status === 0 && start(elsewhere) === "Sieve guard: on.");
+
 // Through the CLI, from a Sieve checkout: the folder argument matters, not where you stand.
 r = spawnSync(process.execPath, [join(root, "bin", "cli.js"), "project-guard", "list"], { cwd: root, env, encoding: "utf8" });
 check("sieve project-guard works from inside a Sieve checkout", r.status === 0, r.stderr);

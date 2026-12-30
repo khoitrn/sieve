@@ -40,6 +40,22 @@ Read the scripts first, because they are what you are trusting. Run `add` again 
 that only reaches into it with a command is not covered, and nor is a worktree kept elsewhere.
 The block on a timeout needs Claude Code 2.1.295 or newer.
 
+### Is the guard on in this session?
+
+Every Claude Code session on that Mac starts with a line that says so, to you and to the agent:
+
+| Line | Meaning |
+|---|---|
+| `Sieve guard: on.` | The installed files match what you installed |
+| `Sieve guard: OFF or changed.` | They don't. Run `sieve doctor` |
+| `This project's own guard: on.` | You opted this folder in and its guard acts here |
+| `This project's own guard: OFF.` | The project has hooks, but the lock stops them. The line gives the command to opt in |
+| `Project guard: OFF for <folder>` | You started one or more folders above it. Start again inside it |
+| No line at all | The guards are not installed, or Claude Code did not run them |
+
+The line only informs. It can't see a session that starts somewhere unrelated and reaches into the
+folder later. After updating Sieve, run `install-guards` again to get it.
+
 A notification script (one that only tells you something) uses `--on` instead, for
 `UserPromptSubmit`, `Notification` or `Stop`:
 

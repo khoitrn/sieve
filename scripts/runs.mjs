@@ -356,6 +356,7 @@ function doctor() {
       const p = join(GUARD_PREFIX, f);
       say(existsSync(p) && sha256(readFileSync(p)) === h, `root-installed ${f} matches its recorded hash`);
     }
+    say(want.some((l) => l.endsWith("  guard-status.mjs")), "each session says whether the guard is on (if not: run install-guards again)");
   } else say(false, "guards root-installed (run: sudo sieve install-guards)");
   const s = settingsFor("builder").settings;
   say(s.sandbox.enabled && s.sandbox.failIfUnavailable && s.sandbox.allowUnsandboxedCommands === false, "sandbox is on and fails closed in generated settings");
