@@ -106,10 +106,10 @@ The `sales` profile is the go-to-market (GTM) team. It covers the first four sta
 | Stage | Agents make | Moves on when |
 |---|---|---|
 | Find | A list of companies, each with a reason and a link | the fit and the signal survive a skeptical check |
-| Discover | A one-page brief and open questions | the buyer described the last time it happened and what they did about it, and agreed to a next step |
+| Discover | A one-page brief before the call; a call record and a result after it | the buyer described a real case, what it cost or what they did about it, and agreed to a dated next step |
 | Prove | A one-pager and sample report built from verified results | the buyer agrees what a passed test would show them |
 | Close | Scope, price, and follow-ups, as drafts | you have a signed scope |
 
-Companies are ranked on fit, signal (what changed and for how long) and ability to act. When deals stall, ask for a pipeline check: it names the stage where good-fit companies stop, what to pause, and up to three small tests.
+Companies are ranked on fit, signal (what changed and for how long) and ability to act. Every call note and email draft opens with one "Why them" line for you, with its link; it blocks nothing. After a discovery call, the result is move on, go back, stop, or a different problem, and you decide. When deals stall, ask for a pipeline check: it names the stage where good-fit companies stop, what to pause, and up to three small tests.
 
 Find is shared with research. Papers fill an evidence table, buyers and standards fill a needs table, and a match between the two can become a new offer. Details: [`harness/profiles/sales.md`](../../harness/profiles/sales.md).
