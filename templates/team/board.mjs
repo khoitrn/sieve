@@ -9,8 +9,9 @@
 //
 // One file per job in team/jobs/, so two teams never save over each other. An owner is any
 // file in team/roles/. Its "Limit:" line says how many jobs it may work on at once.
+import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const TEAM = dirname(fileURLToPath(import.meta.url));
@@ -20,6 +21,8 @@ const LISTS = ["key_findings", "files"];
 const FIELDS = ["id", "goal", "owner", "done_when", "limits", "budget", "status", "readback", ...LISTS, "blockers", "checked_by", "next_owner", "updated"];
 const STATUS = ["open", "working", "blocked", "done", "stopped"];
 const LABEL = /^(verified|reported|guess): /;
+
+const HANDOFF_AGE = 10; // commits
 
 const today = () => new Date().toISOString().slice(0, 10);
 const path = (id) => join(JOBS, `${id}.json`);
@@ -44,6 +47,41 @@ function problems(job, id) {
   return out;
 }
 
+/** The goal and pass bar are set before work starts and stay put, so nobody can move them to fit the result. */
+function moved(was, now) {
+  if (was.status === "open") return [];
+  const out = ["goal", "done_when"].filter((f) => was[f] !== now[f]).map((f) => `${f} can't change after work starts; stop this job and open a new one`);
+  if (now.status === "open") out.push("a started job can't go back to open; mark it blocked or stopped");
+  return out;
+}
+
+/** What git says, or "" when there is no git or no commit yet. */
+const git = (...a) => {
+  const r = spawnSync("git", a, { cwd: PROJECT, encoding: "utf8" });
+  return r.status === 0 ? r.stdout.trim() : "";
+};
+
+/** Jobs edited by hand since the last commit are held to the same rule as `set`. */
+function movedSinceCommit(jobs) {
+  const changed = git("diff", "--name-only", "--relative", "HEAD", "--", "team/jobs").split("\n");
+  return jobs.filter((j) => changed.includes(`team/jobs/${j.id}.json`)).flatMap((j) => {
+    const was = git("show", `HEAD:./team/jobs/${j.id}.json`);
+    try { return was ? moved(JSON.parse(was), j).map((p) => [j.id, p]) : []; } catch { return []; } // it was broken before; now it is fixed
+  });
+}
+
+/** Things that fail quietly. Shown, never enforced. */
+function notes() {
+  if (!git("rev-parse", "--git-dir")) return [];
+  const out = [];
+  const hook = join(resolve(PROJECT, git("rev-parse", "--git-path", "hooks")), "pre-commit");
+  if (!existsSync(hook) || !readFileSync(hook, "utf8").includes("board.mjs")) out.push("the commit check is off in this copy. Turn it on: git config core.hooksPath team/hooks");
+  const last = git("log", "-1", "--format=%H", "--", "HANDOFF.md");
+  const age = last && !git("status", "--porcelain", "--", "HANDOFF.md") ? Number(git("rev-list", "--count", `${last}..HEAD`)) : 0;
+  if (age >= HANDOFF_AGE) out.push(`HANDOFF.md is ${age} commits old. Check it against the files before you trust it, then update it`);
+  return out;
+}
+
 const ids = () => (existsSync(JOBS) ? readdirSync(JOBS) : []).map((f) => /^(T-(\d+))\.json$/.exec(f)).filter(Boolean).sort((a, b) => a[2] - b[2]).map((m) => m[1]);
 
 /** Every job, plus everything wrong with the board. `change` is a job about to be saved. */
@@ -63,6 +101,7 @@ function review(change) {
     const n = jobs.filter((j) => j.owner === name && j.status === "working").length;
     if (n > limit(name)) bad.push([change?.owner === name ? change.id : name, `${name} has ${n} jobs working, the limit is ${limit(name)}. Finish one first`]);
   }
+  if (!change) bad.push(...movedSinceCommit(jobs));
   return { jobs, bad };
 }
 
@@ -93,7 +132,9 @@ if (cmd === "new" && args.length === 5) {
     else if (add) job[field].push(value);
     else job[field] = value;
   }
+  const late = moved(JSON.parse(readFileSync(path(args[0]), "utf8")), job);
   if (wrong.length) fail(`can't set: ${wrong.join(", ")}. Lists (${LISTS.join(", ")}) use +=, the rest use =`);
+  else if (late.length) fail(late.join("\n"));
   else save({ ...job, updated: today() });
 } else if (cmd === "brief" && ids().includes(args[0])) {
   const job = readFileSync(path(args[0]), "utf8");
@@ -103,6 +144,7 @@ if (cmd === "new" && args.length === 5) {
   if (!cmd) for (const j of jobs) if (!["done", "stopped"].includes(j.status)) console.log(`${j.id} | ${j.status} | ${j.owner} | ${j.goal}${j.blockers ? ` | ${j.blockers}` : ""}`);
   for (const [id, p] of bad) console.log(`FIX ${id}: ${p}`);
   if (!bad.length) console.log("board ok");
+  if (!cmd) for (const n of notes()) console.log(`NOTE: ${n}`);
   process.exitCode = bad.length ? 1 : 0;
 } else {
   fail('usage: board.mjs [new "goal" owner "done when" "limits" "budget" | set T-1 field=value ... | brief T-1 | check]');

@@ -47,6 +47,11 @@ try {
   board("new", "Test A", "technical", "a", "b", "c"); board("new", "Test B", "technical", "a", "b", "c");
   board("set", "T-2", "status=working", "readback=a");
   check("work-in-progress limit holds", board("set", "T-3", "status=working", "readback=a").status === 1);
+  check("the pass bar can still change before work starts", board("set", "T-3", "done_when=b, with proof").status === 0);
+  const moved = board("set", "T-2", "done_when=easier");
+  check("the pass bar is locked once work starts", moved.status === 1 && moved.stderr.includes("stop this job and open a new one"));
+  check("the goal is locked once work starts", board("set", "T-2", "goal=Something else").status === 1);
+  check("a started job can't go back to open", board("set", "T-2", "status=open").status === 1);
   check("sieve board is the same board", sieve(fresh, "board").stdout === board().stdout);
   const brief = board("brief", "T-2").stdout;
   check("brief holds the rules, the role and the job", ["# Team rules", "# Technical", '"goal": "Test A"'].every((t) => brief.includes(t)));
@@ -54,6 +59,27 @@ try {
   writeFileSync(join(fresh, "team/jobs/T-9.json"), "{ broken");
   check("board check catches a broken file", board("check").status === 1);
   rmSync(join(fresh, "team/jobs/T-9.json"));
+
+  // In a git project: what the last commit says, a guard that is off, and an old handoff note.
+  const git = (...a) => spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.com", ...a], { cwd: fresh, encoding: "utf8" });
+  const commit = (m) => { git("add", "-A"); return git("commit", "-qm", m).status; };
+  git("init", "-q");
+  check("a copy with the commit check off says so", board().stdout.includes("git config core.hooksPath team/hooks") && board().status === 0);
+  git("config", "core.hooksPath", "team/hooks");
+  check("nothing is said once it is on", !board().stdout.includes("core.hooksPath"));
+  check("a good board can be committed", commit("start") === 0);
+  const before = read(fresh, "team/jobs/T-2.json");
+  writeFileSync(join(fresh, "team/jobs/T-2.json"), before.replace('"done_when": "a"', '"done_when": "easier"'));
+  check("a pass bar edited by hand is caught", board("check").status === 1 && board("check").stdout.includes("FIX T-2"));
+  check("and can't be committed", commit("sneak") !== 0);
+  writeFileSync(join(fresh, "team/jobs/T-2.json"), before);
+  git("add", "-A");
+  for (let i = 0; i < 9; i++) git("commit", "-q", "--allow-empty", "-m", `step ${i}`);
+  check("a fresh handoff note is left alone", !board().stdout.includes("HANDOFF.md"));
+  git("commit", "-q", "--allow-empty", "-m", "step 10");
+  check("an old handoff note is pointed out", board().stdout.includes("HANDOFF.md is 10 commits old") && board("check").status === 0);
+  writeFileSync(join(fresh, "HANDOFF.md"), read(fresh, "HANDOFF.md") + "\nUpdated.\n");
+  check("and not while it is being updated", !board().stdout.includes("commits old"));
 
   // Setting up twice, or over existing work, loses nothing.
   sieve(fresh, "team");

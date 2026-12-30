@@ -71,7 +71,9 @@ node team/board.mjs set T-1 status=working readback="20 buyers, each with a link
 node team/board.mjs set T-1 status=done key_findings+="verified: 19 found" checked_by=skeptic
 ```
 
-The script refuses a change that breaks a rule, and says what to fix.
+The script refuses a change that breaks a rule, and says what to fix. Once work starts, the goal and the finish line are locked: to change them, stop the job and open a new one. In a git project it also notices when they were edited by hand since the last commit.
+
+`node team/board.mjs` also tells you about two things that otherwise fail quietly: the commit check is off in this copy (git doesn't carry that setting to a new clone), and `HANDOFF.md` is 10 or more commits old.
 
 ## Handing over
 
