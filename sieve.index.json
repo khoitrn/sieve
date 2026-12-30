@@ -338,6 +338,18 @@
       "version": "1.0.0",
       "last_reviewed": "2026-12-30",
       "status": "active"
+    },
+    {
+      "name": "mirror-posts",
+      "type": "skill-md",
+      "description": "Turn an approved video into matching posts for the person's other platforms, from its transcript and in their own words. Each post needs the person's yes.",
+      "url": "skills/media/mirror-posts/SKILL.md",
+      "category": "media",
+      "tier": "catalog",
+      "tags": ["media", "posting", "repurposing"],
+      "version": "1.0.0",
+      "last_reviewed": "2026-12-30",
+      "status": "active"
     }
   ]
 }

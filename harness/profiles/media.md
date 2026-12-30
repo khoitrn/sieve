@@ -34,6 +34,7 @@ coordinators under them, and each coordinator runs their own seats.
 | Editing | Editing team | The cut, captions, sound and finish | `edit-plan` |
 | Editing | Checker | Reasons not to post it | `missing-piece-check`, `edit-plan` |
 | Delivery | Delivery | Caption, cover, posting time and the post record | `post-delivery` |
+| Delivery | Mirror | Posts for other platforms, from the approved video's transcript | `mirror-posts` |
 | Delivery | Growth | A read-only review of the user's own account, and one test | `account-growth` |
 
 Coordinators report to the head coach. Only the head coach brings things to the user, so the user
@@ -46,7 +47,8 @@ gets one message, not one per seat.
 3. The user films. Set the camera up once, write the settings down, and check them first.
 4. The head coach reviews the raw clips. Missing pieces go back to the user as short retakes.
 5. Editing does the heavy work. The user approves the cut.
-6. Delivery prepares the post. The user says yes before anything goes out.
+6. Delivery prepares the post, then mirrors of it for other platforms. The user says yes before
+   anything goes out.
 
 ## What every video needs
 
@@ -92,6 +94,20 @@ there.
 The coach covers how the user comes across on camera, not how they sell or run the business. When
 footage holds a sales call, the scout hands the full transcript to the sales project the user
 named, and that team coaches the call. Only the user names where a transcript may go.
+
+## Foundation
+
+Set these up while the audience is small. Changing them later costs more.
+
+- Every technical or security claim has a source that was checked before filming, noted beside the
+  script. Numbers on screen are real and dated. If it can't be checked, it isn't said.
+- One series name, one look and one voice, written down once and reused.
+- Keep a way to reach viewers that the user owns, such as an email list, with their consent.
+- Protect every account: a password manager, two-factor sign-in with an app or key, recovery codes
+  stored offline, and a regular look at which tools have access.
+- Keep two copies of raw footage in different places before a card is wiped.
+- Add later, when the work shows the need: a second editor, written brand terms, a comment policy,
+  paid tools.
 
 ## Truth and privacy (strict)
 

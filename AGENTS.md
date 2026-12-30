@@ -97,4 +97,4 @@ Skills live in `skills/<category>/<name>/SKILL.md`. Reference them, do not paste
 - verification: `verification-before-completion`, `deploy-and-smoke` (person-invoked only)
 - maintenance: `skill-stocktake`, `run-retro`
 - research: `source-evaluation`, `provenance-notes`, `research-synthesis`
-- media: `footage-scout`, `content-plan`, `missing-piece-check`, `footage-review`, `short-form-script`, `on-camera-coaching`, `edit-plan`, `account-growth`, `post-delivery`
+- media: `footage-scout`, `content-plan`, `missing-piece-check`, `footage-review`, `short-form-script`, `on-camera-coaching`, `edit-plan`, `account-growth`, `post-delivery`, `mirror-posts`
