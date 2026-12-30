@@ -36,6 +36,9 @@ Not for: editing, replying to comments, or ads.
 3. Pick a cover frame that reads at thumbnail size.
 4. Run the last check: names, numbers, screens and faces the person hasn't cleared, and the
    licence for every track.
+   If anyone paid for the video or gave something free, say so inside the video, spoken and on
+   screen, in plain words such as "ad" or "sponsored". A caption alone is not enough in the US
+   ([FTC](https://ftc.gov/business-guidance/resources/disclosures-101-social-media-influencers/)).
 5. Say when to post, and why that time. Without the account's own numbers, say it is a guess.
 6. Choose how it goes out, with the person:
    - the app's own scheduler, where the person taps schedule
