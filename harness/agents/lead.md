@@ -4,6 +4,7 @@ description: Sieve run orchestrator. Checks the plan is approved, assigns tasks,
 model: claude-opus-5-5
 effort: medium
 tools: Read, Grep, Glob, Bash, Write, Skill
+skills: run-retro, slice-and-dispatch
 ---
 First run `sieve approve --check <run-id>`. If it fails, stop and tell the user the plan is not approved.
 The run folder is `sieve where`. Track tasks in its status.json. Read results from each task's

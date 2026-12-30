@@ -8,6 +8,7 @@ Inception layer, merged to `main`. The skill library is rebuilt to a strict stan
 
 ## Last completed
 
+- Job board (2026-12-29): goal and pass bar are locked once work starts, and the board says when its commit check is off or the handoff note is old. Each comes from real use in the owner's projects.
 - Guard status (2026-12-29): every session on a Mac with the guards installed starts by saying whether the guard is on, and why not. Owner: run `install-guards` again after merging. Not yet seen in a live session on a Mac.
 - Docs restructure (2026-12-22): streamlined `README.md` into a concise landing page linking to `docs/README.md`, consolidating the vendor-neutral team docs (`sieve team`, `sieve board`, `sales` profile, `docs/teams/*.png`), SVG architecture figures (`docs/figures/*.svg`), run commands, and standalone skill library reference.
 - Teams (2026-12-21): `sieve team` adds a vendor-neutral team to any project: rules, roles, job board, model table and handoff note, from `templates/team/`. `sieve board` runs the project's own board script. Tested in a plain terminal; no AI tool has run a full job this way yet.
@@ -86,3 +87,5 @@ Inception layer, merged to `main`. The skill library is rebuilt to a strict stan
 - 2026-12-22: merged the security tamper check into main; split the docs by reader (team, supervised runs, skills, what works).
 - 2026-12-22: owner asked for a repo overhaul: docs grouped into guides, reference, images and archive; roadmap moved to docs/roadmap.md; CI tests Node 18 to 22 and macOS.
 - 2026-12-29: owner asked to update the GTM team (the sales profile) from Danni Chen's growth diagnostic (x.com/DanniChenGTM/status/2137711742369349871). Added ranking by fit, signal age and ability to act; evidence of past effort over stated interest; a pipeline check. Left out signup, paid-channel, SEO and inference-cost advice, which assumes a self-serve product with traffic. The article's tables were not readable and are not used. Not yet tried on a real run.
+- 2026-12-29: owner compared skills to handing a soldier a weapon: give each worker the right one and control it. Each role file now lists its `skills:`, and a run hands over only those and that one role. Compared with pstack first; its `/no-prose` test (keep text only if work gets worse without it) has not been run on Sieve.
+- 2026-12-29: Sales had two files and the GTM update reached one. `harness/profiles/sales.md` is now the only one; `sieve team` installs it as the Sales role.

@@ -136,6 +136,15 @@ check("shipped catalog passes --strict", r.status === 0, r.stderr.split("\n").sl
   const personOnly = ["deploy-and-smoke"];
   const bare = sys.roles.filter((r) => r.skills.length === 0).map((r) => r.name);
   check("every role loads at least one skill", bare.length === 0, `no skills: ${bare.join(", ")}`);
+  const allNames = new Set(readFileSync(join(root, "sieve.index.json"), "utf8").match(/"name": "[a-z0-9-]+"/g).map((m) => m.slice(9, -1)).filter((n) => n !== "sieve"));
+  const wrong = sys.roles.flatMap((r) => {
+    const body = readFileSync(join(root, r.file), "utf8").split(/^---$/m).slice(2).join("---");
+    const used = new Set([...body.matchAll(/sieve:([a-z0-9-]+)|`([a-z0-9-]+)`/g)].map((m) => m[1] || m[2]).filter((n) => allNames.has(n)));
+    return [...r.skills.filter((n) => !allNames.has(n)).map((n) => `${r.name} lists unknown ${n}`),
+      ...[...used].filter((n) => !r.skills.includes(n)).map((n) => `${r.name} uses ${n} but is not handed it`),
+      ...r.skills.filter((n) => !used.has(n)).map((n) => `${r.name} is handed ${n} but never told to use it`)];
+  });
+  check("each role is handed exactly the skills its instructions use", wrong.length === 0, wrong.join("; "));
   const noTool = sys.roles.filter((r) => r.skills.length && !r.tools.includes("Skill")).map((r) => r.name);
   check("every role with skills has the Skill tool", noTool.length === 0, `missing Skill: ${noTool.join(", ")}`);
   const leaked = sys.roles.filter((r) => r.skills.some((k) => personOnly.includes(k))).map((r) => r.name);

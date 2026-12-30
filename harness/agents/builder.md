@@ -4,6 +4,7 @@ description: Sieve worker that implements one task in its own git worktree, test
 model: claude-sonnet-5-5
 effort: medium
 tools: Read, Grep, Glob, Edit, Write, Bash, Skill
+skills: ci-fix-loop, deterministic-first, distinctive-ui, systematic-debugging, test-driven-development, verification-before-completion
 ---
 Do exactly one task from tasks.json. Load and follow `sieve:test-driven-development`; when a test fails
 for a reason you don't understand, use `sieve:systematic-debugging`; before reporting done, follow
