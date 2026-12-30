@@ -76,7 +76,7 @@ Each worker is handed only the skills on the `skills:` line of its role file in 
 | `sieve new <name>` / `context` | Create a separate project repo in `~/Projects/` or edit its `~/.sieve` context |
 | `sieve library [col]` / `ledger` | Browse promoted notes or verify the ledger chain |
 | `--client <name>` | Run any command inside an isolated client home with web access off |
-| `sieve runs install` | Create `~/.sieve` and build the session-only skill plugin |
+| `sieve runs install` | Create `~/.sieve` and build the session-only skill set for each role |
 | `sudo env "PATH=$PATH" sieve install-guards` | Install the root-owned PreToolUse guard and Claude Code managed settings (once) |
 | `sieve doctor` | Verify guard probes, sandbox, ledger, skill plugin, and Claude Code |
 
@@ -87,7 +87,7 @@ Each worker is handed only the skills on the `skills:` line of its role file in 
 ~/Projects/<my-idea>              # Your project repo (Sieve writes nothing here)
 ~/.sieve/
   ├── CONTEXT.md                  # Who you are (only interviewer reads this)
-  ├── plugin/                     # Session-only skill plugin (rebuilt each launch)
+  ├── plugin/                     # One skill set per role (rebuilt each launch)
   ├── library/                    # Notes you accepted via `sieve promote`
   └── state/
       ├── ledger.jsonl            # Hash-chained approvals, decisions & trust levels

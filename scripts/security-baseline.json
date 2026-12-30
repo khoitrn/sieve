@@ -11,6 +11,6 @@
   "scripts/security-check.mjs": "1699760712f8edfe023fc75f207402e6b849ea54b86ef2f5fcd326d9ae11f179",
   "scripts/security-scan.mjs": "d201bb5878d3f67ebd5f482f5a4cef787da37e95ca7afe407b16b6f8b365d85b",
   "scripts/test-security.mjs": "78d17b270eb1ad8e8cbdc1a06b062fb38e1c4de6e8b88a1456017547232e4ef3",
-  "scripts/test-runs.mjs": "ebdc58bad5b5342ef6551666b669f7251599e82a880a375f594aba85cb19dde3",
+  "scripts/test-runs.mjs": "de94c5c88da7ff3cb28179b111695f84afe97945df4c72ce3e7aad6df22d6708",
   "templates/team/hooks/pre-commit": "8c9a24cb1718d50eb0f3ac8c790f9cd419bbcd87c27576705250b299c48eaea7"
 }

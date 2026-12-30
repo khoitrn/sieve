@@ -230,7 +230,8 @@ const plug = join(HOME, ".sieve", "plugin");
   const off = [];
   for (const [role, skills] of Object.entries(want)) {
     const got = start(role), has = readdirSync(join(got.dir, "skills")).sort().join();
-    if (has !== [...skills].sort().join() || got.agents.join() !== role) off.push(`${role}: skills ${has}; agents ${got.agents}`);
+    const plugin = JSON.parse(readFileSync(join(got.dir, ".claude-plugin", "plugin.json"), "utf8")).name;
+    if (plugin !== "sieve" || has !== [...skills].sort().join() || got.agents.join() !== role) off.push(`${role}: skills ${has}; agents ${got.agents}`);
   }
   check(`each worker is handed only its own skills and role${off.length ? ` (${off.join(" | ")})` : ""}`, off.length === 0);
   check("the older shared skill folder is gone", !existsSync(join(plug, "skills")));

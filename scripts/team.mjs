@@ -31,6 +31,8 @@ function ensure(file, mark, text) {
 
 mkdirSync(target, { recursive: true });
 for (const f of ["START.md", "models.md", "board.mjs", "roles", "hooks"]) cpSync(join(source, f), at(join("team", f)), { recursive: true, force: false });
+// Sales has one file, shared with supervised runs, so an update reaches both.
+cpSync(join(source, "..", "..", "harness", "profiles", "sales.md"), at(join("team", "roles", "sales.md")), { force: false });
 console.log("write team/  (files you already had are kept)");
 if (!existsSync(at("HANDOFF.md"))) cpSync(join(source, "HANDOFF.md"), at("HANDOFF.md"));
 ensure("AGENTS.md", "sieve:team:start", BLOCK);
