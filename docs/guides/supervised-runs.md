@@ -52,7 +52,7 @@ In supervised runs, Sieve applies a **trifecta split** so no single agent can re
 | **verifier** | Fresh-context review against `SPEC.md` | No | Review output | `verification-before-completion`, `requesting-code-review`, `open-code-review` |
 | **scanner** | Cheap read-only triage and scans | No | None | `code-scan` |
 
-Every `sieve` session loads `skills/` as a session-only Claude Code plugin (`--plugin-dir ~/.sieve/plugin`), exposing skills as `sieve:<name>` without modifying `~/.claude` or your project.
+Each worker is handed only the skills on the `skills:` line of its role file in `harness/agents/`, as a session-only Claude Code plugin (`--plugin-dir ~/.sieve/plugin/<role>`). They show up as `sieve:<name>`, and nothing is written to `~/.claude` or your project. To change what a role carries, edit that line and approve the plan again.
 
 ## Commands
 

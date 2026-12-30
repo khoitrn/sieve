@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Builds sieve.system.json: a machine-readable map of the multi-agent system (roles, their
-// models, tools and the sieve: skills their instructions name, plus the run profiles), so a
+// models, tools and the skills each role file lists, plus the run profiles), so a
 // viewer such as sieve-dashboard can show it without parsing the harness itself.
 // `node scripts/system-manifest.mjs` writes the file; `--check` exits 1 if it is out of date.
 import { readFileSync, writeFileSync, readdirSync, existsSync } from "node:fs";
@@ -16,19 +16,16 @@ const ORDER = ["interviewer", "lead", "reader", "researcher", "synthesizer", "bu
 
 export function buildManifest() {
   const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
-  const skillNames = new Set(JSON.parse(readFileSync(join(root, "sieve.index.json"), "utf8")).skills.map((s) => s.name));
   const adir = join(root, "harness", "agents");
   const roles = readdirSync(adir).filter((f) => f.endsWith(".md")).map((f) => {
     const text = readFileSync(join(adir, f), "utf8");
     const meta = fm(text);
-    const named = [...text.matchAll(/sieve:([a-z0-9-]+)/g)].map((m) => m[1]);
-    const bare = [...skillNames].filter((n) => new RegExp("`" + n + "`").test(text));
     return {
       name: meta.name || f.replace(/\.md$/, ""),
       description: meta.description || "",
       model: meta.model || "",
       tools: (meta.tools || "").split(",").map((s) => s.trim()).filter(Boolean),
-      skills: [...new Set([...named, ...bare])].filter((n) => skillNames.has(n)).sort(),
+      skills: (meta.skills || "").split(",").map((s) => s.trim()).filter(Boolean).sort(),
       file: `harness/agents/${f}`,
     };
   }).sort((a, b) => (ORDER.indexOf(a.name) + 99) % 99 - (ORDER.indexOf(b.name) + 99) % 99 || a.name.localeCompare(b.name));

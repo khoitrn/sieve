@@ -221,10 +221,24 @@ check("recall prints pickup.md and decisions.md contents", /chose A/.test(cli(["
 const clDir = join(HOME, "Projects", "has-claude"); cli(["new", "has-claude"]); mkdirSync(join(clDir, ".claude")); writeFileSync(join(clDir, ".claude", "settings.local.json"), "{}"); gitc(clDir, "add", "-f", ".claude/settings.local.json"); gitc(clDir, "commit", "-m", "x"); // -f: many machines gitignore it globally
 check("share refuses a committed .claude/settings.local.json", /look like secrets/.test(cli(["share"], { cwd: clDir }).stderr));
 const plug = join(HOME, ".sieve", "plugin");
-check("run agents get the skill library as a session plugin (manifest + grill-me)", existsSync(join(plug, ".claude-plugin", "plugin.json")) && existsSync(join(plug, "skills", "grill-me", "SKILL.md")) && JSON.parse(readFileSync(join(plug, ".claude-plugin", "plugin.json"), "utf8")).name === "sieve");
+{
+  const fake = join(HOME, "fakebin-s"), log = join(HOME, "claude-args.json"); mkdirSync(fake, { recursive: true });
+  writeFileSync(join(fake, "claude"), `#!${process.execPath}\nrequire("fs").writeFileSync(${JSON.stringify(log)}, JSON.stringify(process.argv.slice(2)));\n`, { mode: 0o755 });
+  mkdirSync(join(plug, "skills", "deploy-and-smoke"), { recursive: true }); // left over from the older shared folder
+  const start = (role) => { cli(["agent", role], { env: { PATH: `${fake}:${process.env.PATH}` } }); const a = JSON.parse(readFileSync(log, "utf8")); return { dir: a[a.indexOf("--plugin-dir") + 1], agents: Object.keys(JSON.parse(a[a.indexOf("--agents") + 1])) }; };
+  const want = Object.fromEntries(JSON.parse(readFileSync(join(root, "sieve.system.json"), "utf8")).roles.map((r) => [r.name, r.skills]));
+  const off = [];
+  for (const [role, skills] of Object.entries(want)) {
+    const got = start(role), has = readdirSync(join(got.dir, "skills")).sort().join();
+    if (has !== [...skills].sort().join() || got.agents.join() !== role) off.push(`${role}: skills ${has}; agents ${got.agents}`);
+  }
+  check(`each worker is handed only its own skills and role${off.length ? ` (${off.join(" | ")})` : ""}`, off.length === 0);
+  check("the older shared skill folder is gone", !existsSync(join(plug, "skills")));
+  check("starting one worker leaves another's skills in place", existsSync(join(plug, "builder", "skills", "test-driven-development", "SKILL.md")) && existsSync(join(plug, "reader", "skills", "provenance-notes", "SKILL.md")));
+}
 check("the skill plugin is written under ~/.sieve, not ~/.claude or the project", !existsSync(join(HOME, ".claude", "skills", "grill-me")) && !existsSync(join(proj, "skills")));
 check("agents cannot write the skill plugin (sandbox)", settings("builder").sandbox.filesystem.denyWrite.some((d) => d.endsWith(join(".sieve", "plugin"))));
-check("agents cannot write the skill plugin (guard)", spawnSync("node", [join(root, "harness/guard.mjs")], { input: JSON.stringify({ tool_name: "Write", tool_input: { file_path: join(plug, "skills", "grill-me", "SKILL.md"), content: "x" }, cwd: proj }), env: { ...baseEnv, SIEVE_ROLE: "builder" }, encoding: "utf8" }).status === 2);
+check("agents cannot write the skill plugin (guard)", spawnSync("node", [join(root, "harness/guard.mjs")], { input: JSON.stringify({ tool_name: "Write", tool_input: { file_path: join(plug, "builder", "skills", "ci-fix-loop", "SKILL.md"), content: "x" }, cwd: proj }), env: { ...baseEnv, SIEVE_ROLE: "builder" }, encoding: "utf8" }).status === 2);
 // ---- builders may push to their GitHub origin (straight to main included), nothing else
 const pushDir = join(HOME, "Projects", "push-proj"); cli(["new", "push-proj"]);
 const gpush = (cmd, role = "builder") => spawnSync("node", [join(root, "harness/guard.mjs")], { input: JSON.stringify({ tool_name: "Bash", tool_input: { command: cmd }, cwd: pushDir }), env: { ...baseEnv, SIEVE_ROLE: role }, encoding: "utf8" }).status;

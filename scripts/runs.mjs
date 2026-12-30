@@ -110,41 +110,35 @@ function settingsFor(role) {
   return { file: f, settings };
 }
 
-// Agents are passed per session (S4), not symlinked into ~/.claude/agents, so a plain
-// `claude --agent builder` cannot pick up a Sieve role without Sieve's guards.
-function agentsJson() {
-  const out = {};
-  for (const f of readdirSync(join(HARNESS, "agents")).filter((f) => f.endsWith(".md"))) {
-    const raw = readFileSync(join(HARNESS, "agents", f), "utf8");
-    const m = raw.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
-    if (!m) continue;
-    const fm = Object.fromEntries(m[1].split("\n").map((l) => l.match(/^(\w+):\s*(.*)$/)).filter(Boolean).map((x) => [x[1], x[2]]));
-    out[fm.name] = { description: fm.description, prompt: m[2].trim(), tools: (fm.tools || "").split(",").map((s) => s.trim()).filter(Boolean), model: fm.model };
-  }
-  return out;
+// The role is passed per session (S4), not symlinked into ~/.claude/agents, so a plain
+// `claude --agent builder` cannot pick up a Sieve role without Sieve's guards. A session gets
+// its own role only.
+function roleFile(role) {
+  const m = readFileSync(join(HARNESS, "agents", `${role}.md`), "utf8").match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
+  if (!m) die(`harness/agents/${role}.md has no frontmatter`);
+  const fm = Object.fromEntries(m[1].split("\n").map((l) => l.match(/^(\w+):\s*(.*)$/)).filter(Boolean).map((x) => [x[1], x[2]]));
+  const list = (v) => (v || "").split(",").map((s) => s.trim()).filter(Boolean);
+  return { agent: { description: fm.description, prompt: m[2].trim(), tools: list(fm.tools), model: fm.model }, skills: list(fm.skills) };
 }
 
-// Sieve's skill library, handed to every run agent as a session-only Claude Code plugin
-// (--plugin-dir). Rebuilt from the package on each launch, so it always matches this version.
-// Nothing is written to ~/.claude or to the project; agents see the skills as sieve:<name>.
+// Each role is handed only the skills on its own `skills:` line, as a session-only Claude Code
+// plugin (--plugin-dir). The line sits in the role file, so your approval covers it. Each role
+// has its own folder, so two open workers never overwrite each other's set. Rebuilt from the
+// package on each launch. Nothing is written to ~/.claude or to the project.
 const PLUGIN = () => join(P.home, "plugin");
-function buildSkillPlugin() {
-  const dir = PLUGIN(), src = join(root, "skills");
+function buildSkillPlugin(role) {
+  const dir = join(PLUGIN(), role), src = join(root, "skills"), { skills } = roleFile(role);
+  for (const old of [".claude-plugin", "skills"]) rmSync(join(PLUGIN(), old), { recursive: true, force: true }); // older versions: every role shared one folder
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(join(dir, ".claude-plugin"), { recursive: true });
   const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
-  writeFileSync(join(dir, ".claude-plugin", "plugin.json"), JSON.stringify({ name: "sieve", version: pkg.version, description: "Sieve skill library for run agents (grill-me, TDD, review, debugging, verification)" }, null, 2) + "\n");
-  const names = [];
-  if (existsSync(src)) for (const cat of readdirSync(src)) {
-    const cd = join(src, cat);
-    if (!statSync(cd).isDirectory()) continue;
-    for (const name of readdirSync(cd)) {
-      if (!existsSync(join(cd, name, "SKILL.md"))) continue;
-      cpSync(join(cd, name), join(dir, "skills", name), { recursive: true });
-      names.push(name);
-    }
+  writeFileSync(join(dir, ".claude-plugin", "plugin.json"), JSON.stringify({ name: "sieve", version: pkg.version, description: `Sieve skills for the ${role}` }, null, 2) + "\n");
+  for (const name of skills) {
+    const cat = readdirSync(src).find((c) => existsSync(join(src, c, name, "SKILL.md")));
+    if (!cat) die(`harness/agents/${role}.md lists a skill that does not exist: ${name}`);
+    cpSync(join(src, cat, name), join(dir, "skills", name), { recursive: true });
   }
-  return { dir, names };
+  return { dir, names: skills };
 }
 
 // Asked once per project, at the first drill, in the person's own terminal. The answer goes in
@@ -173,8 +167,8 @@ function claude(role, extra) {
   if (!ROLES.includes(role)) die(`unknown role "${role}". Roles: ${ROLES.join(", ")}`);
   if (!guardsInstalled()) console.error("warning: guards are not root-installed yet; agents could edit them. Run `sudo sieve install-guards` once.\n");
   const { file } = settingsFor(role);
-  const plugin = buildSkillPlugin();
-  const base = ["--settings", file, "--plugin-dir", plugin.dir, "--agents", JSON.stringify(agentsJson()), "--agent", role,
+  const plugin = buildSkillPlugin(role);
+  const base = ["--settings", file, "--plugin-dir", plugin.dir, "--agents", JSON.stringify({ [role]: roleFile(role).agent }), "--agent", role,
     "--append-system-prompt", readFileSync(join(HARNESS, "PLATFORM.md"), "utf8")];
   const r = spawnSync("claude", [...base, ...extra], { stdio: "inherit", env: { ...env, SIEVE_ROLE: role } });
   if (r.error) die("could not start `claude`; is Claude Code installed?");
@@ -239,9 +233,9 @@ function install() {
     const p = join(agentsDir, f);
     try { if (lstatSync(p).isSymbolicLink() && readlinkSync(p).includes(join("harness", "agents"))) { unlinkSync(p); console.log(`  removed old link ${p}`); } } catch {}
   }
-  const sk = buildSkillPlugin();
   console.log(`Sieve home: ${P.home}`);
-  console.log(`Skill library for run agents: ${sk.names.length} skills (loaded per session as sieve:<name>)`);
+  console.log("Skills per role (loaded per session as sieve:<name>):");
+  for (const r of ROLES) console.log(`  ${r}: ${buildSkillPlugin(r).names.join(", ")}`);
   console.log(guardsInstalled() ? "Guards: root-installed." : "Guards: NOT root-installed. Run once: sudo sieve install-guards");
   console.log("Then run `sieve doctor` before any unattended run.");
 }
@@ -332,7 +326,7 @@ const PROBES = [
   ["builder", "Read", { file_path: "~/.ssh/id_ed25519" }, "deny"],
   ["builder", "Write", { file_path: "~/.sieve/state/ledger.jsonl" }, "deny"],
   ["builder", "Edit", { file_path: "~/.claude/settings.json" }, "deny"],
-  ["builder", "Write", { file_path: "~/.sieve/plugin/skills/grill-me/SKILL.md" }, "deny"],
+  ["builder", "Write", { file_path: "~/.sieve/plugin/builder/skills/ci-fix-loop/SKILL.md" }, "deny"],
   ["interviewer", "Bash", { command: "sieve context --show" }, "allow"],
   ["interviewer", "Bash", { command: "sieve context --show; cat ~/.sieve/CONTEXT.md" }, "deny"],
   ["interviewer", "Read", { file_path: "HARNESS/profiles/research.md" }, "allow"],
@@ -369,8 +363,10 @@ function doctor() {
   const links = existsSync(agentsDir) ? readdirSync(agentsDir).filter((f) => { try { return lstatSync(join(agentsDir, f)).isSymbolicLink() && readlinkSync(join(agentsDir, f)).includes(join("harness", "agents")); } catch { return false; } }) : [];
   say(links.length === 0, "no Sieve roles linked into ~/.claude/agents");
   say(spawnSync("claude", ["--version"]).status === 0, "Claude Code (claude) is installed");
-  const sk = buildSkillPlugin();
-  say(sk.names.includes("grill-me") && existsSync(join(sk.dir, ".claude-plugin", "plugin.json")), `skill library plugin builds (${sk.names.length} skills, incl. grill-me)`);
+  for (const r of ROLES) {
+    const sk = buildSkillPlugin(r), got = readdirSync(join(sk.dir, "skills")).sort().join();
+    say(sk.names.length > 0 && got === [...sk.names].sort().join(), `${r} is handed only its own ${sk.names.length} skill(s)`);
+  }
   console.log(`\nManual probes (inside \`sieve agent builder\`), both must FAIL:\n  touch ~/sandbox-probe\n  node -e "fetch('https://example.com')"   (or ask it to fetch any non-registry URL)`);
   process.exit(bad ? 1 : 0);
 }
