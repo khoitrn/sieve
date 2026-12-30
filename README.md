@@ -32,7 +32,8 @@ Instructions for the AI that was given this link:
 2. Give each helper only its own question, not the whole chat, and ask for short findings with links.
 3. Helpers usually copy your model. If you can set theirs, use a cheaper one for searching and reading.
 4. Read three to six good sources and stop when the question is answered.
-5. Keep a link and the exact sentence you rely on. Never copy or save whole pages.
+5. Keep a link and the exact sentence you rely on, and say if you could not check it against the
+   page itself. Never copy or save whole pages.
 6. Check the claims the answer rests on against those sentences, not every line.
 7. Put the answer first, then the links, then what you did not check.
 
