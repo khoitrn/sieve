@@ -20,14 +20,15 @@ if [ -e "$MANAGED" ] && [ ! -e "$PREFIX/managed-by-sieve" ]; then
 fi
 
 mkdir -p "$PREFIX" "$(dirname "$MANAGED")"
-for f in core.mjs guard.mjs handoff.mjs; do cp "$HARNESS/$f" "$PREFIX/$f"; done
-( cd "$PREFIX" && for f in core.mjs guard.mjs handoff.mjs; do
+for f in core.mjs guard.mjs handoff.mjs guard-status.mjs; do cp "$HARNESS/$f" "$PREFIX/$f"; done
+( cd "$PREFIX" && for f in core.mjs guard.mjs handoff.mjs guard-status.mjs; do
     if command -v shasum >/dev/null 2>&1; then shasum -a 256 "$f"; else sha256sum "$f"; fi
   done ) > "$PREFIX/hashes.txt"
 touch "$PREFIX/managed-by-sieve"
 
 G="\\\"$NODE\\\" \\\"$PREFIX/guard.mjs\\\""
 H="\\\"$NODE\\\" \\\"$PREFIX/handoff.mjs\\\""
+S="\\\"$NODE\\\" \\\"$PREFIX/guard-status.mjs\\\""
 cat > "$MANAGED" <<EOF
 {
   "permissions": {
@@ -41,6 +42,7 @@ cat > "$MANAGED" <<EOF
   },
   "allowManagedHooksOnly": true,
   "hooks": {
+    "SessionStart": [ { "matcher": "startup|resume|clear|fork", "hooks": [ { "type": "command", "command": "$S", "timeout": 10 } ] } ],
     "PreToolUse": [ { "matcher": "*", "hooks": [ { "type": "command", "command": "$G" } ] } ],
     "Stop":       [ { "hooks": [ { "type": "command", "command": "$H" } ] } ],
     "SessionEnd": [ { "hooks": [ { "type": "command", "command": "$H" } ] } ]
