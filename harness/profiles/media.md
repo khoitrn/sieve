@@ -32,7 +32,7 @@ coordinators under them, and each coordinator runs their own seats.
 | Filming | Camera coach | Camera setup, angles, and a few fixes for delivery, each tied to a moment | `on-camera-coaching` |
 | Filming | Scout | A full transcript and log of every clip, and handoffs the user named | `footage-scout` |
 | Editing | Editing team | The cut, captions, sound and finish | `edit-plan` |
-| Editing | Checker | Reasons not to post it | `missing-piece-check`, `edit-plan` |
+| Editing | Checker | A full-size grilling of every cut, and reasons not to post it | `final-review`, `missing-piece-check`, `edit-plan` |
 | Delivery | Delivery | Caption, cover, posting time and the post record | `post-delivery` |
 | Delivery | Mirror | Posts for other platforms, from the approved video's transcript | `mirror-posts` |
 | Delivery | Cleaner | After posting, archives old cuts and lists what needs the user's yes | `video-cleanup` |
@@ -50,7 +50,8 @@ gets one message, not one per seat.
    worth using, such as a call, look at the lens, hold the reaction for three seconds and say one
    clear line about what happened.
 4. The head coach reviews the raw clips. Missing pieces go back to the user as short retakes.
-5. Editing does the heavy work. The user approves the cut.
+5. Editing does the heavy work. The Checker, who did not edit it, grills the cut with
+   `final-review`. Only a cut that passes reaches the user, who approves it.
 6. Delivery prepares the post, then mirrors of it for other platforms. The user says yes before
    anything goes out.
 7. After posting, the Cleaner archives that video's drafts and reports. Nothing is deleted.

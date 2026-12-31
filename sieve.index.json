@@ -362,6 +362,18 @@
       "version": "1.0.0",
       "last_reviewed": "2026-12-30",
       "status": "active"
+    },
+    {
+      "name": "final-review",
+      "type": "skill-md",
+      "description": "Grill a finished cut before the person sees it: every shot at full size including the background, every word and number checked, weak seconds named, and a pass or fix list.",
+      "url": "skills/media/final-review/SKILL.md",
+      "category": "media",
+      "tier": "catalog",
+      "tags": ["media", "review", "privacy"],
+      "version": "1.0.0",
+      "last_reviewed": "2026-12-30",
+      "status": "active"
     }
   ]
 }

@@ -51,7 +51,8 @@ Not for: uploading or posting, which the person does.
 6. Export vertical 1080 by 1920, under a new name with a version number.
 7. **Check.** Someone who did not edit watches the export from start to finish on a phone-sized
    view, once with no sound, and marks each line of the edit check.
-8. Fix what failed, export again and check those lines again. Then ask the person to approve it.
+8. Fix what failed and export again. Run final-review on the new file, and ask the person to
+   approve it only after it passes.
 
 ## Edit check
 
