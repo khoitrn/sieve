@@ -34,7 +34,10 @@ cutting (edit-plan).
 1. List every clip: file name, length, orientation, camera position, sound quality and what
    happens. Work from the video or from a transcript plus still frames, and say which you used.
 2. Mark the strong moments with a start and end time: a decision, a change of mood, a result, a
-   surprise, a line that stands on its own.
+   surprise, a line that stands on its own. Mark where other voices overlap the person's, because
+   that often decides where a cut can fall.
+   List every number said or shown, with its clip and any log or tracker the person keeps. Flag
+   each pair that disagrees and ask which is right.
 3. Name up to three videos the footage can already make. For each, write the opening moment, the
    turn, the ending and a rough length.
 4. Run missing-piece-check on each video. Add the picture problems: no result on screen, no
@@ -47,7 +50,9 @@ cutting (edit-plan).
    - wide, still shot of the room
    - one line to camera that supplies a missing fact
 6. Order the list by what it unlocks. Mark which shots need two minutes and which need a new day.
-7. List anything private or unapproved in the frame or on the sound.
+7. List anything private or unapproved in the frame or on the sound. Check frames enlarged to
+   full size, since a phone number can be readable there and invisible in a thumbnail. Include any
+   school, employer or other name the person wants kept out.
 8. Give one setup fix for next time, the one that would improve the most clips.
 
 ## Exit criteria
@@ -66,8 +71,8 @@ cutting (edit-plan).
 ## Forbidden actions
 
 - Moving, renaming or deleting original clips.
-- Asking the person to act out an event as if it were real. A recreated shot is for texture,
-  such as hands or a room, and never stands in for a result or a conversation.
+- Passing off an acted moment as real. A reenactment is allowed only in the person's own voice,
+  with a "Reenacted" label on screen, and never to invent a result or another person's words.
 - Copying footage, faces or private details into a public place.
 
 ## Used by

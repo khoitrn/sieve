@@ -36,7 +36,7 @@ Not for: picking the best moments, coaching, or editing.
    supervised run the builder makes them and you only read them. Never change the originals.
 3. Mark words you are unsure of as `[unclear]`. Do not guess names, numbers or prices.
 4. Label who is speaking only where it is clear. A phone call often records one side well and the
-   other badly, so say which side is missing.
+   other badly, so say which side is missing. Mark where voices overlap.
 5. Compare with any other notes of the same event. List what each one missed.
 6. Log each clip in one line: what happens, who can be heard, and anything private.
 7. Write one handoff per destination, holding only what that destination needs:

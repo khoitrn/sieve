@@ -44,7 +44,10 @@ gets one message, not one per seat.
 
 1. Writing puts today's card together: what to film, the hook, the shots, about how long.
 2. The head coach checks it and sends it to the user.
-3. The user films. Set the camera up once, write the settings down, and check them first.
+3. The user films. Set the camera up once, write the settings down, and check them first. Check
+   that the lens is clear, stand well back, and keep a laptop lid out of the shot. After an event
+   worth using, such as a call, look at the lens, hold the reaction for three seconds and say one
+   clear line about what happened.
 4. The head coach reviews the raw clips. Missing pieces go back to the user as short retakes.
 5. Editing does the heavy work. The user approves the cut.
 6. Delivery prepares the post, then mirrors of it for other platforms. The user says yes before

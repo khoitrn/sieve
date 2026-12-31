@@ -41,6 +41,9 @@ Not for: uploading or posting, which the person does.
    **Overlays.** When a thing is named that a viewer can't picture (a tool, a headline, a
    warning), show it as the word is said and take it away when the talk moves on. Use one at a
    time, off the face. Label a recreated screen as an example.
+   Use real footage first and few pop-ups, with nothing that looks AI-made. Label a reenactment
+   "Reenacted"; it uses only the person's own voice.
+   **Cover.** Hide any school, employer or other name the person wants kept out.
 4. **Sound.** Make the voice clear and even first. Keep music well under it. Use only music and
    effects the person may publish, and write down where each came from.
 5. **Colour and finish.** Match the shots to each other before adding a look. Use movement and
@@ -62,8 +65,8 @@ Not for: uploading or posting, which the person does.
 | Overlays | each one matches the words and is gone before the next idea |
 | Sound | every word is clear, with no jump in volume |
 | Picture | shots match, with no black frames or accidental jumps |
-| Truth | the order and numbers match what happened |
-| Privacy | no name, number, voice, face or screen without permission |
+| Truth | the order and numbers match what happened, and agree with each other |
+| Privacy | frames checked at full size; no name, number, voice, face or screen without permission |
 | Rights | every track, clip and font may be published |
 
 ## Exit criteria
