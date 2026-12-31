@@ -350,6 +350,18 @@
       "version": "1.0.0",
       "last_reviewed": "2026-12-30",
       "status": "active"
+    },
+    {
+      "name": "video-cleanup",
+      "type": "skill-md",
+      "description": "Tidy up after a video is posted: confirm the posted files are in place, archive old cuts and test files, fix notes, and list what needs the person's yes. Never deletes.",
+      "url": "skills/media/video-cleanup/SKILL.md",
+      "category": "media",
+      "tier": "catalog",
+      "tags": ["media", "cleanup"],
+      "version": "1.0.0",
+      "last_reviewed": "2026-12-30",
+      "status": "active"
     }
   ]
 }

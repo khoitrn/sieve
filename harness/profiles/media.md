@@ -35,6 +35,7 @@ coordinators under them, and each coordinator runs their own seats.
 | Editing | Checker | Reasons not to post it | `missing-piece-check`, `edit-plan` |
 | Delivery | Delivery | Caption, cover, posting time and the post record | `post-delivery` |
 | Delivery | Mirror | Posts for other platforms, from the approved video's transcript | `mirror-posts` |
+| Delivery | Cleaner | After posting, archives old cuts and lists what needs the user's yes | `video-cleanup` |
 | Delivery | Growth | A read-only review of the user's own account, and one test | `account-growth` |
 
 Coordinators report to the head coach. Only the head coach brings things to the user, so the user
@@ -52,6 +53,7 @@ gets one message, not one per seat.
 5. Editing does the heavy work. The user approves the cut.
 6. Delivery prepares the post, then mirrors of it for other platforms. The user says yes before
    anything goes out.
+7. After posting, the Cleaner archives that video's drafts and reports. Nothing is deleted.
 
 ## What every video needs
 

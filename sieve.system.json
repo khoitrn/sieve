@@ -117,7 +117,8 @@
         "edit-plan",
         "systematic-debugging",
         "test-driven-development",
-        "verification-before-completion"
+        "verification-before-completion",
+        "video-cleanup"
       ],
       "file": "harness/agents/builder.md"
     },
