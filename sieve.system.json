@@ -45,7 +45,7 @@
     {
       "name": "reader",
       "description": "Quarantined parser. Turns each raw source in a run's inbox into one standalone note with provenance. No shell, no web.",
-      "model": "claude-sonnet-5-5",
+      "model": "claude-haiku-5-5",
       "tools": [
         "Read",
         "Write",
