@@ -81,7 +81,7 @@ The catalog has eight categories. A new skill should fit one; if none fits, capt
 - **debugging**: find root causes methodically, including failing CI.
 - **verification**: confirm work, and deploys, with evidence before calling it done.
 - **maintenance**: keep the catalog healthy and turn finished runs into lessons.
-- **research**: gather sources, note them with provenance, and synthesize reviewed notes.
+- **research**: gather sources, note them with provenance, and synthesize reviewed notes. First read "Research without wasting tokens" in `README.md`.
 - **media**: plan, script, review and edit short videos, and coach the person on camera.
 
 Hand-authored personal skills and connected sources' own skills are free-form, outside this taxonomy.

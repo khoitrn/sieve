@@ -6,9 +6,15 @@ What changed in each version of `sievekit`. Versions follow
 ## Unreleased
 
 ### Added
-- A media team (`harness/profiles/media.md`): scout, producer, storyteller, scriptwriter, coach, growth and an editing
-  team, with twelve skills in a new `media` category. `sieve team` installs it as a role. Not yet
-  tried on a real run.
+- A media team (`harness/profiles/media.md`): a producer as head coach, with writing, filming,
+  editing and delivery coordinators and twelve skills in a new `media` category. `sieve team`
+  installs it as a role. Used so far on one real video, not on a full supervised run.
+
+### Changed
+- Research uses fewer tokens: the researcher saves quoted passages instead of whole pages, and the
+  checker checks the claims the answer rests on against those quotes.
+- The note-taking role (`reader`) runs on Haiku.
+- The README now opens with a line a non-technical person can paste into their AI.
 
 ## 0.2.0 (December 2026)
 

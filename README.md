@@ -15,6 +15,28 @@ that will not close a job nobody checked. Plain files and one script, for any AI
 
 ![You ask Master plan for a list. It wakes one team and the others stay asleep.](docs/images/smallest-team.png)
 
+## Not technical? Paste this into your AI
+
+```text
+Use https://github.com/khoitrn/sieve and follow "Research without wasting tokens" in its README.
+My question: <type your question here>
+```
+
+No install and no commands needed.
+
+## Research without wasting tokens
+
+Instructions for the AI that was given this link:
+
+1. Answer a simple question yourself. Use helpers only for parts that do not overlap, three at most.
+2. Give each helper only its own question, not the whole chat, and ask for short findings with links.
+3. Helpers usually copy your model. If you can set theirs, use a cheaper one for searching and reading.
+4. Read three to six good sources and stop when the question is answered.
+5. Keep a link and the exact sentence you rely on, and say if you could not check it against the
+   page itself. Never copy or save whole pages.
+6. Check the claims the answer rests on against those sentences, not every line.
+7. Put the answer first, then the links, then what you did not check.
+
 ## Try it in 30 seconds
 
 ```sh
