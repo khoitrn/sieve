@@ -5,6 +5,11 @@ What changed in each version of `sievekit`. Versions follow
 
 ## Unreleased
 
+### Added
+- A media team (`harness/profiles/media.md`): a producer as head coach, with writing, filming,
+  editing and delivery coordinators and twelve skills in a new `media` category. `sieve team`
+  installs it as a role. Used so far on one real video, not on a full supervised run.
+
 ### Changed
 - Research uses fewer tokens: the researcher saves quoted passages instead of whole pages, and the
   checker checks the claims the answer rests on against those quotes.

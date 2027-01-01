@@ -52,6 +52,7 @@
         "Skill"
       ],
       "skills": [
+        "footage-scout",
         "provenance-notes"
       ],
       "file": "harness/agents/reader.md"
@@ -84,7 +85,15 @@
         "Skill"
       ],
       "skills": [
-        "research-synthesis"
+        "account-growth",
+        "content-plan",
+        "footage-review",
+        "mirror-posts",
+        "missing-piece-check",
+        "on-camera-coaching",
+        "post-delivery",
+        "research-synthesis",
+        "short-form-script"
       ],
       "file": "harness/agents/synthesizer.md"
     },
@@ -105,9 +114,11 @@
         "ci-fix-loop",
         "deterministic-first",
         "distinctive-ui",
+        "edit-plan",
         "systematic-debugging",
         "test-driven-development",
-        "verification-before-completion"
+        "verification-before-completion",
+        "video-cleanup"
       ],
       "file": "harness/agents/builder.md"
     },
@@ -124,6 +135,9 @@
       ],
       "skills": [
         "distinctive-ui",
+        "edit-plan",
+        "final-review",
+        "missing-piece-check",
         "open-code-review",
         "requesting-code-review",
         "verification-before-completion"
@@ -158,6 +172,12 @@
       "title": "ideas",
       "summary": "For generating new ideas and killing weak ones early.",
       "file": "harness/profiles/ideas.md"
+    },
+    {
+      "name": "media",
+      "title": "media",
+      "summary": "The media team: turns real work into short videos, and coaches the person on camera. Agents plan, write, edit and check; the user films, approves and posts.",
+      "file": "harness/profiles/media.md"
     },
     {
       "name": "research",
